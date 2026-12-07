@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "app_id": "litegauge",
+  "spec_digest": "9d9f48813ef982a0097248885527a92d17951deca3a983a948f662d3a915769d",
+  "checks": {
+    "icloud.conflict_or_corrupt_recovery": true,
+    "icloud.disable_preserves_data": true,
+    "icloud.push_pull": true,
+    "icloud.unavailable_local_fallback": true,
+    "settings.error_preserves_data": true,
+    "settings.interaction": true,
+    "settings.persisted_readback": true,
+    "shortcuts.action_path": true,
+    "shortcuts.conflict_or_reserved_keys": true,
+    "shortcuts.disable_restore": true,
+    "ui.hidden_no_dock": true,
+    "updates.check_result": true,
+    "updates.data_preservation": true,
+    "updates.failure_recovery": true,
+    "updates.options_or_store_entry": true
+  },
+  "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+  "coverage": {
+    "icloud": "the shared configuration engine between two isolated domains through a local cloud folder; Apple's cross-device transport not exercised",
+    "settings": "real settings controls (CareSettings, ShortcutSettings) on an isolated policy folder and preference domain, read back by a separate process of this build",
+    "shortcuts": "the shared AppShortcuts application menu item; off/on from the settings switch; conflict and reserved keys refused; no global hotkey",
+    "updates": "the shared private-channel checker on an isolated channel; shared installer upgrading an isolated copy of this app with a forced rollback first; nothing published, /Applications untouched"
+  },
+  "upgrade": {
+    "configuration_sha256_after": "fb16306235c8e5e70a0383b6b072d4184be23ccbf2deb048785f109fd18eb4c3",
+    "configuration_sha256_before": "fb16306235c8e5e70a0383b6b072d4184be23ccbf2deb048785f109fd18eb4c3",
+    "new_build": "26",
+    "new_copy_readback": {
+      "action": "refresh",
+      "binding": {
+        "key": "r",
+        "modifiers": 1048576
+      },
+      "build": "26",
+      "choices": [
+        "⌘R",
+        "⇧⌘R"
+      ],
+      "combo": "⌘R",
+      "enabled": false,
+      "ok": true,
+      "scope": "application",
+      "title": "立即刷新"
+    },
+    "old_build": "25",
+    "policy_preserved": true,
+    "replacement_exit": 0,
+    "rollback_exit": 1
+  },
+  "ui_state": {
+    "activation_policy": 2,
+    "visible_windows": []
+  },
+  "self_test_exit": 0
+}

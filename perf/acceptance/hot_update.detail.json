@@ -1,0 +1,6 @@
+{
+  "summary": "热更新三项通过：{\"override\": true, \"malformed_fallback\": true, \"legacy_client\": true}",
+  "app_id": "litegauge",
+  "evidence": "perf/acceptance/hot_update.checks.json",
+  "evidence_sha256": "b0d7cb2df318ab60aa31fa536bbea4024c0f244cdda58a62ca2424d37fb82796"
+}

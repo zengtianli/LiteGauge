@@ -32,6 +32,10 @@ From 0.6.0, Air and Mini have fixed separate groups. Each shows CPU, memory and 
 - **Reclaim memory, close everything by default.** “Run recommendations” or `litegauge care reclaim --yes` quits every unprotected app normally, ends idle system agents and runs one pressure reclaim; with a memory budget, idle apps are closed automatically when the budget is reached. Terminals, Claude, Codex and their network channel, keyboard and window tools and the system interface always stay; the list is editable. Apps are only asked to quit, never forced.
 - **Ready for scripts and agents.** The same executable provides `status --json`, `watch` for readings at the app's cadence, and `app status` for the menu-bar instance; GUI and CLI share their collection code and colour thresholds.
 
+## 0.8.0 (2026-12-07)
+
+In the Dock and ⌘Tab, quits with ⌘Q (switchable under Settings › Menu Bar); bilingual name “LiteGauge · 轻仪” and English / Chinese interface; the resource advice window lets you tick apps and quit, protect or unprotect them in one go, with undo; the Refresh shortcut can be turned off or changed; thresholds and wording update without a new build (`litegauge data`); update checks read the private iCloud channel. Screenshots and the menu bar description below are still from 0.7.1.
+
 ## Download and install
 
 Requires **Apple Silicon (M1 or newer) and macOS 14 or later**. Intel builds are not currently provided. The application interface is in Chinese.

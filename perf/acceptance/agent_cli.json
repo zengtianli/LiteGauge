@@ -5,17 +5,17 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-09T17:50:43.637336+08:00",
-  "finished_at": "2026-10-09T17:50:43.748400+08:00",
-  "input_sha256": "9f941cacb8ae33f6c924e1bb5173f874d28255bcd2fa86cea8389dd4845b580c",
-  "log": "perf/acceptance/run-nwu0h0qh/agent_cli.log",
-  "log_sha256": "3ffa76c07eccdd1358959fed9f11160be523cd28c18d2b020ec755bd5283f5fe",
-  "summary": "界面功能对照 40 项：命令 37 项，只能真人或只在窗口 3 项，暂缺 0 项；读回 litegauge care status",
+  "started_at": "2026-12-07T13:07:51.090705+08:00",
+  "finished_at": "2026-12-07T13:07:51.239494+08:00",
+  "input_sha256": "208f93c59084feedcf8b1f982f00a2d57a47b52c334e63c1f4af68d423bf863b",
+  "log": "perf/acceptance/run-g032qcoi/agent_cli.log",
+  "log_sha256": "66c5bc5afdb77cdabcf992fd2d0e04c1cd319d7f7200c66f273bb359e417f651",
+  "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
   "detail": {
-    "summary": "界面功能对照 40 项：命令 37 项，只能真人或只在窗口 3 项，暂缺 0 项；读回 litegauge care status",
+    "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
     "passed": true,
     "registered": true,
-    "digest": "c0a100bfeb82560d40029107bde70926b7760bf8b02f767704311c7b512a8bdb",
+    "digest": "d0d8ba125e5fafea755add52efce092e7352b6e8c611b4355c1dad81a2e75934",
     "form": "mac",
     "readback": "litegauge care status",
     "readback_found": true,
@@ -23,9 +23,9 @@
       "exit_code": 0
     },
     "counts": {
-      "total": 40,
-      "command": 37,
-      "human": 3,
+      "total": 52,
+      "command": 47,
+      "human": 5,
       "device": 0,
       "missing": 0
     },
@@ -42,6 +42,14 @@
       {
         "name": "设置…",
         "reason": "只是打开设置窗口（菜单 ⌘, 与诊断窗口里的按钮）；窗口里的项各有命令（care status、care budget、care protect、care enable、config、update check、update install）"
+      },
+      {
+        "name": "资源建议窗口：空格预览、⌘C 拷贝、右键、⌘F 本页找",
+        "reason": "只在窗口里有意义的键盘与预览；同样的数据由 care reclaim --dry-run、diagnose 读"
+      },
+      {
+        "name": "主菜单：关于、隐藏、窗口菜单",
+        "reason": "系统标准菜单项，没有对应的数据或设置"
       }
     ],
     "device": [],
@@ -52,7 +60,7 @@
         "exit_code": 0,
         "has_json": true,
         "has_exit_codes": true,
-        "summary": "轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+        "summary": "轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
         "error": null
       }
     },
@@ -88,7 +96,7 @@
         "found": true
       },
       {
-        "name": "Air 与 Mini 直连／中转的文件同步速率和当前路径",
+        "name": "Air 与 Mini 直连 / EasyTier / VPS 响应延迟、收发速率、自动选路与同步实际路线",
         "kind": "command",
         "value": "litegauge link status",
         "found": true
@@ -97,6 +105,12 @@
         "name": "两机速度监测开关（菜单、详情、设置同源）",
         "kind": "command",
         "value": "litegauge link on|off",
+        "found": true
+      },
+      {
+        "name": "菜单栏显示开关：东八区时间、Air（菜单、设置同源）",
+        "kind": "command",
+        "value": "litegauge menubar clock|air on|off",
         "found": true
       },
       {
@@ -293,13 +307,77 @@
         "kind": "command",
         "value": "litegauge update install",
         "found": true
+      },
+      {
+        "name": "菜单与设置：在程序坞显示",
+        "kind": "command",
+        "value": "litegauge menubar dock on|off",
+        "found": true
+      },
+      {
+        "name": "「操作」菜单：立即刷新（⌘R，可关可换）",
+        "kind": "command",
+        "value": "litegauge shortcuts status|on|off|bind",
+        "found": true
+      },
+      {
+        "name": "设置：快捷键一行（开关、⌘R / ⇧⌘R）",
+        "kind": "command",
+        "value": "litegauge shortcuts on|off|bind",
+        "found": true
+      },
+      {
+        "name": "热更新数据（阈值与文案）从私有渠道取新",
+        "kind": "command",
+        "value": "litegauge data refresh",
+        "found": true
+      },
+      {
+        "name": "热更新数据正在用哪一份",
+        "kind": "command",
+        "value": "litegauge data status",
+        "found": true
+      },
+      {
+        "name": "资源建议窗口：可以关 / 你加的保护 列表与系统建议",
+        "kind": "command",
+        "value": "litegauge care reclaim --dry-run",
+        "found": true
+      },
+      {
+        "name": "资源建议窗口：勾选后「正常关闭」、⌘↩ 关这一个",
+        "kind": "command",
+        "value": "litegauge care reclaim --only <bundle id> --keep-background --yes",
+        "found": true
+      },
+      {
+        "name": "资源建议窗口：加入保护 / 移出保护",
+        "kind": "command",
+        "value": "litegauge care protect add|remove",
+        "found": true
+      },
+      {
+        "name": "资源建议窗口：撤销关闭 = 重新打开",
+        "kind": "command",
+        "value": "litegauge care reopen",
+        "found": true
+      },
+      {
+        "name": "资源建议窗口：空格预览、⌘C 拷贝、右键、⌘F 本页找",
+        "kind": "human",
+        "value": "只在窗口里有意义的键盘与预览；同样的数据由 care reclaim --dry-run、diagnose 读"
+      },
+      {
+        "name": "主菜单：关于、隐藏、窗口菜单",
+        "kind": "human",
+        "value": "系统标准菜单项，没有对应的数据或设置"
       }
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/agent_cli/20261009T175043636324+0800-vptuy0s6",
-    "manifest_sha256": "b84ce6d4ab74f7226deabb76c4ff91ab7cadbd036d87ee4ef8d3c1848315cdbc"
+    "path": "perf/acceptance/attempts/agent_cli/20261207T130751063290+0800-ifyiuxn_",
+    "manifest_sha256": "f5d39ac35f10d23fe142cb46c9a49d50bbfe3b504ff65d79e780926b585ea3e7"
   },
-  "run_id": "run-nwu0h0qh",
-  "evidence_file": "perf/acceptance/run-nwu0h0qh/agent_cli.json"
+  "run_id": "run-g032qcoi",
+  "evidence_file": "perf/acceptance/run-g032qcoi/agent_cli.json"
 }

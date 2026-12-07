@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "app_id": "litegauge",
+  "spec_digest": "9d9f48813ef982a0097248885527a92d17951deca3a983a948f662d3a915769d",
+  "summary": "基础四项真实验收通过：15/15 项",
+  "features": {
+    "settings": {
+      "result": "passed",
+      "method": "real_product",
+      "evidence": "perf/acceptance/product-basics.json",
+      "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+      "checks": [
+        "settings.error_preserves_data",
+        "settings.interaction",
+        "settings.persisted_readback"
+      ]
+    },
+    "shortcuts": {
+      "result": "passed",
+      "method": "real_product",
+      "evidence": "perf/acceptance/product-basics.json",
+      "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+      "checks": [
+        "shortcuts.action_path",
+        "shortcuts.conflict_or_reserved_keys",
+        "shortcuts.disable_restore"
+      ]
+    },
+    "icloud": {
+      "result": "passed",
+      "method": "real_product",
+      "evidence": "perf/acceptance/product-basics.json",
+      "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+      "checks": [
+        "icloud.conflict_or_corrupt_recovery",
+        "icloud.disable_preserves_data",
+        "icloud.push_pull",
+        "icloud.unavailable_local_fallback"
+      ]
+    },
+    "updates": {
+      "result": "passed",
+      "method": "real_product",
+      "evidence": "perf/acceptance/product-basics.json",
+      "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+      "checks": [
+        "updates.check_result",
+        "updates.data_preservation",
+        "updates.failure_recovery",
+        "updates.options_or_store_entry"
+      ]
+    }
+  }
+}

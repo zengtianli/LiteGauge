@@ -1,0 +1,47 @@
+{
+  "app_id": "litegauge",
+  "method": "real_product",
+  "checks": {
+    "override": true,
+    "malformed_fallback": true,
+    "legacy_client": true
+  },
+  "observations": {
+    "current": {
+      "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+      "exe_sha256": "6add1f713405b25c047a027593a23a2c60bb55664320543cc8318df110c3a4d9",
+      "baseline": [
+        90,
+        97
+      ],
+      "after": [
+        80,
+        95
+      ],
+      "refresh": {
+        "thresholds.json": "updated",
+        "connection-words.json": "updated",
+        "connection-words.en.json": "updated",
+        "session-summary-words.json": "absent",
+        "session-summary-words.en.json": "absent"
+      },
+      "word_shown": true
+    },
+    "malformed": {
+      "exit_code": 1,
+      "result": "rejected",
+      "good_copy_kept": true,
+      "damaged_local_falls_back_to": [
+        90,
+        97
+      ]
+    },
+    "legacy": {
+      "version": "LiteGauge 0.7.1",
+      "exe_sha256": "ffeadb64a442d54e2bd2758ac012c261bfe553bb6f24fe5c431a898904f867d6",
+      "word_shown": true,
+      "release_zip": "cyou.tianli.litegauge-0.7.1-24-c4ded273cd11.zip",
+      "release_zip_sha256": "c4ded273cd118a8970d3bdebc501a31474b4c3dc8e878b84dff833bc7ae5a9f9"
+    }
+  }
+}

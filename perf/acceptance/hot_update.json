@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "name": "hot_update",
+  "app_id": "litegauge",
+  "command": "~/Dev/.venv/bin/python scripts/accept/hot_update.py",
+  "exit_code": 0,
+  "status": "passed",
+  "started_at": "2026-12-07T13:05:24.899661+08:00",
+  "finished_at": "2026-12-07T13:05:29.628623+08:00",
+  "input_sha256": "3f0aedf4a943216e5840d47e1f40d0a99852d72553b2bcf4d60dec0190617d51",
+  "log": "perf/acceptance/run-wxnn89a3/hot_update.log",
+  "log_sha256": "617ce70ef32e988cf7494060bd2ea5f28287b3dbfb88f3d4cae851fbc10c6cda",
+  "summary": "热更新三项通过：{\"override\": true, \"malformed_fallback\": true, \"legacy_client\": true}",
+  "detail": {
+    "summary": "热更新三项通过：{\"override\": true, \"malformed_fallback\": true, \"legacy_client\": true}",
+    "app_id": "litegauge",
+    "evidence": "perf/acceptance/hot_update.checks.json",
+    "evidence_sha256": "b0d7cb2df318ab60aa31fa536bbea4024c0f244cdda58a62ca2424d37fb82796"
+  },
+  "run_id": "run-wxnn89a3",
+  "evidence_file": "perf/acceptance/run-wxnn89a3/hot_update.json"
+}
