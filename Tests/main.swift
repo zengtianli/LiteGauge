@@ -1032,6 +1032,43 @@ let nothingToClose = CarePlanner.report(careFixture, policy: enabledCare, journa
 check(nothingToClose.closeCount == 0 && nothingToClose.suggestions.contains { $0.kind == "apps" && $0.state == "keep" }
       && CarePlanner.report(careFixture, policy: enabledCare, journal: CareJournal(), context: careContext, now: careNow).suggestions.allSatisfy { $0.kind == nil },
       "with only protected apps running the plan says so; without a closure plan the report is unchanged")
+// Hot data (HotData): thresholds and wording files taken from the private channel only after the production parser accepts them.
+check(HotThresholds(data: Data(#"{"cpuWarnPercent": 50, "cpuCriticalPercent": 80}"#.utf8))?.cpuWarnPercent == 50
+      && HotThresholds(data: Data(#"{"cpuWarnPercent": 95}"#.utf8)) == nil
+      && HotThresholds(data: Data(#"{"cpuWarnPercent": "60"}"#.utf8)) == nil
+      && HotThresholds(data: Data(#"{"cpuWarnPercent": true}"#.utf8)) == nil
+      && HotThresholds(data: Data(#"{"other": 1}"#.utf8)) == nil
+      && HotThresholds(data: Data("{".utf8)) == nil
+      && HotThresholds(data: Data(#"{"schema": 1}"#.utf8)) == HotThresholds(),
+      "thresholds.json: partial overrides apply; wrong type, order, unknown key or broken JSON reject the whole file")
+check(HotThresholds() == HotThresholds(data: Data(#"{"cpuWarnPercent": 60, "cpuCriticalPercent": 90, "diskWarnPercent": 90, "diskCriticalPercent": 97, "latencyNormalThroughMilliseconds": 100, "latencyWarningThroughMilliseconds": 300, "speedNormalAtBytesPerSecond": 1000000, "speedWarningAtBytesPerSecond": 100000}"#.utf8))
+      && MetricThresholds.cpuWarnPercent == 60 && PairLinkThresholds.latencyWarningThroughMilliseconds == 300,
+      "the defaults are the owner's thresholds, and the readers use them when no file is present")
+do {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("litegauge-hotdata-\(UUID().uuidString)")
+    let feed = root.appendingPathComponent("feed"), support = root.appendingPathComponent("support")
+    try? FileManager.default.createDirectory(at: feed, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let good = Data(#"{"cpuWarnPercent": 55, "cpuCriticalPercent": 85}"#.utf8)
+    try? good.write(to: feed.appendingPathComponent("thresholds.json"))
+    try? Data(#"{"direct": "直连 X"}"#.utf8).write(to: feed.appendingPathComponent("connection-words.json"))
+    try? Data("{".utf8).write(to: feed.appendingPathComponent("session-summary-words.json"))
+    let first = HotData.refresh(feed: feed, support: support)
+    let result = Dictionary(uniqueKeysWithValues: first.map { ($0.name, $0.result) })
+    check(result["thresholds.json"] == "updated" && result["connection-words.json"] == "updated"
+          && result["session-summary-words.json"] == "rejected" && result["connection-words.en.json"] == "absent"
+          && (try? Data(contentsOf: support.appendingPathComponent("thresholds.json"))) == good
+          && !FileManager.default.fileExists(atPath: support.appendingPathComponent("session-summary-words.json").path),
+          "refresh takes valid published files, rejects a malformed one without writing it, reports absent ones")
+    try? Data(#"{"cpuWarnPercent": 99}"#.utf8).write(to: feed.appendingPathComponent("thresholds.json"))
+    let second = Dictionary(uniqueKeysWithValues: HotData.refresh(feed: feed, support: support).map { ($0.name, $0.result) })
+    check(second["thresholds.json"] == "rejected" && second["connection-words.json"] == "unchanged"
+          && (try? Data(contentsOf: support.appendingPathComponent("thresholds.json"))) == good,
+          "a later bad publication keeps the previous good copy")
+}
+check(ConnectionWords.parse(Data(#"{"direct": "Direct"}"#.utf8)) == ["direct": "Direct"] && ConnectionWords.parse(Data("[]".utf8)) == nil
+      && SessionSummaryWords.parse(Data(#"{"title": "x"}"#.utf8)) != nil && SessionSummaryWords.parse(Data(#"{"nope": "x"}"#.utf8)) == nil,
+      "wording files use the production parsers")
 runSessionSummaryTests { value, message in check(value, message) }
 runMiniResourcesTests { value, message in check(value, message) }
 runPairLinkTests { value, message in check(value, message) }

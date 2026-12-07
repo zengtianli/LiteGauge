@@ -138,6 +138,21 @@ case .status(let json):
         if !snapshot.ok { CLIOutput.write(snapshot.errors.joined(separator: "\n") + "\n", to: .standardError) }
     }
     exit(snapshot.ok ? 0 : 1)
+case .data(let action, let json):
+    let outcomes = action == "refresh" ? HotData.refresh() : []
+    let files = HotData.status()
+    let rejected = outcomes.filter { $0.result == "rejected" }.map(\.name)
+    if json {
+        var object: [String: Any] = ["ok": rejected.isEmpty, "feed": HotData.feedDirectory.path, "support": HotData.supportDirectory.path, "files": files]
+        if action == "refresh" { object["refresh"] = outcomes.map { ["name": $0.name, "result": $0.result] } }
+        writeJSONObject(object)
+    } else {
+        var lines = files.map { "\($0["name"] as? String ?? "") · " + (($0["source"] as? String) == "support" ? "本地新数据" : ($0["source"] as? String) == "bundled" ? "随包" : "缺失") }
+        if action == "refresh" { lines += outcomes.filter { $0.result != "absent" }.map { "\($0.name)：" + ["updated": "已换上", "unchanged": "没变", "rejected": "校验不过，保留上一份"][$0.result, default: $0.result] } }
+        if action == "refresh", outcomes.allSatisfy({ $0.result == "absent" }) { lines.append("私有渠道没有发布新数据") }
+        CLIOutput.write(lines.joined(separator: "\n") + "\n")
+    }
+    exit(rejected.isEmpty ? 0 : 1)
 case .resources(let json):
     let pair = PairResources(local: CLISampling.freshSnapshot(), mini: MiniResources.read(host: MacRole.peer))
     if json { try writeResult(pair, ok: pair.ok, code: "resources_" + pair.mini.state, message: pair.mini.statusText) }

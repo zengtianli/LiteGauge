@@ -1,0 +1,14 @@
+{
+  "direct": "Direct",
+  "easytier": "EasyTier",
+  "vps": "VPS",
+  "unknown": "Unknown",
+  "unavailable": "Offline",
+  "stale": "Stale",
+  "skipped": "Via VPS",
+  "automatic": "Auto",
+  "sync": "Sync",
+  "header": "Mac Link",
+  "latency": "Response time",
+  "note": "Latency is SSH response time · unused routes show —"
+}

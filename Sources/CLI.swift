@@ -17,6 +17,7 @@ enum CLICommand: Equatable {
     case version(json: Bool)
     case status(json: Bool)
     case resources(json: Bool)
+    case data(action: String, json: Bool)   // status | refresh: the hot-updatable data files (HotData)
     case link(action: String, json: Bool)
     case menubar(item: String?, on: Bool, json: Bool)   // item nil = status
     case sessions(json: Bool, open: Bool, dryRun: Bool)
@@ -68,6 +69,9 @@ enum CLI {
           只访问已配置的 Syncthing 回环接口，不连接外网、不测速下载。未连接／统计不可用显示 —。
       litegauge link on|off [--json]
           与菜单及设置窗口的「两机速度监测」开关相同。关闭后不读取本机连接统计。
+      litegauge data status | data refresh [--json]
+          热更新的数据（阈值 thresholds.json、连接与 AI 会话文案）：status 列出每份正在用的来源（support 本地 / bundled 随包）；
+          refresh 从 iCloud 私有渠道 data/ 取新发布的文件，用生产解析器校验后才换上，校验不过的保留上一份。App 启动、检查更新和每 30 分钟也做同一件事。
       litegauge menubar status | menubar clock on|off | menubar air on|off | menubar dock on|off [--json]
           菜单栏显示开关：东八区时间（默认开）、Air 一组（默认关）；dock 是程序坞与 ⌘Tab（默认开，关掉后只在开着窗口时出现）。与菜单及设置窗口「菜单栏」同源。
       litegauge sessions status [--json] | sessions open [--dry-run] [--json]
@@ -140,13 +144,13 @@ enum CLI {
       --background            启动菜单栏 App（Chapter 实测使用）。
 
     读命令（只读，不写任何文件或状态）：
-      litegauge status | resources status | link status | menubar status | watch | diagnose | care plan | care status | care budget status | care protect list | app status | sessions status | --version
+      litegauge status | resources status | data status | link status | menubar status | watch | diagnose | care plan | care status | care budget status | care protect list | app status | sessions status | --version
       预览同样只读：care reclaim --dry-run、care run --dry-run、process quit|restart --dry-run、app quit --dry-run、sessions open --dry-run。
       打开窗口：sessions open 请求 Cadence 打开 AI 会话页，只在用户主动调用时执行，不采集会话。
       配置与更新（litegauge 之后接下面的子命令）：
     \(lifecycle.read)
     写命令（与菜单、设置窗口改的是同一份设置；改完用 care status 读回）：
-      litegauge care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|dock on|off
+      litegauge data refresh、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|dock on|off
       配置与更新（改完用 litegauge config status、update check 读回）：
     \(lifecycle.write)
     有真实后果的写命令（必须显式 --yes，缺了按参数错误退出 2）：
@@ -231,6 +235,9 @@ enum CLI {
             return options(rest, switches: ["--json"]).map { .version(json: $0["--json"] != nil) }
         case "status":
             return options(rest, switches: ["--json"]).map { .status(json: $0["--json"] != nil) }
+        case "data":
+            guard let action = rest.first, ["status", "refresh"].contains(action) else { return fail("data 需要 status 或 refresh") }
+            return options(Array(rest.dropFirst()), switches: ["--json"]).map { .data(action: action, json: $0["--json"] != nil) }
         case "resources":
             guard rest.first == "status" else { return fail("resources 需要 status") }
             return options(Array(rest.dropFirst()), switches: ["--json"]).map { .resources(json: $0["--json"] != nil) }

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "cpuWarnPercent": 60,
+  "cpuCriticalPercent": 90,
+  "diskWarnPercent": 90,
+  "diskCriticalPercent": 97,
+  "latencyNormalThroughMilliseconds": 100,
+  "latencyWarningThroughMilliseconds": 300,
+  "speedNormalAtBytesPerSecond": 1000000,
+  "speedWarningAtBytesPerSecond": 100000
+}

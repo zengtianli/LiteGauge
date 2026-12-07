@@ -254,6 +254,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var clockItem: NSMenuItem?
     private var airItem: NSMenuItem?
     private var dockItem: NSMenuItem?
+    private var lastDataRefresh = Date.distantPast   // touched on the sampler queue only
     private var showsClock = true
     private var showsAir = false
     private var careSettings: CareSettings?
@@ -408,6 +409,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     }
 
     private func takeSample(forceDisk: Bool) {
+        // Hot data (HotData): at launch, then every 30 minutes on this same tick, no timer of its own.
+        if benchmark == nil, Date().timeIntervalSince(lastDataRefresh) >= HotData.refreshInterval {
+            lastDataRefresh = Date(); HotData.refresh()
+        }
         let policy = try? CareStore().policy()
         let linkOn = policy?.monitorsLinkSpeeds ?? false
         let clockOn = policy?.showsMenuBarClock ?? true, airOn = policy?.showsMenuBarAir ?? false
@@ -533,7 +538,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         }
     }
     @objc private func openSettings() { popover.performClose(nil); AppLifecycleUI.shared.show() }
-    @objc private func checkUpdates() { popover.performClose(nil); AppLifecycleUI.shared.checkForUpdates() }
+    @objc private func checkUpdates() {
+        popover.performClose(nil); AppLifecycleUI.shared.checkForUpdates()
+        queue.async { [weak self] in self?.lastDataRefresh = Date(); HotData.refresh() }
+    }
     @objc private func openActivityMonitor() {
         popover.performClose(nil)
         NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))

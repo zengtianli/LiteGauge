@@ -2,31 +2,34 @@ import Foundation
 import CoreFoundation
 
 enum ConnectionWords {
+    static let defaults = ["direct":"直连", "easytier":"EasyTier", "vps":"VPS", "unknown":"未知",
+                           "unavailable":"离线", "stale":"过期", "skipped":"VPS承载", "automatic":"自动",
+                           "sync":"同步", "header":"两机连接", "latency":"响应延迟",
+                           "note":"延迟为 SSH 响应耗时 · 未使用路线速度为 —"]
+    /// The production parser, also HotData's check before a published file is taken.
+    static func parse(_ data: Data) -> [String: String]? {
+        guard data.count <= HotData.maximumBytes, let values = try? JSONDecoder().decode([String: String].self, from: data),
+              !values.isEmpty else { return nil }
+        return values.filter { !$0.value.isEmpty && $0.value.count <= 100 }
+    }
+    /// Support folder first, then the bundled copy (HotData); the English UI reads connection-words.en.json.
     static func load() -> [String: String] {
-        let defaults = ["direct":"直连", "easytier":"EasyTier", "vps":"VPS", "unknown":"未知",
-                        "unavailable":"离线", "stale":"过期", "skipped":"VPS承载", "automatic":"自动",
-                        "sync":"同步", "header":"两机连接", "latency":"响应延迟",
-                        "note":"延迟为 SSH 响应耗时 · 未使用路线速度为 —"]
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let urls = [home.appendingPathComponent("Library/Application Support/LiteGauge/connection-words.json"),
-                    Bundle.main.url(forResource: "connection-words", withExtension: "json")].compactMap { $0 }
-        for url in urls {
-            if let data = try? Data(contentsOf: url), data.count <= 16_384,
-               let values = try? JSONDecoder().decode([String:String].self, from: data) {
-                return defaults.merging(values.filter { !$0.value.isEmpty && $0.value.count <= 100 }) { _, new in new }
-            }
+        var words = defaults
+        for name in Set(["connection-words.json", HotData.localized("connection-words.json")]).sorted(by: { $0.count < $1.count }) {
+            if let found = HotData.data(name), let values = parse(found.data) { words.merge(values) { _, new in new } }
         }
-        return defaults
+        return words
     }
 }
 
 /// Connection quality has the same semantic levels as resource readings. These are observed
 /// transfer rates, not a measurement of link capacity; an idle or missing sample has no grade.
 enum PairLinkThresholds {
-    static let latencyNormalThroughMilliseconds: Double = 100
-    static let latencyWarningThroughMilliseconds: Double = 300
-    static let speedNormalAtBytesPerSecond: Double = 1_000_000
-    static let speedWarningAtBytesPerSecond: Double = 100_000
+    // Defaults 100 ms / 300 ms, 1 MB/s / 100 KB/s; thresholds.json (HotData) may change them without a new build.
+    static var latencyNormalThroughMilliseconds: Double { HotThresholds.current.latencyNormalThroughMilliseconds }
+    static var latencyWarningThroughMilliseconds: Double { HotThresholds.current.latencyWarningThroughMilliseconds }
+    static var speedNormalAtBytesPerSecond: Double { HotThresholds.current.speedNormalAtBytesPerSecond }
+    static var speedWarningAtBytesPerSecond: Double { HotThresholds.current.speedWarningAtBytesPerSecond }
 
     static func latencyLevel(milliseconds: Double?) -> MetricLevel? {
         guard let milliseconds, milliseconds.isFinite, milliseconds >= 0 else { return nil }

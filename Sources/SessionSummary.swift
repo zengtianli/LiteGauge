@@ -171,15 +171,20 @@ struct SessionSummaryWords {
             values.merge(words) { _, updated in updated }
         }
     }
+    /// The production parser, also HotData's check before a published file is taken.
+    static func parse(_ data: Data) -> [String: String]? {
+        guard data.count <= SessionSummary.maximumBytes, let words = try? JSONDecoder().decode([String: String].self, from: data),
+              !words.isEmpty, words.allSatisfy({ defaults[$0.key] != nil && !$0.value.isEmpty && $0.value.count <= 160 && !$0.value.contains("\n") })
+        else { return nil }
+        return words
+    }
+    /// Support folder first, then the bundled copy (HotData); the English UI reads session-summary-words.en.json.
     static func load() -> SessionSummaryWords {
-        let local = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/LiteGauge/session-summary-words.json")
-        func read(_ url: URL) -> Data? {
-            guard let file = try? FileHandle(forReadingFrom: url) else { return nil }
-            defer { try? file.close() }; return try? file.read(upToCount: SessionSummary.maximumBytes + 1)
+        var words = SessionSummaryWords()
+        for name in Set(["session-summary-words.json", HotData.localized("session-summary-words.json")]).sorted(by: { $0.count < $1.count }) {
+            if let found = HotData.data(name), let values = parse(found.data) { words.values.merge(values) { _, new in new } }
         }
-        if let data = read(local) { return SessionSummaryWords(data: data) }
-        let bundled = Bundle.main.resourceURL?.appendingPathComponent("session-summary-words.json")
-        return SessionSummaryWords(data: bundled.flatMap(read))
+        return words
     }
     subscript(_ key: String) -> String { values[key] ?? key }
     func text(_ key: String, counts: [String: Int?]) -> String {

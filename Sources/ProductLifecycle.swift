@@ -9,7 +9,7 @@ enum ProductLifecycle {
     static let windowEntry = "设置…"
     /// The private iCloud release channel both Macs install from (本人 2026-12-07: updates come from the private channel,
     /// like Cadence; the public GitHub repository is only synced when the owner says to publish).
-    static let releaseChannel = "private"
+    static let releaseChannel = ProductReleaseChannel.name
     /// The one release channel: the window's「检查更新」/「升级到新版…」and `litegauge update check|install` all read it.
     static var updateSource: AppUpdateSource {
         updateChannel(isolated: isolatedRoot != nil, requested: ProcessInfo.processInfo.environment["LITEGAUGE_UPDATE_CHANNEL"])

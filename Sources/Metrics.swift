@@ -58,11 +58,12 @@ enum MetricLevel: String {
 }
 
 enum MetricThresholds {
-    static let cpuWarnPercent: Double = 60
-    static let cpuCriticalPercent: Double = 90
+    // Defaults 60 / 90 / 90 / 97; thresholds.json (HotData) may change them without a new build.
+    static var cpuWarnPercent: Double { HotThresholds.current.cpuWarnPercent }
+    static var cpuCriticalPercent: Double { HotThresholds.current.cpuCriticalPercent }
     /// The panel's disk bar turns orange above this used percentage.
-    static let diskWarnPercent: Double = 90
-    static let diskCriticalPercent: Double = 97
+    static var diskWarnPercent: Double { HotThresholds.current.diskWarnPercent }
+    static var diskCriticalPercent: Double { HotThresholds.current.diskCriticalPercent }
 
     static func cpuLevel(usedPercent: Double) -> MetricLevel? {
         guard usedPercent.isFinite, (0...100).contains(usedPercent) else { return nil }
