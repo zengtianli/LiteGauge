@@ -92,6 +92,11 @@ sop:
   site_build: python3 scripts/build-site.py
   site_deploy: bash scripts/deploy-site.sh
   test: bash build.sh --test-only
+  candidate:
+    build: CODE_SIGN_IDENTITY="Developer ID Application: tianli Zeng (B9LJH93LA4)" bash build.sh
+    app: build/LiteGauge.app
+    receipt: build/accept/candidate-receipt.json
+    source_globs: [Sources/**, Resources/**, Tests/**, Info.plist, icon/AppIcon.icns, build.sh]
   cli:
     app: cyou.tianli.litegauge
     commands:
