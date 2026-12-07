@@ -911,9 +911,14 @@ extension AppDelegate {
         navigationInfo([["CFBundleURLSchemes": ["cadence"], "CFBundleURLName": "Cadence AI Sessions"]])
         checks["session_navigation_accepts_owner_route"] = SessionNavigation.availability(at: fixtureApp) == nil && SessionNavigation.url.absoluteString == "cadence://sessions"
         summary.updateSessions()
-        checks["indicator_tracks_reading"] = lastTitle.hasPrefix("Mini：CPU") && lastTitle.contains("%")
+        // The title follows the live Mini reading: a percentage when Mini answers, "—" while it is offline (2026-12-07: the
+        // check used to require a percentage and went red whenever Mini was away).
+        let shownMini = localRole == "mini" ? MiniResources.local(latest) : latestPeer
+        // Which groups the title has follows this Mac's own menu-bar switches (Air group, UTC+8 clock).
+        checks["indicator_tracks_reading"] = lastTitle.contains("Mini：CPU " + (shownMini.cpuPercent == nil ? MetricFormat.percent(nil) : ""))
+            && (shownMini.cpuPercent == nil || lastTitle.range(of: #"Mini：CPU \d+%"#, options: .regularExpression) != nil)
             && lastTitle.contains("AI " + latestSessions.forHost("mini").menuBarRatio)
-            && lastTitle.contains("东八区 ") && !lastTitle.contains("Air")
+            && lastTitle.contains("东八区 ") == showsClock && lastTitle.contains("Air：") == showsAir
         let pairSessions = SessionSummary(hosts: ["air": threeOfSix,
             "mini": SessionSummary(ok: true, state: "fresh", mainSessions: 7, working: 1)])
         let clockAt = Date(timeIntervalSince1970: 0)
@@ -1111,6 +1116,17 @@ extension AppDelegate {
         let keepsApps = diagnosticView.automaticStateText.contains("不关闭应用")
         diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy())
         checks["diagnosis_switch_follows_policy"] = switchOn && keepsApps && !diagnosticView.automaticSwitchOn && diagnosticView.automaticStateText.contains("已关闭")
+
+        // The decision list (BatchList) against a stub engine, and the shared kits' own checks.
+        let listWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: true)
+        for (k, v) in MainActor.assumeIsolated({ DiagnosisListModel.selfTest(window: listWindow) }) { checks[k] = v }
+        for (k, v) in MainActor.assumeIsolated({ BatchSelection.selfTest() }) { checks[k] = v }
+        for (k, v) in QuickPreview.selfTest() { checks["preview." + k] = v }
+        for (k, v) in PageFind.selfTest() { checks["find." + k] = v }
+        let found = diagnosticView.findMatches(diagnosticView.rows.first?.name ?? "—")
+        checks["find.diagnosis_rows"] = !found.isEmpty
+        checks["dock.policy"] = DockPresence.policy(dockOn: true, windowOpen: false) == .regular
+            && DockPresence.policy(dockOn: false, windowOpen: true) == .regular && DockPresence.policy(dockOn: false, windowOpen: false) == .accessory
 
         // Settings window: the same construction as the menu action, offscreen, against a throwaway policy store.
         let scratch = CareStore(directory: outDir.appendingPathComponent("settings-policy", isDirectory: true))

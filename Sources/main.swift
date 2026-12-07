@@ -108,7 +108,15 @@ func appQuit(json: Bool, dryRun: Bool, pid: Int32?) -> Int32 {
 }
 
 let command: CLICommand
-let cliArguments = Array(CommandLine.arguments.dropFirst())
+/// System arguments (`-AppleLanguages (en)`, `-AppleLocale en_US`) pick the UI language for a run, as for any Mac app;
+/// they are not LiteGauge's own and are left out before parsing.
+let cliArguments = CLI.withoutSystemArguments(Array(CommandLine.arguments.dropFirst()))
+/// Offscreen self-tests and snapshots check Chinese wording: without an explicit language they run again in Chinese.
+if let mode = cliArguments.first, ["--ui-self-test", "--snapshot", "--lifecycle-self-test"].contains(mode),
+   !CommandLine.arguments.contains("-AppleLanguages"), let exe = CommandLine.arguments.first {
+    let argv = ([exe] + Array(CommandLine.arguments.dropFirst()) + ["-AppleLanguages", "(zh-Hans)"]).map { strdup($0) } + [nil]
+    execv(Bundle.main.executablePath ?? exe, argv)
+}
 switch CLI.parse(cliArguments, invokedAs: CommandLine.arguments.first ?? "") {
 case .success(let parsed): command = parsed
 case .failure(let error):
@@ -381,6 +389,12 @@ case .careBudget(let action, let value, let json):
         if json { writeJSONObject(CLIFailure.object(code: "failed", message: message, extra: ["message": message])) } else { CLIOutput.write(message + "\n", to: .standardError) }
         exit(1)
     }
+case .careReopen(let ids, let json):
+    let opened = AppReopener.reopen(ids)
+    let missing = ids.filter { !opened.contains($0) }
+    if json { writeJSONObject(["ok": missing.isEmpty, "opened": opened, "notInstalled": missing]) }
+    else { CLIOutput.write("已请求重新打开 \(opened.count) 个" + (missing.isEmpty ? "" : "；没装：" + missing.joined(separator: "、")) + "\n") }
+    exit(missing.isEmpty ? 0 : 1)
 case .careProtect(let action, let pattern, let json):
     do {
         let store = CareStore()

@@ -53,9 +53,14 @@ enum HotData {
     }
 
     /// The language a localized file is picked for: the app's own UI language.
-    /// Picked from the user's (and this app's own, see LifecycleLanguage) language order against the two languages the
-    /// app has, not from the bundle's .lproj folders, so a build without zh-Hans.lproj does not turn into English.
-    static var english: Bool { (Bundle.preferredLocalizations(from: ["zh-Hans", "en"]).first ?? "zh-Hans") == "en" }
+    /// The same rule as the shared LifecycleText.language: a pinned APP_LIFECYCLE_LANGUAGE, else the bundle's own pick when
+    /// it ships both languages (that pick follows the app's language setting and `-AppleLanguages`), else the user's order.
+    static var english: Bool {
+        if let pinned = ProcessInfo.processInfo.environment["APP_LIFECYCLE_LANGUAGE"], !pinned.isEmpty { return !pinned.lowercased().hasPrefix("zh") }
+        let declared = Set(Bundle.main.localizations.filter { $0 != "Base" })
+        let order = declared.isSuperset(of: ["en", "zh-Hans"]) ? Bundle.main.preferredLocalizations : Locale.preferredLanguages
+        return !(order.first ?? "zh-Hans").lowercased().hasPrefix("zh")
+    }
     static func localized(_ base: String) -> String {
         english ? base.replacingOccurrences(of: ".json", with: ".en.json") : base
     }

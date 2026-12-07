@@ -27,6 +27,7 @@ enum CLICommand: Equatable {
     case careReclaim(json: Bool, dryRun: Bool, keepApps: Bool, keepBackground: Bool, only: [String])
     case careBudget(action: String, value: Double?, json: Bool)     // set <GiB> | idle <minutes> | on | off | close-apps | keep-apps | status
     case careProtect(action: String, pattern: String?, json: Bool)  // add <id> | remove <id> | list | reset
+    case careReopen(bundleIDs: [String], json: Bool)                // undo of closing: open these apps again, in the background
     case watch(WatchOptions)
     case appStatus(json: Bool)
     case appQuit(json: Bool, dryRun: Bool, pid: Int32?)
@@ -90,6 +91,8 @@ enum CLI {
           3. 用系统自带的 memory_pressure 做一次受控压力回收：到 warn 后保持 \(Int(PressureReclaim.holdSeconds)) 秒，最长 \(Int(PressureReclaim.limitSeconds)) 秒；压力已不是正常时跳过。
           --dry-run 只列出将关闭的应用、受保护的应用和后台候选，不做任何操作。--keep-apps 不关应用（只做 2、3）。
           --only 只处理指定应用，可重复；指向受保护项会被拒绝。--keep-background 不做 2、3。
+      litegauge care reopen <bundle id>... [--json]
+          重新打开刚关掉的应用（资源建议窗口里「撤销」关闭用的就是它）：后台打开、不抢前台；窗口和没存的内容回不来。
       litegauge care protect add <bundle id> | remove <bundle id> | list [--json] | reset
           保护名单：名单内的应用永不关闭。内置保护终端（Ghostty、iTerm2、Terminal、Warp、kitty、Alacritty、WezTerm）、
           Claude 与 Codex、它们的网络通道 Shadowrocket、Karabiner / yabai / skhd、输入法、轻仪自身、系统界面进程，
@@ -150,7 +153,7 @@ enum CLI {
       配置与更新（litegauge 之后接下面的子命令）：
     \(lifecycle.read)
     写命令（与菜单、设置窗口改的是同一份设置；改完用 care status 读回）：
-      litegauge data refresh、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|dock on|off
+      litegauge data refresh、care reopen、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|dock on|off
       配置与更新（改完用 litegauge config status、update check 读回）：
     \(lifecycle.write)
     有真实后果的写命令（必须显式 --yes，缺了按参数错误退出 2）：
@@ -221,6 +224,16 @@ enum CLI {
     litegauge 不带参数不会启动菜单栏 App；从「应用程序」打开，或 open -g -j /Applications/LiteGauge.app。
     """
 
+    /// Drops `-AppleLanguages <value>` and `-AppleLocale <value>` pairs (Cocoa argument-domain settings).
+    static func withoutSystemArguments(_ args: [String]) -> [String] {
+        var out: [String] = [], skip = false
+        for arg in args {
+            if skip { skip = false; continue }
+            if ["-AppleLanguages", "-AppleLocale"].contains(arg) { skip = true; continue }
+            out.append(arg)
+        }
+        return out
+    }
     static func parse(_ args: [String], invokedAs: String) -> Result<CLICommand, CLIUsageError> {
         let helpFlags: Set<String> = ["--help", "-h"]
         guard let first = args.first else {
@@ -271,8 +284,14 @@ enum CLI {
             }
         case "care":
             if rest.first == "apps" { return fail("care apps 已在 0.5.1 改为保护名单：care protect add|remove <bundle id>、care protect list|reset") }
-            guard let operation = rest.first, ["plan", "status", "enable", "disable", "browsers", "run", "reclaim", "budget", "protect"].contains(operation) else { return fail("care 需要 plan、status、reclaim、protect、budget、run、enable、disable 或 browsers") }
+            guard let operation = rest.first, ["plan", "status", "enable", "disable", "browsers", "run", "reclaim", "reopen", "budget", "protect"].contains(operation) else { return fail("care 需要 plan、status、reclaim、reopen、protect、budget、run、enable、disable 或 browsers") }
             if operation == "budget" || operation == "protect" { return careList(operation, Array(rest.dropFirst())) }
+            if operation == "reopen" {
+                let args = Array(rest.dropFirst()), json = args.contains("--json"), ids = args.filter { $0 != "--json" }
+                guard !ids.isEmpty else { return fail("care reopen 需要至少一个 bundle id") }
+                if let bad = ids.first(where: { $0.hasPrefix("-") || !AppProtection.validPattern($0) || $0.hasSuffix("*") }) { return fail("不是有效的 bundle id：\(bad)") }
+                return .success(.careReopen(bundleIDs: ids, json: json))
+            }
             if operation == "reclaim" { return careReclaim(Array(rest.dropFirst())) }
             let switches: Set<String> = operation == "run" ? ["--json", "--yes", "--dry-run"] : operation == "browsers" ? ["--json", "--yes", "--disable"] : operation == "enable" ? ["--json", "--yes"] : ["--json"]
             return options(Array(rest.dropFirst()), switches: switches).flatMap { found in

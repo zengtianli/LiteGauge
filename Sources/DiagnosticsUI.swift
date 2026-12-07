@@ -1,12 +1,24 @@
 import AppKit
+import SwiftUI
 
-final class DiagnosticViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
+/// The process table: space previews the row, like Finder (owner-standard 第 6 条).
+final class KeyTableView: NSTableView {
+    var onSpace: (() -> Void)?
+    override func keyDown(with event: NSEvent) {
+        if event.charactersIgnoringModifiers == " ", event.modifierFlags.intersection([.command, .option, .control]).isEmpty, let onSpace {
+            onSpace(); return
+        }
+        super.keyDown(with: event)
+    }
+}
+
+final class DiagnosticViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
     private let summary = NSTextField(wrappingLabelWithString: "点击刷新，检查当前资源占用。")
     private let outcome = NSTextField(wrappingLabelWithString: "")
     private let advice = NSTextField(wrappingLabelWithString: "")
     private let detail = NSTextField(wrappingLabelWithString: "下面的进程列表可用于核对；建议和后台处理不需要逐个选择。")
     private let status = NSTextField(wrappingLabelWithString: "")
-    private let table = NSTableView()
+    private let table = KeyTableView()
     private let sortControl = NSSegmentedControl(labels: ["按内存", "按 CPU"], trackingMode: .selectOne, target: nil, action: nil)
     private let refreshButton = NSButton(title: "刷新诊断", target: nil, action: nil)
     private let autoSwitch = NSSwitch()
@@ -18,6 +30,9 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     private(set) var rows: [ResourceGroup] = []
     private(set) var busy = false
     private var closeCount = 0
+    /// The decision list (DiagnosisList.swift): which apps to close, which to keep protected.
+    let decisions = DiagnosisListModel()
+    private lazy var decisionsView = NSHostingView(rootView: DiagnosisListView(model: decisions))
     // Used by the offscreen button acceptance; production always uses the shared native runtime.
     var recommendationRunner: (() throws -> CareRunResult)?
     var operationOutcome: String { outcome.stringValue }
@@ -36,7 +51,7 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     private var selectedGroup: ResourceGroup? { rows.indices.contains(table.selectedRow) ? rows[table.selectedRow] : nil }
 
     override func loadView() {
-        let root = NSBox(frame: NSRect(x: 0, y: 0, width: 740, height: 740))
+        let root = NSBox(frame: NSRect(x: 0, y: 0, width: 760, height: 900))
         root.boxType = .custom; root.borderWidth = 0; root.fillColor = .windowBackgroundColor
         root.contentViewMargins = .zero
         view = root
@@ -64,6 +79,9 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
             table.addTableColumn(column)
         }
         table.delegate = self; table.dataSource = self; table.rowHeight = 27
+        // 照系统 App：空格预览这一行、⌘C 拷贝、右键菜单（owner-standard 第 6 条）。
+        table.onSpace = { [weak self] in self?.previewSelected() }
+        table.menu = NSMenu(); table.menu?.delegate = self
         table.usesAlternatingRowBackgroundColors = true; table.allowsEmptySelection = true
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         let scroll = NSScrollView(); scroll.documentView = table; scroll.hasVerticalScroller = true
@@ -71,7 +89,12 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         let buttons = NSStackView(views: [autoSwitch, autoLabel, NSView(), settingsButton, batchButton]); buttons.orientation = .horizontal
         let note = NSTextField(wrappingLabelWithString: "关闭只发正常退出请求，不强制结束；下载和页面任务可能中断，保存提示由应用处理。终端、Claude、Codex、Shadowrocket、Karabiner、输入法、系统界面和保护名单内的应用不会被关闭（litegauge care protect list）。回收期间读数短暂升高。进程计账内存不能相加当作物理 RAM。")
         note.font = .systemFont(ofSize: 10); note.textColor = .tertiaryLabelColor
-        let stack = NSStackView(views: [heading, summary, buttons, autoState, outcome, advice, toolbar, scroll, detail, status, note])
+        // The suggestion row in the list is the one entry for「按建议处理」; the old button stays as the self-test's hook.
+        batchButton.isHidden = true; advice.isHidden = true
+        decisions.recommend = { [weak self] in self?.runRecommendations() }
+        decisions.changed = { [weak self] in self?.refresh() }
+        let listTitle = NSTextField(labelWithString: String(localized: "全部进程（核对用）")); listTitle.font = .systemFont(ofSize: 12, weight: .semibold)
+        let stack = NSStackView(views: [heading, summary, buttons, autoState, outcome, advice, decisionsView, listTitle, toolbar, scroll, detail, status, note])
         stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(stack)
@@ -80,10 +103,11 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
             stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 20),
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -18),
-            scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 180),
+            scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 150),
+            decisionsView.heightAnchor.constraint(greaterThanOrEqualToConstant: 300),
             detail.heightAnchor.constraint(equalToConstant: 50), status.heightAnchor.constraint(greaterThanOrEqualToConstant: 34)
         ])
-        for sub in [summary, advice, toolbar, scroll, detail, buttons, autoState, status, outcome, note] {
+        for sub in [summary, advice, decisionsView, toolbar, scroll, detail, buttons, autoState, status, outcome, note] {
             sub.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }
         batchButton.isEnabled = false
@@ -105,7 +129,53 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         field.toolTip = value
         return field
     }
-    func tableViewSelectionDidChange(_ notification: Notification) { updateSelection() }
+    func tableViewSelectionDidChange(_ notification: Notification) { updateSelection(); QuickPreview.shared.refresh() }
+
+    /// One page of large text for the selected group: memory, CPU, processes (QuickPreview, the system Quick Look panel).
+    func previewSelected() {
+        guard let group = selectedGroup else { return }
+        let lines = group.processes.prefix(12).map { "\($0.name) · PID \($0.identity.pid) · \($0.footprintBytes.map(DiagnosticFormat.bytes) ?? "—") · CPU \($0.cpuPercent.map { String(format: "%.1f%%", $0) } ?? "—")" }
+        let page = QuickPreview.cardPage(title: group.name, subtitle: DiagnosticFormat.memory(group) + " · CPU " + DiagnosticFormat.cpu(group),
+                                         hint: lines.joined(separator: "\n") + (group.processes.count > 12 ? "\n…" : ""))
+        guard let file = QuickPreview.scratchFile(named: "litegauge-group.html", contents: page) else { return }
+        QuickPreview.shared.toggle(in: view.window, items: { [QuickPreview.Item(file, title: group.name)] }, onKey: { [weak self] event in
+            guard let self, [125, 126].contains(event.keyCode) else { return false }   // ↑↓ move the row while the panel is open
+            let next = max(0, min(self.rows.count - 1, self.table.selectedRow + (event.keyCode == 125 ? 1 : -1)))
+            self.table.selectRowIndexes(IndexSet(integer: next), byExtendingSelection: false); self.table.scrollRowToVisible(next)
+            QuickPreview.shared.close(); self.previewSelected(); return true
+        })
+    }
+    @objc func copy(_ sender: Any?) {
+        guard let group = selectedGroup else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString("\(group.name)\t\(DiagnosticFormat.memory(group))\t\(DiagnosticFormat.cpu(group))\t\(group.processes.count)", forType: .string)
+    }
+    @objc private func revealInFinder() {
+        guard let path = selectedGroup?.bundlePath else { return }
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+    }
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        let row = table.clickedRow >= 0 ? table.clickedRow : table.selectedRow
+        guard rows.indices.contains(row) else { return }
+        table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+        menu.addItem(withTitle: String(localized: "快速查看"), action: #selector(previewFromMenu), keyEquivalent: "").target = self
+        menu.addItem(withTitle: String(localized: "拷贝"), action: #selector(copy(_:)), keyEquivalent: "").target = self
+        if rows[row].bundlePath != nil { menu.addItem(withTitle: String(localized: "在访达中显示"), action: #selector(revealInFinder), keyEquivalent: "").target = self }
+    }
+    @objc private func previewFromMenu() { previewSelected() }
+
+    /// ⌘F（PageFind）：the decision list's rows first, then the process table's, by name.
+    func findMatches(_ query: String) -> [(decision: String?, row: Int?)] {
+        let q = query.lowercased()
+        let decided = (decisions.closeable + decisions.userProtected).filter { $0.name.lowercased().contains(q) }.map { (decision: Optional($0.id), row: Optional<Int>.none) }
+        let listed = rows.indices.filter { rows[$0].name.lowercased().contains(q) }.map { (decision: Optional<String>.none, row: Optional($0)) }
+        return decided + listed
+    }
+    func showMatch(_ match: (decision: String?, row: Int?)?) {
+        if let id = match?.decision { decisions.focus = id }
+        if let row = match?.row { table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false); table.scrollRowToVisible(row) }
+    }
 
     private func updateSelection() {
         guard let group = selectedGroup else {
@@ -173,6 +243,8 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     @objc func refresh() {
         guard !busy else { return }
         setBusy(true); status.stringValue = "正在采样资源占用…"
+        decisions.window = view.window
+        if recommendationRunner == nil { decisions.reload() }
         work.async { [weak self] in
             let result = ResourceDiagnostics.collect()
             DispatchQueue.main.async { guard let self else { return }; self.setBusy(false); self.apply(result) }
@@ -231,15 +303,35 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
 final class DiagnosticWindowController: NSWindowController, NSWindowDelegate {
     let diagnosticView = DiagnosticViewController()
     var didClose: (() -> Void)?
+    let find = PageFindModel()
+    private var findAccessory: PageFindAccessory?
+    private var findController: PageFindController?
+    private var findItems: [NSMenuItem] = []
     init() {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 740, height: 740),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 900),
             styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         super.init(window: window)
-        window.title = "LiteGauge · 资源建议与自动处理"; window.minSize = NSSize(width: 660, height: 700)
+        window.title = "LiteGauge · 资源建议与自动处理"; window.minSize = NSSize(width: 680, height: 780)
         window.contentViewController = diagnosticView; window.delegate = self; window.isReleasedWhenClosed = false
         window.center()
+        // ⌘F finds on this page (PageFind): the decision list, then the process table. ⌘G / ⇧⌘G next / previous.
+        let view = diagnosticView
+        var current: [(decision: String?, row: Int?)] = []
+        find.target = PageFindRows(matches: { query in current = view.findMatches(query); return current.count },
+                                   show: { index in view.showMatch(current.indices.contains(index) ? current[index] : nil) })
+        findAccessory = PageFindAccessory.install(in: window, model: find)
+        let controller = PageFindController(model: find, window: window)
+        findController = controller
+        if let edit = NSApp.mainMenu?.items.first(where: { $0.submenu?.items.contains { $0.action == #selector(NSText.selectAll(_:)) } == true })?.submenu {
+            findItems = [.separator()] + controller.menuItems()
+            findItems.forEach(edit.addItem)
+        }
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     func present() { showWindow(nil); window?.makeKeyAndOrderFront(nil); diagnosticView.refresh() }
-    func windowWillClose(_ notification: Notification) { didClose?() }
+    func windowWillClose(_ notification: Notification) {
+        QuickPreview.shared.close()
+        findItems.forEach { $0.menu?.removeItem($0) }
+        didClose?()
+    }
 }
