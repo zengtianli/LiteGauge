@@ -36,7 +36,7 @@ enum BrowserRecovery {
         }
         guard files.contains(where: { $0.lastPathComponent.hasPrefix("Session_") }) else {
             throw NSError(domain: "LiteGauge.BrowserRecovery", code: 1,
-                          userInfo: [NSLocalizedDescriptionKey: "未找到可读取的普通浏览器会话，恢复重启已暂缓。"])
+                          userInfo: [NSLocalizedDescriptionKey: String(localized: "未找到可读取的普通浏览器会话，恢复重启已暂缓。")])
         }
         return files.sorted { $0.path < $1.path }
     }

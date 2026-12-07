@@ -148,20 +148,20 @@ struct PairSessionSummary: Encodable {
 struct SessionSummaryWords {
     private var values: [String: String]
     static let defaults = [
-        "title": "AI 会话 · 主会话 {main}  ›", "unknown": "未知",
-        "states": "工作 {working} · 等待 {waiting} · 空闲 {idle} · 未知 {unknown}",
-        "children": "子 agent {subagents}", "partial": "总数未知 · 已核主会话 {knownMain} · 子 agent {knownSub}",
-        "missing": "尚无 Cadence 摘要 · 状态未知", "unreadable": "摘要暂不可读 · 状态未知",
-        "invalid": "摘要格式有误 · 状态未知", "stale": "Cadence 摘要已过期 · 状态未知",
-        "unavailable": "连接或采样不可用 · 状态未知",
-        "cadenceMissing": "未安装 Cadence，无法打开 AI 会话页", "routeMissing": "Cadence 尚未提供 AI 会话跳转入口",
-        "openFailed": "Cadence 未接受跳转请求", "requested": "已请求 Cadence 打开 AI 会话页",
-        "preview": "将请求 Cadence 打开 AI 会话页",
-        "mini.fresh": "已采样", "mini.sample": "Cadence 采样", "mini.partial": "部分读数",
-        "mini.missing": "等待 Cadence 采样", "mini.invalid": "摘要无效 · 未知",
-        "mini.unavailable": "连接不可用 · 未知", "mini.stale": "采样已过期 · 未知",
-        "mini.paused": "检测已暂停", "mini.unreadable": "摘要不可读 · 未知",
-        "resources.local": "本机", "resources.mini": "Mini"
+        "title": String(localized: "AI 会话 · 主会话 {main}  ›"), "unknown": String(localized: "未知"),
+        "states": String(localized: "工作 {working} · 等待 {waiting} · 空闲 {idle} · 未知 {unknown}"),
+        "children": String(localized: "子 agent {subagents}"), "partial": String(localized: "总数未知 · 已核主会话 {knownMain} · 子 agent {knownSub}"),
+        "missing": String(localized: "尚无 Cadence 摘要 · 状态未知"), "unreadable": String(localized: "摘要暂不可读 · 状态未知"),
+        "invalid": String(localized: "摘要格式有误 · 状态未知"), "stale": String(localized: "Cadence 摘要已过期 · 状态未知"),
+        "unavailable": String(localized: "连接或采样不可用 · 状态未知"),
+        "cadenceMissing": String(localized: "未安装 Cadence，无法打开 AI 会话页"), "routeMissing": String(localized: "Cadence 尚未提供 AI 会话跳转入口"),
+        "openFailed": String(localized: "Cadence 未接受跳转请求"), "requested": String(localized: "已请求 Cadence 打开 AI 会话页"),
+        "preview": String(localized: "将请求 Cadence 打开 AI 会话页"),
+        "mini.fresh": String(localized: "已采样"), "mini.sample": String(localized: "Cadence 采样"), "mini.partial": String(localized: "部分读数"),
+        "mini.missing": String(localized: "等待 Cadence 采样"), "mini.invalid": String(localized: "摘要无效 · 未知"),
+        "mini.unavailable": String(localized: "连接不可用 · 未知"), "mini.stale": String(localized: "采样已过期 · 未知"),
+        "mini.paused": String(localized: "检测已暂停"), "mini.unreadable": String(localized: "摘要不可读 · 未知"),
+        "resources.local": String(localized: "本机"), "resources.mini": "Mini"
     ]
     init(data: Data? = nil) {
         values = Self.defaults

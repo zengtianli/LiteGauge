@@ -1,0 +1,7771 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "  另有系统界面进程 %lld 个，永不处理。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  另有系统界面进程 %lld 个，永不处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  Also %lld system UI processes, never handled."
+          }
+        }
+      }
+    },
+    "  当前有 %lld 个 claude / codex 相关进程，因此受保护的应用：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  当前有 %lld 个 claude / codex 相关进程，因此受保护的应用：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  %lld claude / codex processes are running now, so these apps are protected: %@"
+          }
+        }
+      }
+    },
+    " · 不可移除": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 不可移除"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · can't remove"
+          }
+        }
+      }
+    },
+    " · 内存 ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 内存 "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Memory "
+          }
+        }
+      }
+    },
+    " · 内存读数不可用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 内存读数不可用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · memory reading unavailable"
+          }
+        }
+      }
+    },
+    " · 压力": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 压力"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Pressure "
+          }
+        }
+      }
+    },
+    " · 可移除": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 可移除"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · removable"
+          }
+        }
+      }
+    },
+    " · 同步当前": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 同步当前"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · syncing now"
+          }
+        }
+      }
+    },
+    " · 已移除（不再保护）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 已移除（不再保护）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · removed (no longer protected)"
+          }
+        }
+      }
+    },
+    " · 异常恢复已开启": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 异常恢复已开启"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · recovery on"
+          }
+        }
+      }
+    },
+    " · 当前已用 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 当前已用 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %@ used now"
+          }
+        }
+      }
+    },
+    " · 本机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 本机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · this Mac"
+          }
+        }
+      }
+    },
+    " · 磁盘已用 ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 磁盘已用 "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Disk used "
+          }
+        }
+      }
+    },
+    " 等": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " 等"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " and more"
+          }
+        }
+      }
+    },
+    " 等 %lld 个": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " 等 %lld 个"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " and %lld more"
+          }
+        }
+      }
+    },
+    "%@ · 读取 %lld 个进程，%lld 个身份不可读 · 用时 %@ 秒": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 读取 %lld 个进程，%lld 个身份不可读 · 用时 %@ 秒"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · read %lld processes, %lld identities unreadable · took %@ s"
+          }
+        }
+      }
+    },
+    "%@ 不在保护名单里。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 不在保护名单里。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is not on the protection list."
+          }
+        }
+      }
+    },
+    "%@ 分钟": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 分钟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ min"
+          }
+        }
+      }
+    },
+    "%@ 分钟内到过前台或刚启动": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 分钟内到过前台或刚启动"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was frontmost or started within %@ min"
+          }
+        }
+      }
+    },
+    "%@ 在本次采样占用 %lld%% CPU；短时高占用需再次采样确认。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在本次采样占用 %lld%% CPU；短时高占用需再次采样确认。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ used %lld%% CPU in this sample; a short spike needs a second sample to confirm."
+          }
+        }
+      }
+    },
+    "%@ 已受保护（%@），未改动。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已受保护（%@），未改动。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is already protected (%@); unchanged.\n"
+          }
+        }
+      }
+    },
+    "%@（内置：%@）不能移出保护名单。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（内置：%@）不能移出保护名单。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (built-in: %@) can't be removed from the protection list."
+          }
+        }
+      }
+    },
+    "%@，%@%@并复查。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，%@%@并复查。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@%@ and recheck."
+          }
+        }
+      }
+    },
+    "%@，处于%@，避免反复操作。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，处于%@，避免反复操作。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is %@; avoiding repeated actions."
+          }
+        }
+      }
+    },
+    "%@，已允许处理，等你空闲 2 分钟后自动执行。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，已允许处理，等你空闲 2 分钟后自动执行。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: allowed; will run automatically after you've been idle for 2 minutes."
+          }
+        }
+      }
+    },
+    "%@，建议%@；%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，建议%@；%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: suggest %@; %@"
+          }
+        }
+      }
+    },
+    "%@，文件索引需要常驻内存，建议保留；持续增长再追查。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，文件索引需要常驻内存，建议保留；持续增长再追查。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: file indexing needs to stay in memory, so keep it; look into it only if it keeps growing."
+          }
+        }
+      }
+    },
+    "%@，目前保留。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，目前保留。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: kept for now."
+          }
+        }
+      }
+    },
+    "%@，等待第二次确认持续高占用。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，等待第二次确认持续高占用。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: waiting for a second reading to confirm sustained high usage."
+          }
+        }
+      }
+    },
+    "%@，系统压力正常，后台暂不处理；可主动按建议处理。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，系统压力正常，后台暂不处理；可主动按建议处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: system pressure is normal, so background handling waits; you can still handle it as suggested."
+          }
+        }
+      }
+    },
+    "%@，诊断读数不完整，暂缓处理。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，诊断读数不完整，暂缓处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: diagnostic readings incomplete, postponed."
+          }
+        }
+      }
+    },
+    "%@：上次处理未完成；当前未运行。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：上次处理未完成；当前未运行。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: the last run didn't finish; not running now."
+          }
+        }
+      }
+    },
+    "%@：已确认原实例退出，正在恢复应用…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：已确认原实例退出，正在恢复应用…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: the old instance has quit, restoring the app…"
+          }
+        }
+      }
+    },
+    "%@：条件已变化，略过。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：条件已变化，略过。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: conditions changed, skipped."
+          }
+        }
+      }
+    },
+    "%@：正在保留普通会话备份…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：正在保留普通会话备份…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: keeping a backup of normal sessions…"
+          }
+        }
+      }
+    },
+    "%@：正在复查内存…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：正在复查内存…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: rechecking memory…"
+          }
+        }
+      }
+    },
+    "%@：正在请求正常退出；保存或离开页面提示由浏览器处理…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：正在请求正常退出；保存或离开页面提示由浏览器处理…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: asking it to quit normally; the browser handles save or leave-page prompts…"
+          }
+        }
+      }
+    },
+    "%@：等待页面恢复 30 秒，再复查实际占用…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：等待页面恢复 30 秒，再复查实际占用…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: waiting 30 s for pages to restore, then rechecking actual usage…"
+          }
+        }
+      }
+    },
+    "%@；用 --help 查看用法。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@；用 --help 查看用法。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@; see --help for usage."
+          }
+        }
+      }
+    },
+    "%lld 小时": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hr"
+          }
+        }
+      }
+    },
+    "--only 指向受保护的应用，未执行任何操作：%@。保护名单见 litegauge care protect list。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "--only 指向受保护的应用，未执行任何操作：%@。保护名单见 litegauge care protect list。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "--only points at a protected app; nothing was done: %@. See the list with litegauge care protect list."
+          }
+        }
+      }
+    },
+    "10 分钟": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 分钟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 minutes"
+          }
+        }
+      }
+    },
+    "AI 会话": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 会话"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI sessions"
+          }
+        }
+      }
+    },
+    "AI 会话 · 主会话 {main}  ›": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 会话 · 主会话 {main}  ›"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI sessions · main {main}  ›"
+          }
+        }
+      }
+    },
+    "CPU / 内存 2秒 · 磁盘 60秒": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU / 内存 2秒 · 磁盘 60秒"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU / memory 2 s · disk 60 s"
+          }
+        }
+      }
+    },
+    "CPU · 单核 100%": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU · 单核 100%"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU · one core = 100%"
+          }
+        }
+      }
+    },
+    "Cadence 尚未提供 AI 会话跳转入口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence 尚未提供 AI 会话跳转入口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence doesn't offer the AI sessions page yet"
+          }
+        }
+      }
+    },
+    "Cadence 摘要已过期 · 状态未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence 摘要已过期 · 状态未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence summary is stale · status unknown"
+          }
+        }
+      }
+    },
+    "Cadence 未接受跳转请求": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence 未接受跳转请求"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence didn't accept the request"
+          }
+        }
+      }
+    },
+    "Cadence 跳转请求未在 5 秒内返回；目标页面状态未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence 跳转请求未在 5 秒内返回；目标页面状态未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence didn't answer the request within 5 s; the page's state is unknown"
+          }
+        }
+      }
+    },
+    "Cadence 采样": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence 采样"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence sample"
+          }
+        }
+      }
+    },
+    "Claude / Codex 的网络通道": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude / Codex 的网络通道"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "network tunnel for Claude / Codex"
+          }
+        }
+      }
+    },
+    "Claude 与 Codex": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude 与 Codex"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude and Codex"
+          }
+        }
+      }
+    },
+    "LiteGauge · 资源建议与自动处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge · 资源建议与自动处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge · Resource Advice & Auto Handling"
+          }
+        }
+      }
+    },
+    "LiteGauge · 轻仪": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge · 轻仪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge"
+          }
+        }
+      }
+    },
+    "Mini 资源右侧显示 UTC+8 的日期和时间，大小同系统时钟。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini 资源右侧显示 UTC+8 的日期和时间，大小同系统时钟。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the date and time in UTC+8 to the right of Mini's resources, the same size as the system clock."
+          }
+        }
+      }
+    },
+    "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini: CPU, memory bar, disk bar, AI working main sessions / all main sessions; on the right, UTC+8 (Beijing time)\n"
+          }
+        }
+      }
+    },
+    "Shadowrocket、OrbStack 后台持续异常占用时，在你空闲时重连或重启。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadowrocket、OrbStack 后台持续异常占用时，在你空闲时重连或重启。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When Shadowrocket or OrbStack keeps misbehaving in the background, reconnect or restart it while you're idle."
+          }
+        }
+      }
+    },
+    "VPS承载": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPS承载"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via VPS"
+          }
+        }
+      }
+    },
+    "aTrust、ASM 默认保留。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aTrust、ASM 默认保留。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aTrust and ASM are kept by default."
+          }
+        }
+      }
+    },
+    "phys_footprint 包含压缩/换出计账；按应用路径归组，不可直接相加当作物理 RAM。无法读取的进程单独计数。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "phys_footprint 包含压缩/换出计账；按应用路径归组，不可直接相加当作物理 RAM。无法读取的进程单独计数。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "phys_footprint includes compressed and swapped-out memory; grouped by app path, so the figures can't be added up as physical RAM. Unreadable processes are counted separately."
+          }
+        }
+      }
+    },
+    "pid %d 不是运行中的菜单栏实例，无需退出。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pid %d 不是运行中的菜单栏实例，无需退出。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pid %d is not a running menu bar instance; nothing to quit.\n"
+          }
+        }
+      }
+    },
+    "↑ 发送": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↑ 发送"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↑ Sent"
+          }
+        }
+      }
+    },
+    "↓ 接收": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↓ 接收"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↓ Received"
+          }
+        }
+      }
+    },
+    "⌘R 刷新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘R 刷新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘R Refresh"
+          }
+        }
+      }
+    },
+    "。litegauge care budget set <GiB> 开启；空闲阈值 %@ 分钟，自动处理时%@。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。litegauge care budget set <GiB> 开启；空闲阈值 %@ 分钟，自动处理时%@。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ". Turn it on with litegauge care budget set <GiB>; idle threshold %@ min; automatic handling will %@.\n"
+          }
+        }
+      }
+    },
+    "。上次回收后仍为 %@：剩余占用主要来自系统层、受保护的应用和刚用过的应用；要低于预算，需关闭它们或调高预算。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。上次回收后仍为 %@：剩余占用主要来自系统层、受保护的应用和刚用过的应用；要低于预算，需关闭它们或调高预算。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ". After the last reclaim it was still %@: what remains is mostly the system layer, protected apps and recently used apps; to get under budget, close them or raise the budget."
+          }
+        }
+      }
+    },
+    "。占用主要来自系统层，关闭应用和清理后台都无法释放这部分。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。占用主要来自系统层，关闭应用和清理后台都无法释放这部分。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ". The usage is mostly the system layer; closing apps and clearing background processes can't free it."
+          }
+        }
+      }
+    },
+    "。系统层、受保护的应用（终端、Claude、Codex 等）和前台应用不会被关闭；回收后若仍高于预算，原因在此。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。系统层、受保护的应用（终端、Claude、Codex 等）和前台应用不会被关闭；回收后若仍高于预算，原因在此。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ". The system layer, protected apps (terminals, Claude, Codex…) and the frontmost app are never closed; if usage stays above budget after a reclaim, this is why."
+          }
+        }
+      }
+    },
+    "上次回收后仍高于预算，%@ 前不再自动回收；可主动按建议处理。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次回收后仍高于预算，%@ 前不再自动回收；可主动按建议处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still above budget after the last reclaim; no automatic reclaim before %@. You can still handle it as suggested."
+          }
+        }
+      }
+    },
+    "下面的进程列表可用于核对；建议和后台处理不需要逐个选择。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下面的进程列表可用于核对；建议和后台处理不需要逐个选择。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The process list below is for checking; the advice and background handling don't need you to pick rows."
+          }
+        }
+      }
+    },
+    "不会被关闭的应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不会被关闭的应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps that are never closed"
+          }
+        }
+      }
+    },
+    "不关闭应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不关闭应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't close apps"
+          }
+        }
+      }
+    },
+    "不是有效的 bundle id：%@（形如 com.example.App，或 com.example.* 表示该前缀下全部）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不是有效的 bundle id：%@（形如 com.example.App，或 com.example.* 表示该前缀下全部）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a valid bundle id: %@ (like com.example.App, or com.example.* for everything under that prefix)."
+          }
+        }
+      }
+    },
+    "东八区 ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "东八区 "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UTC+8 "
+          }
+        }
+      }
+    },
+    "两机文件同步 · 收发合计 · 每2秒更新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两机文件同步 · 收发合计 · 每2秒更新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac file sync · sent + received · every 2 s"
+          }
+        }
+      }
+    },
+    "两机未连接": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两机未连接"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macs not connected"
+          }
+        }
+      }
+    },
+    "两机连接": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两机连接"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Link"
+          }
+        }
+      }
+    },
+    "两机速度监测": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两机速度监测"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac link speeds"
+          }
+        }
+      }
+    },
+    "两机速度监测已": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两机速度监测已"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac link speeds "
+          }
+        }
+      }
+    },
+    "交换使用 %@；它反映当前换出数据，不能仅凭这个数字断定应用泄漏。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交换使用 %@；它反映当前换出数据，不能仅凭这个数字断定应用泄漏。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap in use: %@. It reflects data swapped out now; this number alone doesn't prove an app is leaking."
+          }
+        }
+      }
+    },
+    "仍高于预算 %@：剩余占用来自系统层、受保护的应用或刚用过的应用，30 分钟内不再自动回收。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍高于预算 %@：剩余占用来自系统层、受保护的应用或刚用过的应用，30 分钟内不再自动回收。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still above budget %@: what remains is the system layer, protected apps or recently used apps; no automatic reclaim for 30 minutes."
+          }
+        }
+      }
+    },
+    "会正常关闭 2 个": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会正常关闭 2 个"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "will quit 2 normally"
+          }
+        }
+      }
+    },
+    "你加的保护": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你加的保护"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected by you"
+          }
+        }
+      }
+    },
+    "你加的保护：不会被关；「移出保护」后可以关。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你加的保护：不会被关；「移出保护」后可以关。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected by you: never closed; after “Remove Protection” it can be closed."
+          }
+        }
+      }
+    },
+    "保护名单已恢复默认。\n": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保护名单已恢复默认。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection list reset to default.\n"
+          }
+        }
+      }
+    },
+    "保护名单没改成：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保护名单没改成："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection list not changed: "
+          }
+        }
+      }
+    },
+    "保护名单（名单内的应用永不关闭）：\n": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保护名单（名单内的应用永不关闭）：\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection list (apps on it are never closed):\n"
+          }
+        }
+      }
+    },
+    "保持关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep closed"
+          }
+        }
+      }
+    },
+    "保持关闭，不重新打开。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持关闭，不重新打开。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it closed; don't reopen."
+          }
+        }
+      }
+    },
+    "保留 %lld 个（前台或刚用过）：%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留 %lld 个（前台或刚用过）：%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept %lld (frontmost or used recently): %@."
+          }
+        }
+      }
+    },
+    "偏高": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偏高"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elevated"
+          }
+        }
+      }
+    },
+    "全选": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全选"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select All"
+          }
+        }
+      }
+    },
+    "全部显示": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部显示"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All"
+          }
+        }
+      }
+    },
+    "全部进程（核对用）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部进程（核对用）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All processes (for checking)"
+          }
+        }
+      }
+    },
+    "关于轻仪": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于轻仪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About LiteGauge"
+          }
+        }
+      }
+    },
+    "关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "关闭 %@ 分钟没到过前台的应用并回收": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 %@ 分钟没到过前台的应用并回收"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "close apps not frontmost for %@ min and reclaim"
+          }
+        }
+      }
+    },
+    "关闭 %lld 个应用，": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 %lld 个应用，"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed %lld apps, "
+          }
+        }
+      }
+    },
+    "关闭 2 个应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 2 个应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close 2 apps"
+          }
+        }
+      }
+    },
+    "关闭不在前台且 %@ 分钟没到过前台的未受保护应用、清理空闲系统后台并做一次受控回收": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭不在前台且 %@ 分钟没到过前台的未受保护应用、清理空闲系统后台并做一次受控回收"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "close unprotected apps not frontmost for %@ min, end idle system background processes and do one controlled reclaim"
+          }
+        }
+      }
+    },
+    "关闭只发正常退出请求，不强制结束；下载和页面任务可能中断，保存提示由应用处理。终端、Claude、Codex、Shadowrocket、Karabiner、输入法、系统界面和保护名单内的应用不会被关闭（litegauge care protect list）。回收期间读数短暂升高。进程计账内存不能相加当作物理 RAM。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭只发正常退出请求，不强制结束；下载和页面任务可能中断，保存提示由应用处理。终端、Claude、Codex、Shadowrocket、Karabiner、输入法、系统界面和保护名单内的应用不会被关闭（litegauge care protect list）。回收期间读数短暂升高。进程计账内存不能相加当作物理 RAM。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closing only sends a normal quit request, never forces; downloads and page tasks may stop, and apps handle their own save prompts. Terminals, Claude, Codex, Shadowrocket, Karabiner, input methods, system UI and apps on the protection list are never closed (litegauge care protect list). Readings rise briefly during a reclaim. Per-process memory can't be added up as physical RAM."
+          }
+        }
+      }
+    },
+    "关闭并回收": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭并回收"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close and Reclaim"
+          }
+        }
+      }
+    },
+    "关闭应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Apps"
+          }
+        }
+      }
+    },
+    "关闭闲置应用并回收": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭闲置应用并回收"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close idle apps and reclaim"
+          }
+        }
+      }
+    },
+    "内存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory"
+          }
+        }
+      }
+    },
+    "内存 ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存 "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory "
+          }
+        }
+      }
+    },
+    "内存  %@ / %@ GiB": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存  %@ / %@ GiB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory  %@ / %@ GiB"
+          }
+        }
+      }
+    },
+    "内存 %@ / %@ · 压力%@ · 压缩 %@ · 交换 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存 %@ / %@ · 压力%@ · 压缩 %@ · 交换 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory %@ / %@ · pressure %@ · compressed %@ · swap %@"
+          }
+        }
+      }
+    },
+    "内存 %@ / %@，压力%@，交换 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存 %@ / %@，压力%@，交换 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory %@ / %@, pressure %@, swap %@"
+          }
+        }
+      }
+    },
+    "内存压力%@：按具体建议处理已允许的异常后台应用，保留正在使用的工作。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存压力%@：按具体建议处理已允许的异常后台应用，保留正在使用的工作。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory pressure %@: handle the allowed misbehaving background apps as suggested and keep the work in use."
+          }
+        }
+      }
+    },
+    "内存压力不可读，暂时无法判断是否吃紧。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存压力不可读，暂时无法判断是否吃紧。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory pressure unreadable; can't tell whether memory is tight."
+          }
+        }
+      }
+    },
+    "内存压力正常；占用比例高时，先看压力和交换变化，无需为了空闲比例清缓存。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存压力正常；占用比例高时，先看压力和交换变化，无需为了空闲比例清缓存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory pressure is normal; when usage looks high, watch pressure and swap first, no need to clear caches for free space."
+          }
+        }
+      }
+    },
+    "内存回收暂缓：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存回收暂缓：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory reclaim postponed: %@"
+          }
+        }
+      }
+    },
+    "内存回收：%@%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存回收：%@%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory reclaim: %@%@"
+          }
+        }
+      }
+    },
+    "内存回收：%@已用 %@ → %@，结束 %lld 个空闲后台": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存回收：%@已用 %@ → %@，结束 %lld 个空闲后台"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory reclaim: %@used %@ → %@, ended %lld idle background processes"
+          }
+        }
+      }
+    },
+    "内存读数不可用，无法计算变化。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存读数不可用，无法计算变化。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory readings unavailable; can't compute the change."
+          }
+        }
+      }
+    },
+    "内存读数不完整，暂缓处理。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存读数不完整，暂缓处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory readings incomplete; postponed."
+          }
+        }
+      }
+    },
+    "内存超过预算时自动处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存超过预算时自动处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handle automatically when memory exceeds the budget"
+          }
+        }
+      }
+    },
+    "内存超预算时自动处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存超预算时自动处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-handle when over memory budget"
+          }
+        }
+      }
+    },
+    "内存预算": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存预算"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory budget"
+          }
+        }
+      }
+    },
+    "内存预算 %@ · 超预算自动处理已开启": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存预算 %@ · 超预算自动处理已开启"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory budget %@ · auto-handling over budget is on"
+          }
+        }
+      }
+    },
+    "内存预算 %@，空闲阈值 %@ 分钟": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存预算 %@，空闲阈值 %@ 分钟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory budget %@, idle threshold %@ min"
+          }
+        }
+      }
+    },
+    "内存预算：已用 %@，达到预算 %@。%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存预算：已用 %@，达到预算 %@。%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory budget: %@ used, budget %@ reached. %@"
+          }
+        }
+      }
+    },
+    "内存预算：已用 6.20 GiB，达到预算 5.00 GiB。可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存预算：已用 6.20 GiB，达到预算 5.00 GiB。可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory budget: 6.20 GiB used, budget 5.00 GiB reached. Unprotected apps can be closed now, idle system background processes ended and one controlled reclaim done."
+          }
+        }
+      }
+    },
+    "内置 · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置 · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in · %@"
+          }
+        }
+      }
+    },
+    "内置保护不会关：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置保护不会关："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in protection, never closed: "
+          }
+        }
+      }
+    },
+    "内置：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in: %@"
+          }
+        }
+      }
+    },
+    "刷新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        }
+      }
+    },
+    "刷新诊断": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新诊断"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Diagnosis"
+          }
+        }
+      }
+    },
+    "前置全部窗口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前置全部窗口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring All to Front"
+          }
+        }
+      }
+    },
+    "剪切": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪切"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cut"
+          }
+        }
+      }
+    },
+    "加入保护": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入保护"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Protection"
+          }
+        }
+      }
+    },
+    "区间 CPU，100% 表示一个核心；新启动或计数不可读时显示不可用。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "区间 CPU，100% 表示一个核心；新启动或计数不可读时显示不可用。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU over the interval, 100% = one core; shows unavailable for new processes or unreadable counters."
+          }
+        }
+      }
+    },
+    "占用构成": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "占用构成"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage breakdown"
+          }
+        }
+      }
+    },
+    "占用构成：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "占用构成："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage breakdown: "
+          }
+        }
+      }
+    },
+    "占用构成：系统层（内核与驱动）2.30 GiB、压缩器 1.10 GiB；占用最多的应用：示例终端 560 MiB。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "占用构成：系统层（内核与驱动）2.30 GiB、压缩器 1.10 GiB；占用最多的应用：示例终端 560 MiB。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage breakdown: system layer (kernel and drivers) 2.30 GiB, compressor 1.10 GiB; top app: Sample Terminal 560 MiB."
+          }
+        }
+      }
+    },
+    "历史处理 %@：": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "历史处理 %@："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier run %@: "
+          }
+        }
+      }
+    },
+    "压力%@ · 交换 %@ GiB": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力%@ · 交换 %@ GiB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pressure %@ · swap %@ GiB"
+          }
+        }
+      }
+    },
+    "压力回收已执行 %lld 秒，未达到 warn 即到时限，压力工具已结束。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力回收已执行 %lld 秒，未达到 warn 即到时限，压力工具已结束。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure reclaim ran for %lld s and hit the time limit before reaching warn; the pressure tool has ended."
+          }
+        }
+      }
+    },
+    "压力回收已执行（示例）。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力回收已执行（示例）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure reclaim done (sample)."
+          }
+        }
+      }
+    },
+    "压力回收已执行：%lld 秒后达到 warn，共 %lld 秒后结束压力工具。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力回收已执行：%lld 秒后达到 warn，共 %lld 秒后结束压力工具。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure reclaim done: reached warn after %lld s, tool ended after %lld s."
+          }
+        }
+      }
+    },
+    "压力回收已跳过：系统内存压力不可读。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力回收已跳过：系统内存压力不可读。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure reclaim skipped: system memory pressure unreadable."
+          }
+        }
+      }
+    },
+    "压力回收已跳过：系统内存压力已是%@，不再加压。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力回收已跳过：系统内存压力已是%@，不再加压。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure reclaim skipped: system memory pressure is already %@, no extra pressure added."
+          }
+        }
+      }
+    },
+    "压力回收未执行：无法启动系统压力工具。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力回收未执行：无法启动系统压力工具。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure reclaim not run: couldn't start the system pressure tool."
+          }
+        }
+      }
+    },
+    "压力回收被中断，压力工具已结束。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力回收被中断，压力工具已结束。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure reclaim interrupted; the pressure tool has ended."
+          }
+        }
+      }
+    },
+    "压力工具提前退出，未确认达到 warn。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压力工具提前退出，未确认达到 warn。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pressure tool exited early; reaching warn wasn't confirmed."
+          }
+        }
+      }
+    },
+    "压缩器 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩器 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "compressor %@"
+          }
+        }
+      }
+    },
+    "取消": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "受保护": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected"
+          }
+        }
+      }
+    },
+    "受保护不关闭 %lld 个：%@；系统界面进程也不处理。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护不关闭 %lld 个：%@；系统界面进程也不处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected, not closed: %lld: %@; system UI processes are never handled either."
+          }
+        }
+      }
+    },
+    "受保护不关闭 %lld 个：%@；系统界面进程也不处理。名单见 care protect list。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护不关闭 %lld 个：%@；系统界面进程也不处理。名单见 care protect list。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected, not closed: %lld: %@; system UI processes are never handled either. See care protect list."
+          }
+        }
+      }
+    },
+    "受保护不关闭 3 个": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护不关闭 3 个"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected, not closed: 3"
+          }
+        }
+      }
+    },
+    "受保护不关闭 3 个：示例终端、Claude、Shadowrocket；系统界面进程也不处理。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护不关闭 3 个：示例终端、Claude、Shadowrocket；系统界面进程也不处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected, not closed: 3: Sample Terminal, Claude, Shadowrocket; system UI processes are never handled either."
+          }
+        }
+      }
+    },
+    "受保护：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected:"
+          }
+        }
+      }
+    },
+    "另加 %lld 项：%@%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另加 %lld 项：%@%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld more: %@%@."
+          }
+        }
+      }
+    },
+    "另有 %lld 个空闲系统后台，「按建议处理」时一并正常结束": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另有 %lld 个空闲系统后台，「按建议处理」时一并正常结束"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also %lld idle system background processes, ended normally together with “Handle as Suggested”"
+          }
+        }
+      }
+    },
+    "只保留前台应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只保留前台应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep only the frontmost app"
+          }
+        }
+      }
+    },
+    "只发正常退出请求，有未保存内容的会停在保存提示。关闭此项后只清理后台并回收。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只发正常退出请求，有未保存内容的会停在保存提示。关闭此项后只清理后台并回收。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only sends a normal quit; apps with unsaved changes stop at their save prompt. With this off, only background processes are cleared and memory reclaimed."
+          }
+        }
+      }
+    },
+    "只回收，不关应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只回收，不关应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reclaim only, keep apps"
+          }
+        }
+      }
+    },
+    "只清理后台并回收，不关闭应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只清理后台并回收，不关闭应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only clear background processes and reclaim, don't close apps"
+          }
+        }
+      }
+    },
+    "可以关": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以关"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can close"
+          }
+        }
+      }
+    },
+    "可以关：勾上后「正常关闭」，或 ⌘↩ 关这一个。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以关：勾上后「正常关闭」，或 ⌘↩ 关这一个。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can close: tick it and choose “Quit Normally”, or ⌘↩ to close this one."
+          }
+        }
+      }
+    },
+    "可关闭 %lld 个未受保护的应用并回收内存。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可关闭 %lld 个未受保护的应用并回收内存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld unprotected apps can be closed and memory reclaimed."
+          }
+        }
+      }
+    },
+    "可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收（约 1 分钟，期间读数会短暂升高、压力显示偏高）。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收（约 1 分钟，期间读数会短暂升高、压力显示偏高）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unprotected apps can be closed now, idle system background processes ended and one controlled reclaim done (about 1 minute; readings rise briefly and pressure may show elevated)."
+          }
+        }
+      }
+    },
+    "同步": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync"
+          }
+        }
+      }
+    },
+    "后台仍在忙，等负载降低后自动处理。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后台仍在忙，等负载降低后自动处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The background is still busy; will handle it automatically when load drops."
+          }
+        }
+      }
+    },
+    "启动时间不可读，暂不处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动时间不可读，暂不处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start time unreadable, not handled for now"
+          }
+        }
+      }
+    },
+    "启动磁盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动磁盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup disk"
+          }
+        }
+      }
+    },
+    "命令行所在：%@ · %@ (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "命令行所在：%@ · %@ (%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command line runs in: %@ · %@ (%@)"
+          }
+        }
+      }
+    },
+    "响应延迟": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "响应延迟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Response time"
+          }
+        }
+      }
+    },
+    "回收内存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回收内存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reclaim Memory"
+          }
+        }
+      }
+    },
+    "回收被中断，未做压力回收。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回收被中断，未做压力回收。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reclaim interrupted; no pressure reclaim done."
+          }
+        }
+      }
+    },
+    "在 Mini 左侧加上 Air 的 CPU、内存、磁盘和 AI。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mini 左侧加上 Air 的 CPU、内存、磁盘和 AI。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds Air's CPU, memory, disk and AI to the left of Mini."
+          }
+        }
+      }
+    },
+    "在程序坞显示": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在程序坞显示"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Dock"
+          }
+        }
+      }
+    },
+    "在访达中显示": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        }
+      }
+    },
+    "增减用命令行 litegauge care protect。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "增减用命令行 litegauge care protect。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use litegauge care protect on the command line to add or remove."
+          }
+        }
+      }
+    },
+    "处理 0 项": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "处理 0 项"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 handled"
+          }
+        }
+      }
+    },
+    "始终保留": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始终保留"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always Keep"
+          }
+        }
+      }
+    },
+    "子 agent %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "子 agent %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subagents %@"
+          }
+        }
+      }
+    },
+    "子 agent 7": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "子 agent 7"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subagents 7"
+          }
+        }
+      }
+    },
+    "子 agent {subagents}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "子 agent {subagents}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subagents {subagents}"
+          }
+        }
+      }
+    },
+    "安全客户端": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全客户端"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "security client"
+          }
+        }
+      }
+    },
+    "完成后台处理后退出轻仪": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成后台处理后退出轻仪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit LiteGauge after background handling finishes"
+          }
+        }
+      }
+    },
+    "官方命令执行失败（%d），请在 OrbStack 中检查状态。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "官方命令执行失败（%d），请在 OrbStack 中检查状态。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The official command failed (%d); check OrbStack's status."
+          }
+        }
+      }
+    },
+    "将关闭：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将关闭："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will close:"
+          }
+        }
+      }
+    },
+    "将断开并重新连接 Shadowrocket 隧道，网络会短暂中断；保留代理配置。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将断开并重新连接 Shadowrocket 隧道，网络会短暂中断；保留代理配置。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will disconnect and reconnect the Shadowrocket tunnel; the network drops briefly. Proxy settings are kept."
+          }
+        }
+      }
+    },
+    "将正常停止并启动 OrbStack 的虚拟机后台；容器和 Linux 任务会暂时中断，数据、镜像和设置保留。请先保存工作。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将正常停止并启动 OrbStack 的虚拟机后台；容器和 Linux 任务会暂时中断，数据、镜像和设置保留。请先保存工作。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will stop and start OrbStack's VM backend normally; containers and Linux tasks pause, data, images and settings are kept. Save your work first."
+          }
+        }
+      }
+    },
+    "将正常关闭 %lld 个应用，合计约 %@：%@。有未保存内容的会停在保存提示，不强制结束。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将正常关闭 %lld 个应用，合计约 %@：%@。有未保存内容的会停在保存提示，不强制结束。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will quit %lld apps normally, about %@ in total: %@. Apps with unsaved changes stop at their save prompt; nothing is forced."
+          }
+        }
+      }
+    },
+    "将正常结束 %lld 个空闲系统后台进程（只发送结束信号，不强制）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将正常结束 %lld 个空闲系统后台进程（只发送结束信号，不强制）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will end %lld idle system background processes normally (only a termination signal, never forced)."
+          }
+        }
+      }
+    },
+    "将正常退出并在后台重新打开应用；请先保存工作。浏览器是否恢复页面由其自身设置决定。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将正常退出并在后台重新打开应用；请先保存工作。浏览器是否恢复页面由其自身设置决定。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will quit the app normally and reopen it in the background; save your work first. Whether the browser restores pages depends on its own settings."
+          }
+        }
+      }
+    },
+    "将正常退出应用；保存提示由应用处理，不会强制结束。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将正常退出应用；保存提示由应用处理，不会强制结束。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will quit the app normally; it handles its own save prompt, never forced."
+          }
+        }
+      }
+    },
+    "将结束的空闲系统后台：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将结束的空闲系统后台："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle system background processes to end:"
+          }
+        }
+      }
+    },
+    "将请求 Cadence 打开 AI 会话页": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将请求 Cadence 打开 AI 会话页"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will ask Cadence to open the AI sessions page"
+          }
+        }
+      }
+    },
+    "尚无 Cadence 摘要 · 状态未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚无 Cadence 摘要 · 状态未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Cadence summary yet · status unknown"
+          }
+        }
+      }
+    },
+    "尚未关闭浏览器：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未关闭浏览器："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browsers not closed yet: "
+          }
+        }
+      }
+    },
+    "尚未检查；压力持续偏高时自动给出操作建议。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未检查；压力持续偏高时自动给出操作建议。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not checked yet; advice appears automatically when pressure stays high."
+          }
+        }
+      }
+    },
+    "工作 {working} · 等待 {waiting} · 空闲 {idle} · 未知 {unknown}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作 {working} · 等待 {waiting} · 空闲 {idle} · 未知 {unknown}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Working {working} · Waiting {waiting} · Idle {idle} · Unknown {unknown}"
+          }
+        }
+      }
+    },
+    "工作主会话 / 该机主会话": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作主会话 / 该机主会话"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "working main sessions / this Mac's main sessions"
+          }
+        }
+      }
+    },
+    "已低于预算": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已低于预算"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under budget"
+          }
+        }
+      }
+    },
+    "已低于预算 %@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已低于预算 %@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under budget %@."
+          }
+        }
+      }
+    },
+    "已关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "已关闭：只在点击「按建议处理」时处理。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭：只在点击「按建议处理」时处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off: handled only when you click “Handle as Suggested”."
+          }
+        }
+      }
+    },
+    "已加入保护名单：%@。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加入保护名单：%@。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to the protection list: %@.\n"
+          }
+        }
+      }
+    },
+    "已处理 %lld 项。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已处理 %lld 项。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handled %lld.\n"
+          }
+        }
+      }
+    },
+    "已处理 1 项": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已处理 1 项"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handled 1"
+          }
+        }
+      }
+    },
+    "已处理 2 项": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已处理 2 项"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handled 2"
+          }
+        }
+      }
+    },
+    "已完成关闭与内存回收并复查。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成关闭与内存回收并复查。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closing and memory reclaim done and rechecked."
+          }
+        }
+      }
+    },
+    "已完成逐项复查；关闭的应用保持关闭，不重新打开。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成逐项复查；关闭的应用保持关闭，不重新打开。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each item rechecked; closed apps stay closed and aren't reopened."
+          }
+        }
+      }
+    },
+    "已开启异常恢复：压力偏高时重连 Shadowrocket 隧道、重启 OrbStack 虚拟机后台。关闭应用由 care reclaim / 内存预算负责。\n": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已开启异常恢复：压力偏高时重连 Shadowrocket 隧道、重启 OrbStack 虚拟机后台。关闭应用由 care reclaim / 内存预算负责。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery on: when pressure is high, reconnect the Shadowrocket tunnel and restart OrbStack's VM backend. Closing apps is handled by care reclaim / the memory budget.\n"
+          }
+        }
+      }
+    },
+    "已恢复内置保护：%@。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复内置保护：%@。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in protection restored: %@.\n"
+          }
+        }
+      }
+    },
+    "已把 %lld 个加入保护，以后不会关": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已把 %lld 个加入保护，以后不会关"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %lld to protection; they won't be closed"
+          }
+        }
+      }
+    },
+    "已换上": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已换上"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taken"
+          }
+        }
+      }
+    },
+    "已改回保护 %lld 个": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已改回保护 %lld 个"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected %lld again"
+          }
+        }
+      }
+    },
+    "已暂停 Shadowrocket / OrbStack 的异常恢复。\n": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停 Shadowrocket / OrbStack 的异常恢复。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery for Shadowrocket / OrbStack paused.\n"
+          }
+        }
+      }
+    },
+    "已核 5": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已核 5"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 checked"
+          }
+        }
+      }
+    },
+    "已正常关闭 %lld 个应用（关闭前合计约 %@）：%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已正常关闭 %lld 个应用（关闭前合计约 %@）：%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit %lld apps normally (about %@ before closing): %@."
+          }
+        }
+      }
+    },
+    "已正常关闭 %lld 个，还剩 %lld 个能关": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已正常关闭 %lld 个，还剩 %lld 个能关"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit %lld normally, %lld still can be closed"
+          }
+        }
+      }
+    },
+    "已正常关闭 1 个应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已正常关闭 1 个应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit 1 app normally"
+          }
+        }
+      }
+    },
+    "已正常结束 %lld 个空闲系统后台进程": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已正常结束 %lld 个空闲系统后台进程"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ended %lld idle system background processes"
+          }
+        }
+      }
+    },
+    "已用内存 %@ → %@，压缩器 %@ → %@，压力%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已用内存 %@ → %@，压缩器 %@ → %@，压力%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used memory %@ → %@, compressor %@ → %@, pressure %@."
+          }
+        }
+      }
+    },
+    "已用内存持续超过预算时处理一次，两次至少间隔 %lld 分钟。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已用内存持续超过预算时处理一次，两次至少间隔 %lld 分钟。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs once when used memory stays above the budget, at least %lld minutes apart."
+          }
+        }
+      }
+    },
+    "已用内存达到预算，正在关闭闲置应用并回收…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已用内存达到预算，正在关闭闲置应用并回收…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used memory reached the budget; closing idle apps and reclaiming…"
+          }
+        }
+      }
+    },
+    "已用内存达到预算，正在回收…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已用内存达到预算，正在回收…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used memory reached the budget; reclaiming…"
+          }
+        }
+      }
+    },
+    "已移出保护 %lld 个": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移出保护 %lld 个"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed %lld from protection"
+          }
+        }
+      }
+    },
+    "已移出保护 %lld 个，现在可以关": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移出保护 %lld 个，现在可以关"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed %lld from protection; they can be closed now"
+          }
+        }
+      }
+    },
+    "已移出保护名单：%@。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移出保护名单：%@。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed from the protection list: %@.\n"
+          }
+        }
+      }
+    },
+    "已移除内置保护 %@：匹配的应用今后可被关闭。care protect reset 可恢复。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除内置保护 %@：匹配的应用今后可被关闭。care protect reset 可恢复。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in protection %@ removed: matching apps can be closed from now on. care protect reset restores it.\n"
+          }
+        }
+      }
+    },
+    "已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），不再需要单独许可。\n": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），不再需要单独许可。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted. Since 0.5.1 browsers are handled like any app (care reclaim / memory budget) and need no separate permission.\n"
+          }
+        }
+      }
+    },
+    "已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），此开关不再影响行为。\n": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），此开关不再影响行为。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted. Since 0.5.1 browsers are handled like any app (care reclaim / memory budget); this switch no longer changes anything.\n"
+          }
+        }
+      }
+    },
+    "已请求 Cadence 打开 AI 会话页": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求 Cadence 打开 AI 会话页"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asked Cadence to open the AI sessions page"
+          }
+        }
+      }
+    },
+    "已请求恢复普通标签，标签数量未核验。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求恢复普通标签，标签数量未核验。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asked to restore normal tabs; tab count not verified."
+          }
+        }
+      }
+    },
+    "已请求重新打开 %lld 个": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求重新打开 %lld 个"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asked to reopen %lld"
+          }
+        }
+      }
+    },
+    "已达到预算，菜单栏 App 将自动回收一次。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已达到预算，菜单栏 App 将自动回收一次。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget reached; the menu bar app will reclaim once automatically."
+          }
+        }
+      }
+    },
+    "已达到预算；上次回收后仍高于预算，%@ 前不再自动回收。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已达到预算；上次回收后仍高于预算，%@ 前不再自动回收。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget reached; still above budget after the last reclaim, so no automatic reclaim before %@."
+          }
+        }
+      }
+    },
+    "已达到预算；距上次回收不足 %lld 分钟，%@ 后才会再次自动回收。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已达到预算；距上次回收不足 %lld 分钟，%@ 后才会再次自动回收。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget reached; less than %lld minutes since the last reclaim, automatic reclaim resumes after %@."
+          }
+        }
+      }
+    },
+    "已采样": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已采样"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sampled"
+          }
+        }
+      }
+    },
+    "已重新打开 %lld 个（窗口和没存的内容回不来）": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已重新打开 %lld 个（窗口和没存的内容回不来）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopened %lld (windows and unsaved content don't come back)"
+          }
+        }
+      }
+    },
+    "应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
+    "应用 / 后台进程": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用 / 后台进程"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App / background process"
+          }
+        }
+      }
+    },
+    "应用 / 进程\t内存计账\tCPU（100%=单核）\t进程数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用 / 进程\t内存计账\tCPU（100%=单核）\t进程数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App / process\tMemory\tCPU (100%=one core)\tProcesses"
+          }
+        }
+      }
+    },
+    "应用已退出，重新打开未成功：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用已退出，重新打开未成功：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app quit but couldn't reopen: %@"
+          }
+        }
+      }
+    },
+    "应用计账内存 %@ → %@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用计账内存 %@ → %@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App memory %@ → %@."
+          }
+        }
+      }
+    },
+    "应用：按建议处理会正常关闭 %lld 个，合计约 %@：%@。有未保存内容的会停在保存提示，不强制结束。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用：按建议处理会正常关闭 %lld 个，合计约 %@：%@。有未保存内容的会停在保存提示，不强制结束。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps: “Handle as Suggested” quits %lld normally, about %@ in total: %@. Apps with unsaved changes stop at their save prompt; nothing is forced."
+          }
+        }
+      }
+    },
+    "应用：按建议处理会正常关闭 2 个，合计约 1.5 GiB：示例浏览器 1.0 GiB、示例聊天 512 MiB。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用：按建议处理会正常关闭 2 个，合计约 1.5 GiB：示例浏览器 1.0 GiB、示例聊天 512 MiB。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps: “Handle as Suggested” quits 2 normally, about 1.5 GiB in total: Sample Browser 1.0 GiB, Sample Chat 512 MiB."
+          }
+        }
+      }
+    },
+    "应用：没有可关闭的应用，运行中的都受保护。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用：没有可关闭的应用，运行中的都受保护。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps: nothing to close; every running app is protected."
+          }
+        }
+      }
+    },
+    "延迟为 SSH 响应耗时 · 未使用路线速度为 —": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "延迟为 SSH 响应耗时 · 未使用路线速度为 —"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latency is SSH response time · unused routes show —"
+          }
+        }
+      }
+    },
+    "建议关闭 %lld 个能关的应用（约 %@），再清理空闲后台并回收内存。只发正常退出，有没存的会停在保存提示。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建议关闭 %lld 个能关的应用（约 %@），再清理空闲后台并回收内存。只发正常退出，有没存的会停在保存提示。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggest quitting %lld apps that can be closed (about %@), then clearing idle background processes and reclaiming memory. Only a normal quit; apps with unsaved changes stop at their save prompt."
+          }
+        }
+      }
+    },
+    "建议操作，后台自动处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建议操作，后台自动处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested actions, handled in the background"
+          }
+        }
+      }
+    },
+    "建议结束已完成的任务或关掉闲置窗口；保留当前工作。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建议结束已完成的任务或关掉闲置窗口；保留当前工作。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggest finishing completed tasks or closing idle windows; keep current work."
+          }
+        }
+      }
+    },
+    "建议让闲置标签休眠、调高浏览器内存节省；保留正在使用的页面。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建议让闲置标签休眠、调高浏览器内存节省；保留正在使用的页面。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggest letting idle tabs sleep and raising the browser's memory saver; keep the pages in use."
+          }
+        }
+      }
+    },
+    "开启": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on"
+          }
+        }
+      }
+    },
+    "异常恢复": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "异常恢复"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error Recovery"
+          }
+        }
+      }
+    },
+    "异常恢复%@ · %@\n%@\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "异常恢复%@ · %@\n%@\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery %@ · %@\n%@\n"
+          }
+        }
+      }
+    },
+    "当前前台": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前前台"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frontmost now"
+          }
+        }
+      }
+    },
+    "当前已用 %@，压缩器 %@，压力%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前已用 %@，压缩器 %@，压力%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now %@ used, compressor %@, pressure %@."
+          }
+        }
+      }
+    },
+    "当前建议：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前建议："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current advice: "
+          }
+        }
+      }
+    },
+    "当前没有符合条件的处理项。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有符合条件的处理项。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing qualifies for handling right now."
+          }
+        }
+      }
+    },
+    "当前没有符合条件的处理项；工作应用和 aTrust 保留。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有符合条件的处理项；工作应用和 aTrust 保留。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing qualifies for handling right now; work apps and aTrust are kept."
+          }
+        }
+      }
+    },
+    "当前没有符合条件的空闲系统后台进程。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有符合条件的空闲系统后台进程。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No idle system background processes qualify right now."
+          }
+        }
+      }
+    },
+    "快速查看": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速查看"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Look"
+          }
+        }
+      }
+    },
+    "总容量 ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总容量 "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total "
+          }
+        }
+      }
+    },
+    "总数未知 · 已核 %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总数未知 · 已核 %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total unknown · %lld checked"
+          }
+        }
+      }
+    },
+    "总数未知 · 已核主会话 {knownMain} · 子 agent {knownSub}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总数未知 · 已核主会话 {knownMain} · 子 agent {knownSub}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total unknown · {knownMain} main sessions checked · subagents {knownSub}"
+          }
+        }
+      }
+    },
+    "打开活动监视器…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开活动监视器…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Activity Monitor…"
+          }
+        }
+      }
+    },
+    "执行时会做一次受控压力回收：到 warn 后保持 %lld 秒，最长 %lld 秒；期间读数会短暂升高、压力显示偏高。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行时会做一次受控压力回收：到 warn 后保持 %lld 秒，最长 %lld 秒；期间读数会短暂升高、压力显示偏高。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running it does one controlled pressure reclaim: holds %lld s after reaching warn, %lld s at most; readings rise briefly and pressure may show elevated."
+          }
+        }
+      }
+    },
+    "拷贝": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
+    "拷贝名称与占用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝名称与占用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Name and Usage"
+          }
+        }
+      }
+    },
+    "按 CPU": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 CPU"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By CPU"
+          }
+        }
+      }
+    },
+    "按保留规则略过。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按保留规则略过。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped by the keep rule."
+          }
+        }
+      }
+    },
+    "按内存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按内存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By Memory"
+          }
+        }
+      }
+    },
+    "按建议处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按建议处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handle as Suggested"
+          }
+        }
+      }
+    },
+    "按建议处理（关闭 %lld 个应用并回收）": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按建议处理（关闭 %lld 个应用并回收）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handle as Suggested (quit %lld apps and reclaim)"
+          }
+        }
+      }
+    },
+    "按建议处理（回收内存）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按建议处理（回收内存）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handle as Suggested (reclaim memory)"
+          }
+        }
+      }
+    },
+    "摘要不可读 · 未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要不可读 · 未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary unreadable · unknown"
+          }
+        }
+      }
+    },
+    "摘要无效 · 未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要无效 · 未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary invalid · unknown"
+          }
+        }
+      }
+    },
+    "摘要暂不可读 · 状态未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要暂不可读 · 状态未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary unreadable · status unknown"
+          }
+        }
+      }
+    },
+    "摘要格式有误 · 状态未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要格式有误 · 状态未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary malformed · status unknown"
+          }
+        }
+      }
+    },
+    "撤销": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        }
+      }
+    },
+    "操作策略不可读，自动处理已暂停。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作策略不可读，自动处理已暂停。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Policy unreadable; automatic handling paused."
+          }
+        }
+      }
+    },
+    "无法列出进程": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法列出进程"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't list processes"
+          }
+        }
+      }
+    },
+    "无法生成 JSON": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法生成 JSON"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't produce JSON"
+          }
+        }
+      }
+    },
+    "无法读取 CPU": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取 CPU"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't read CPU"
+          }
+        }
+      }
+    },
+    "无法读取内存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取内存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't read memory"
+          }
+        }
+      }
+    },
+    "无法读取启动磁盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取启动磁盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't read the startup disk"
+          }
+        }
+      }
+    },
+    "无法读取进程列表": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取进程列表"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't read the process list"
+          }
+        }
+      }
+    },
+    "显示": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View"
+          }
+        }
+      }
+    },
+    "显示 Air": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 Air"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Air"
+          }
+        }
+      }
+    },
+    "显示东八区时间": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示东八区时间"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show UTC+8 time"
+          }
+        }
+      }
+    },
+    "显示直连、EasyTier、VPS 的响应延迟与收发速率。原连接服务自动选择最低延迟路线；新连接与同步当前路线分别显示。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示直连、EasyTier、VPS 的响应延迟与收发速率。原连接服务自动选择最低延迟路线；新连接与同步当前路线分别显示。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows response time and transfer rate for Direct, EasyTier and VPS. The link service picks the lowest-latency route; new connections and the route sync uses now are shown separately."
+          }
+        }
+      }
+    },
+    "暂不可用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不可用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable for now"
+          }
+        }
+      }
+    },
+    "暂未发现可自动处理的异常后台应用。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂未发现可自动处理的异常后台应用。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No misbehaving background apps to handle automatically."
+          }
+        }
+      }
+    },
+    "最小化": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最小化"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimize"
+          }
+        }
+      }
+    },
+    "未受保护": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未受保护"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unprotected"
+          }
+        }
+      }
+    },
+    "未受保护的应用都会收到正常退出请求，有未保存内容的会停在保存提示，不强制结束。终端、Claude、Codex、Shadowrocket、输入与窗口工具和系统界面不会被关闭。随后清理空闲系统后台并做一次受控回收，约 1 分钟。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未受保护的应用都会收到正常退出请求，有未保存内容的会停在保存提示，不强制结束。终端、Claude、Codex、Shadowrocket、输入与窗口工具和系统界面不会被关闭。随后清理空闲系统后台并做一次受控回收，约 1 分钟。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unprotected apps all get a normal quit request; ones with unsaved changes stop at their save prompt, nothing is forced. Terminals, Claude, Codex, Shadowrocket, input and window tools and system UI are never closed. Then idle system background processes are ended and one controlled reclaim is done, about 1 minute."
+          }
+        }
+      }
+    },
+    "未处理 %lld 个（退出请求未被接受或应用已变化）：%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未处理 %lld 个（退出请求未被接受或应用已变化）：%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not handled %lld (quit request not accepted or the app changed): %@."
+          }
+        }
+      }
+    },
+    "未安装 Cadence，无法打开 AI 会话页": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安装 Cadence，无法打开 AI 会话页"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadence is not installed, so the AI sessions page can't open"
+          }
+        }
+      }
+    },
+    "未找到可读取的普通浏览器会话，恢复重启已暂缓。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到可读取的普通浏览器会话，恢复重启已暂缓。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No readable normal browser session found; restore-restart postponed."
+          }
+        }
+      }
+    },
+    "未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown"
+          }
+        }
+      }
+    },
+    "未能在 5 秒内退出：pid %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能在 5 秒内退出：pid %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn't quit within 5 s: pid %@"
+          }
+        }
+      }
+    },
+    "未能在 5 秒内退出：pid %@\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能在 5 秒内退出：pid %@\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn't quit within 5 s: pid %@\n"
+          }
+        }
+      }
+    },
+    "未达到预算，不回收。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未达到预算，不回收。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below budget; no reclaim."
+          }
+        }
+      }
+    },
+    "未达后台关闭阈值；主动处理可关闭已允许的浏览器。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未达后台关闭阈值；主动处理可关闭已允许的浏览器。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below the background closing threshold; handling it yourself can close allowed browsers."
+          }
+        }
+      }
+    },
+    "未运行：%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未运行：%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not running: %@."
+          }
+        }
+      }
+    },
+    "未配置两机文件同步": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未配置两机文件同步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac file sync not set up"
+          }
+        }
+      }
+    },
+    "本地新数据": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地新数据"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "new local data"
+          }
+        }
+      }
+    },
+    "本机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac"
+          }
+        }
+      }
+    },
+    "本机内存 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机内存 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac's memory %@"
+          }
+        }
+      }
+    },
+    "本次保留 %lld 个（前台或刚用过）：%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次保留 %lld 个（前台或刚用过）：%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept this time %lld (frontmost or used recently): %@."
+          }
+        }
+      }
+    },
+    "本次保留：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次保留："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept this time:"
+          }
+        }
+      }
+    },
+    "本次处理 0 项。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次处理 0 项。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 handled this time."
+          }
+        }
+      }
+    },
+    "本次处理 0 项。示例条件已变化。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次处理 0 项。示例条件已变化。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 handled this time. Sample conditions changed."
+          }
+        }
+      }
+    },
+    "本次暂缓：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次暂缓："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postponed this time: "
+          }
+        }
+      }
+    },
+    "本次未执行操作，具体原因见上方。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次未执行操作，具体原因见上方。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing done this time; see the reason above."
+          }
+        }
+      }
+    },
+    "条件变化，略过": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "条件变化，略过"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions changed, skipped"
+          }
+        }
+      }
+    },
+    "查看全部会话": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看全部会话"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Sessions"
+          }
+        }
+      }
+    },
+    "查看全部会话  →": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看全部会话  →"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Sessions  →"
+          }
+        }
+      }
+    },
+    "查看全部会话，": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看全部会话，"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All sessions, "
+          }
+        }
+      }
+    },
+    "校验不过，保留上一份": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校验不过，保留上一份"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "failed validation, kept the previous copy"
+          }
+        }
+      }
+    },
+    "检查更新…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查更新…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates…"
+          }
+        }
+      }
+    },
+    "检测已暂停": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测已暂停"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitoring paused"
+          }
+        }
+      }
+    },
+    "正在": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In progress"
+          }
+        }
+      }
+    },
+    "正在做受控压力回收：最长 %lld 秒，期间读数会短暂升高、压力显示偏高，属正常过程…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在做受控压力回收：最长 %lld 秒，期间读数会短暂升高、压力显示偏高，属正常过程…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doing a controlled pressure reclaim: %lld s at most; readings rise briefly and pressure may show elevated, which is normal…"
+          }
+        }
+      }
+    },
+    "正在前台使用，稍后自动检查。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在前台使用，稍后自动检查。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use in front; will check again automatically."
+          }
+        }
+      }
+    },
+    "正在前台的应用不会被关闭。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在前台的应用不会被关闭。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The frontmost app is never closed."
+          }
+        }
+      }
+    },
+    "正在取得第二次读数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在取得第二次读数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taking a second reading"
+          }
+        }
+      }
+    },
+    "正在处理 %lld/%lld：%@…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在处理 %lld/%lld：%@…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handling %lld/%lld: %@…"
+          }
+        }
+      }
+    },
+    "正在处理中（pid %d）。\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在处理中（pid %d）。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already handling (pid %d).\n"
+          }
+        }
+      }
+    },
+    "正在按建议处理并复查…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在按建议处理并复查…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handling as suggested and rechecking…"
+          }
+        }
+      }
+    },
+    "正在正常结束 %lld 个空闲系统后台进程…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在正常结束 %lld 个空闲系统后台进程…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ending %lld idle system background processes normally…"
+          }
+        }
+      }
+    },
+    "正在自动检查并安排处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在自动检查并安排处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking and scheduling automatically"
+          }
+        }
+      }
+    },
+    "正在请求 %lld 个应用正常退出；有保存提示的会停在提示上…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在请求 %lld 个应用正常退出；有保存提示的会停在提示上…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asking %lld apps to quit normally; ones with save prompts will wait at the prompt…"
+          }
+        }
+      }
+    },
+    "正在运行 Claude / Codex": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在运行 Claude / Codex"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "running Claude / Codex"
+          }
+        }
+      }
+    },
+    "正在运行的 claude / codex 命令所在的应用（沿父进程链向上找到的终端或编辑器），以及由它们启动的应用：运行期间保护": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在运行的 claude / codex 命令所在的应用（沿父进程链向上找到的终端或编辑器），以及由它们启动的应用：运行期间保护"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps running a claude / codex command (the terminal or editor found up the parent chain) and apps they started: protected while running"
+          }
+        }
+      }
+    },
+    "正在采样资源占用…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在采样资源占用…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sampling resource usage…"
+          }
+        }
+      }
+    },
+    "正常": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
+    "正常关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Normally"
+          }
+        }
+      }
+    },
+    "正常关闭 %lld 个应用并回收内存？": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常关闭 %lld 个应用并回收内存？"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit %lld apps normally and reclaim memory?"
+          }
+        }
+      }
+    },
+    "正常关闭未受保护的应用（不强制，有未保存内容的会停在保存提示），清理空闲系统后台并做一次受控回收，约 1 分钟。终端、Claude、Codex 等受保护应用不会被关闭。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常关闭未受保护的应用（不强制，有未保存内容的会停在保存提示），清理空闲系统后台并做一次受控回收，约 1 分钟。终端、Claude、Codex 等受保护应用不会被关闭。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quits unprotected apps normally (never forced; apps with unsaved changes stop at their save prompt), ends idle system background processes and does one controlled reclaim, about 1 minute. Terminals, Claude, Codex and other protected apps are never closed."
+          }
+        }
+      }
+    },
+    "正常关闭浏览器并保持关闭；下载和页面任务会中断，保存或离开页面提示由浏览器处理，不强制结束。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常关闭浏览器并保持关闭；下载和页面任务会中断，保存或离开页面提示由浏览器处理，不强制结束。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit the browser normally and keep it closed; downloads and page tasks stop, the browser handles save or leave-page prompts, nothing is forced."
+          }
+        }
+      }
+    },
+    "正常关闭浏览器，保持关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常关闭浏览器，保持关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit the browser normally, keep it closed"
+          }
+        }
+      }
+    },
+    "正常退出后请求恢复普通标签；页面会重新加载，下载和页面任务可能中断，无痕页面、未提交表单不保证恢复。先保留本地会话备份，不强制结束。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常退出后请求恢复普通标签；页面会重新加载，下载和页面任务可能中断，无痕页面、未提交表单不保证恢复。先保留本地会话备份，不强制结束。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After a normal quit, asks to restore normal tabs; pages reload, downloads and page tasks may stop, private pages and unsubmitted forms may not come back. A local session backup is kept first; nothing is forced."
+          }
+        }
+      }
+    },
+    "正常重启虚拟机后台": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常重启虚拟机后台"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart the VM backend normally"
+          }
+        }
+      }
+    },
+    "每 %lld 秒更新 · 磁盘每 %lld 秒更新": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 %lld 秒更新 · 磁盘每 %lld 秒更新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every %lld s · disk every %lld s"
+          }
+        }
+      }
+    },
+    "没变": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没变"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unchanged"
+          }
+        }
+      }
+    },
+    "没有关掉：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有关掉："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not closed: "
+          }
+        }
+      }
+    },
+    "没有可关闭的应用，可回收内存。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可关闭的应用，可回收内存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No app can be closed; memory can be reclaimed."
+          }
+        }
+      }
+    },
+    "没有可关闭的应用：运行中的都受保护%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可关闭的应用：运行中的都受保护%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No app can be closed: every running one is protected%@."
+          }
+        }
+      }
+    },
+    "没有符合条件的空闲系统后台进程。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有符合条件的空闲系统后台进程。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No idle system background processes qualify."
+          }
+        }
+      }
+    },
+    "没有结束后台进程。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有结束后台进程。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No background processes ended."
+          }
+        }
+      }
+    },
+    "没有能关的应用。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有能关的应用。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No apps can be closed."
+          }
+        }
+      }
+    },
+    "没有读到任何进程分组": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有读到任何进程分组"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No process groups were read"
+          }
+        }
+      }
+    },
+    "测试预算已关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试预算已关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test budget off"
+          }
+        }
+      }
+    },
+    "测试预算已开启": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试预算已开启"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test budget on"
+          }
+        }
+      }
+    },
+    "浏览器已关闭，不重新打开。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器已关闭，不重新打开。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser closed; not reopened."
+          }
+        }
+      }
+    },
+    "清理空闲系统后台并做一次受控回收，不关闭应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理空闲系统后台并做一次受控回收，不关闭应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "end idle system background processes and do one controlled reclaim, without closing apps"
+          }
+        }
+      }
+    },
+    "点击刷新，检查当前资源占用。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击刷新，检查当前资源占用。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click Refresh to check current resource usage."
+          }
+        }
+      }
+    },
+    "照办": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照办"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do It"
+          }
+        }
+      }
+    },
+    "用户添加": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户添加"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added by you"
+          }
+        }
+      }
+    },
+    "由运行中的菜单栏 App 执行。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由运行中的菜单栏 App 执行。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run by the menu bar app."
+          }
+        }
+      }
+    },
+    "直连": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直连"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct"
+          }
+        }
+      }
+    },
+    "直连 12.5MB/s · 24ms · 同步当前": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直连 12.5MB/s · 24ms · 同步当前"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct 12.5MB/s · 24ms · syncing now"
+          }
+        }
+      }
+    },
+    "磁盘剩余": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘剩余"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk free"
+          }
+        }
+      }
+    },
+    "磁盘剩余 ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘剩余 "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk free "
+          }
+        }
+      }
+    },
+    "磁盘剩余 %@，总容量 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘剩余 %@，总容量 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk free %@, total %@"
+          }
+        }
+      }
+    },
+    "示例处理已完成。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例处理已完成。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample handling done."
+          }
+        }
+      }
+    },
+    "示例批量处理完成。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例批量处理完成。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample batch handling done."
+          }
+        }
+      }
+    },
+    "示例文稿": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例文稿"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample Document"
+          }
+        }
+      }
+    },
+    "示例服务：条件变化，略过。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例服务：条件变化，略过。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample service: conditions changed, skipped."
+          }
+        }
+      }
+    },
+    "示例浏览器": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例浏览器"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample Browser"
+          }
+        }
+      }
+    },
+    "示例浏览器：可立即正常关闭，保持关闭。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例浏览器：可立即正常关闭，保持关闭。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample Browser: can quit normally now, kept closed."
+          }
+        }
+      }
+    },
+    "离线": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline"
+          }
+        }
+      }
+    },
+    "私有渠道没有发布新数据": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私有渠道没有发布新数据"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing new published on the private channel"
+          }
+        }
+      }
+    },
+    "移出保护": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移出保护"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Protection"
+          }
+        }
+      }
+    },
+    "窗口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window"
+          }
+        }
+      }
+    },
+    "立即刷新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即刷新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh now"
+          }
+        }
+      }
+    },
+    "立即刷新（⌘R）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即刷新（⌘R）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Now (⌘R)"
+          }
+        }
+      }
+    },
+    "等待 %lld · 空闲 %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待 %lld · 空闲 %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting %lld · Idle %lld"
+          }
+        }
+      }
+    },
+    "等待 Cadence 采样": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待 Cadence 采样"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for a Cadence sample"
+          }
+        }
+      }
+    },
+    "等待保存确认，未关闭 %lld 个：%@（收到正常退出请求后仍在运行；未强制结束）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待保存确认，未关闭 %lld 个：%@（收到正常退出请求后仍在运行；未强制结束）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for save confirmation, not closed %lld: %@ (still running after the normal quit request; not forced)."
+          }
+        }
+      }
+    },
+    "等待保存确认，未关闭 1 个：示例文稿": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待保存确认，未关闭 1 个：示例文稿"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for save confirmation, not closed 1: Sample Document"
+          }
+        }
+      }
+    },
+    "策略不可读，自动处理已关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "策略不可读，自动处理已关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Policy unreadable; automatic handling off"
+          }
+        }
+      }
+    },
+    "粘贴": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste"
+          }
+        }
+      }
+    },
+    "系统": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        }
+      }
+    },
+    "系统内存读数不可用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统内存读数不可用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System memory readings unavailable"
+          }
+        }
+      }
+    },
+    "系统层（内核与驱动）%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统层（内核与驱动）%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System layer (kernel and drivers) %@"
+          }
+        }
+      }
+    },
+    "系统已用 %@ → %@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统已用 %@ → %@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System used %@ → %@."
+          }
+        }
+      }
+    },
+    "系统已用 %@ → %@，压力%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统已用 %@ → %@，压力%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System used %@ → %@, pressure %@."
+          }
+        }
+      }
+    },
+    "系统拒绝断开连接：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统拒绝断开连接：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system refused to disconnect: %@"
+          }
+        }
+      }
+    },
+    "系统界面": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统界面"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System UI"
+          }
+        }
+      }
+    },
+    "系统界面 %lld 个不处理": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统界面 %lld 个不处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System UI: %lld not handled"
+          }
+        }
+      }
+    },
+    "紧张": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紧张"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tight"
+          }
+        }
+      }
+    },
+    "线路": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线路"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routes"
+          }
+        }
+      }
+    },
+    "终端": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终端"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terminal"
+          }
+        }
+      }
+    },
+    "终端、Claude、Codex": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终端、Claude、Codex"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminals, Claude, Codex"
+          }
+        }
+      }
+    },
+    "终端、Claude、Codex、Shadowrocket、Karabiner / yabai / skhd、输入法、轻仪和系统界面。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终端、Claude、Codex、Shadowrocket、Karabiner / yabai / skhd、输入法、轻仪和系统界面。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminals, Claude, Codex, Shadowrocket, Karabiner / yabai / skhd, input methods, LiteGauge and system UI."
+          }
+        }
+      }
+    },
+    "编辑": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "缺失": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺失"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "missing"
+          }
+        }
+      }
+    },
+    "自动": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        }
+      }
+    },
+    "自动关闭闲置应用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动关闭闲置应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close idle apps automatically"
+          }
+        }
+      }
+    },
+    "自动回收不关闭应用，只清理空闲系统后台并做一次受控回收（care budget close-apps 恢复关闭闲置应用）。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动回收不关闭应用，只清理空闲系统后台并做一次受控回收（care budget close-apps 恢复关闭闲置应用）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic reclaim doesn't close apps, it only ends idle system background processes and does one controlled reclaim (care budget close-apps brings back closing idle apps)."
+          }
+        }
+      }
+    },
+    "自动回收会关闭不在前台、且 %@ 分钟没到过前台的未受保护应用": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动回收会关闭不在前台、且 %@ 分钟没到过前台的未受保护应用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic reclaim closes unprotected apps that aren't frontmost and haven't been frontmost for %@ min"
+          }
+        }
+      }
+    },
+    "自动处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic Handling"
+          }
+        }
+      }
+    },
+    "自动处理暂缓：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动处理暂缓：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-handling postponed: %@"
+          }
+        }
+      }
+    },
+    "自动处理未开启": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动处理未开启"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-handling off"
+          }
+        }
+      }
+    },
+    "自动：EasyTier  ·  同步：直连": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动：EasyTier  ·  同步：直连"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto: EasyTier  ·  Sync: Direct"
+          }
+        }
+      }
+    },
+    "菜单栏": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu Bar"
+          }
+        }
+      }
+    },
+    "菜单栏 App 未运行：预算只在它运行时生效。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏 App 未运行：预算只在它运行时生效。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The menu bar app isn't running: the budget only works while it runs."
+          }
+        }
+      }
+    },
+    "菜单栏 App 运行时会自动%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏 App 运行时会自动%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While the menu bar app runs it will automatically %@."
+          }
+        }
+      }
+    },
+    "菜单栏实例未运行，无需退出。\n": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏实例未运行，无需退出。\n"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No menu bar instance running; nothing to quit.\n"
+          }
+        }
+      }
+    },
+    "菜单栏实例运行中：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏实例运行中："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu bar instances running:"
+          }
+        }
+      }
+    },
+    "菜单栏显示 Air": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏显示 Air"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Air in Menu Bar"
+          }
+        }
+      }
+    },
+    "菜单栏显示东八区时间": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏显示东八区时间"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show UTC+8 Time in Menu Bar"
+          }
+        }
+      }
+    },
+    "菜单栏设置读写失败": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏设置读写失败"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read or write the menu bar settings"
+          }
+        }
+      }
+    },
+    "菜单栏：东八区时间": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏：东八区时间"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu bar: UTC+8 time "
+          }
+        }
+      }
+    },
+    "设置…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        }
+      }
+    },
+    "设置未保存：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置未保存："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings not saved: "
+          }
+        }
+      }
+    },
+    "资源建议与自动处理…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "资源建议与自动处理…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resource Advice & Auto Handling…"
+          }
+        }
+      }
+    },
+    "超过 %@ 分钟未到前台": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "超过 %@ 分钟未到前台"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not frontmost for over %@ min"
+          }
+        }
+      }
+    },
+    "超预算自动处理已关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "超预算自动处理已关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-handling over budget is off"
+          }
+        }
+      }
+    },
+    "距上次回收不足 %lld 分钟，%@ 后才会再次自动回收；可主动按建议处理。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距上次回收不足 %lld 分钟，%@ 后才会再次自动回收；可主动按建议处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less than %lld minutes since the last reclaim; automatic reclaim resumes after %@. You can still handle it as suggested."
+          }
+        }
+      }
+    },
+    "路线状态": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路线状态"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route status"
+          }
+        }
+      }
+    },
+    "路线状态：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路线状态：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route status: %@"
+          }
+        }
+      }
+    },
+    "身份不可读 %lld 个 · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身份不可读 %lld 个 · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unreadable identities %lld · %@"
+          }
+        }
+      }
+    },
+    "轻仪": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻仪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge"
+          }
+        }
+      }
+    },
+    "轻仪出现在程序坞和 ⌘Tab，⌘Q 退出。关掉后只留菜单栏图标，开着窗口时临时出现。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻仪出现在程序坞和 ⌘Tab，⌘Q 退出。关掉后只留菜单栏图标，开着窗口时临时出现。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge appears in the Dock and ⌘Tab and quits with ⌘Q. Turned off, only the menu bar icon stays, and it shows up while a window is open."
+          }
+        }
+      }
+    },
+    "轻仪自身": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻仪自身"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge itself"
+          }
+        }
+      }
+    },
+    "轻仪资源与会话摘要": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻仪资源与会话摘要"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge resource and session summary"
+          }
+        }
+      }
+    },
+    "轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteGauge: Mini's CPU, memory, disk, AI sessions and UTC+8 time"
+          }
+        }
+      }
+    },
+    "输入法": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入法"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "input method"
+          }
+        }
+      }
+    },
+    "输入法（位于 Input Methods 目录或 bundle id 含 inputmethod）：永不处理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入法（位于 Input Methods 目录或 bundle id 含 inputmethod）：永不处理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input methods (in Input Methods folders or with inputmethod in the bundle id): never handled"
+          }
+        }
+      }
+    },
+    "达到预算 5.00 GiB": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "达到预算 5.00 GiB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget 5.00 GiB reached"
+          }
+        }
+      }
+    },
+    "达到预算自动处理时不关闭应用。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "达到预算自动处理时不关闭应用。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps aren't closed when the budget triggers automatic handling."
+          }
+        }
+      }
+    },
+    "达到预算自动处理时，只关闭不在前台且 %@ 分钟没到过前台的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "达到预算自动处理时，只关闭不在前台且 %@ 分钟没到过前台的。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the budget triggers automatic handling, only apps not frontmost for %@ min are closed."
+          }
+        }
+      }
+    },
+    "过期": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过期"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stale"
+          }
+        }
+      }
+    },
+    "运行虚拟机本身需要内存，反复重启收益有限。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行虚拟机本身需要内存，反复重启收益有限。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running the VM itself needs memory; restarting repeatedly helps little."
+          }
+        }
+      }
+    },
+    "这次没关成：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这次没关成："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn't close this time: "
+          }
+        }
+      }
+    },
+    "进程": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进程"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processes"
+          }
+        }
+      }
+    },
+    "进程列表在采样中增长，覆盖不完整": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进程列表在采样中增长，覆盖不完整"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The process list grew during sampling; coverage incomplete"
+          }
+        }
+      }
+    },
+    "连接不可用 · 未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接不可用 · 未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection unavailable · unknown"
+          }
+        }
+      }
+    },
+    "连接或采样不可用 · 状态未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接或采样不可用 · 状态未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection or sampling unavailable · status unknown"
+          }
+        }
+      }
+    },
+    "连接统计暂不可用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接统计暂不可用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link statistics unavailable for now"
+          }
+        }
+      }
+    },
+    "退出轻仪": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出轻仪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit LiteGauge"
+          }
+        }
+      }
+    },
+    "退出轻仪  ⌘Q": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出轻仪  ⌘Q"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit LiteGauge  ⌘Q"
+          }
+        }
+      }
+    },
+    "速度显示已关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度显示已关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed display off"
+          }
+        }
+      }
+    },
+    "速度设置或统计读取失败": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度设置或统计读取失败"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the speed setting or statistics"
+          }
+        }
+      }
+    },
+    "部分内存不可读，无法计算变化。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分内存不可读，无法计算变化。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some memory unreadable; can't compute the change."
+          }
+        }
+      }
+    },
+    "部分读数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分读数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partial readings"
+          }
+        }
+      }
+    },
+    "部分进程受系统权限限制或在采样期间退出；列表显示的是可读取范围。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分进程受系统权限限制或在采样期间退出；列表显示的是可读取范围。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some processes are restricted by system permissions or quit during sampling; the list shows what could be read."
+          }
+        }
+      }
+    },
+    "采样不可用 · 未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采样不可用 · 未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sampling unavailable · unknown"
+          }
+        }
+      }
+    },
+    "采样已过期": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采样已过期"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample is stale"
+          }
+        }
+      }
+    },
+    "采样已过期 · 未知": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采样已过期 · 未知"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample is stale · unknown"
+          }
+        }
+      }
+    },
+    "重做": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重做"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redo"
+          }
+        }
+      }
+    },
+    "重连隧道": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重连隧道"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect Tunnel"
+          }
+        }
+      }
+    },
+    "键盘与窗口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘与窗口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keyboard and window tools"
+          }
+        }
+      }
+    },
+    "闲置多久后可以关闭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闲置多久后可以关闭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle time before closing"
+          }
+        }
+      }
+    },
+    "随包": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随包"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundled"
+          }
+        }
+      }
+    },
+    "隐藏": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide"
+          }
+        }
+      }
+    },
+    "隐藏其他": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏其他"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Others"
+          }
+        }
+      }
+    },
+    "隐藏轻仪": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏轻仪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide LiteGauge"
+          }
+        }
+      }
+    },
+    "隧道占用未达异常阈值。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隧道占用未达异常阈值。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel usage below the abnormal threshold."
+          }
+        }
+      }
+    },
+    "预算 %@ · 超过后": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预算 %@ · 超过后"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget %@ · over it "
+          }
+        }
+      }
+    },
+    "预算 %@，超过后自动%@。可在「设置…」里调整。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预算 %@，超过后自动%@。可在「设置…」里调整。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget %@; over it, automatically %@. Adjust in “Settings…”."
+          }
+        }
+      }
+    },
+    "预算 5 GiB": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预算 5 GiB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget 5 GiB"
+          }
+        }
+      }
+    },
+    "（上次预算 %@，care budget on 恢复）": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（上次预算 %@，care budget on 恢复）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(last budget %@; care budget on restores it)"
+          }
+        }
+      }
+    },
+    "（只保留前台应用）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（只保留前台应用）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(keep only the frontmost app)"
+          }
+        }
+      }
+    },
+    "（默认）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（默认）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(default)"
+          }
+        }
+      }
+    },
+    "，仍高于预算，30 分钟内不再自动回收": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "，仍高于预算，30 分钟内不再自动回收"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", still above budget; no automatic reclaim for 30 minutes"
+          }
+        }
+      }
+    },
+    "，另有 %lld 个收到结束信号后仍在运行，未追加处理。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "，另有 %lld 个收到结束信号后仍在运行，未追加处理。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", %lld more still running after the termination signal; nothing more done."
+          }
+        }
+      }
+    },
+    "，已中断": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "，已中断"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", interrupted"
+          }
+        }
+      }
+    },
+    "，当前已用 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "，当前已用 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", %@ used now"
+          }
+        }
+      }
+    },
+    "；%lld 个停在保存提示，没关": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "；%lld 个停在保存提示，没关"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; %lld stopped at a save prompt, not closed"
+          }
+        }
+      }
+    },
+    "；东八区 ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "；东八区 "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; UTC+8 "
+          }
+        }
+      }
+    },
+    "；保护名单见 care protect list。不想自动关应用：care budget keep-apps。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "；保护名单见 care protect list。不想自动关应用：care budget keep-apps。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; see the protection list with care protect list. To stop closing apps automatically: care budget keep-apps."
+          }
+        }
+      }
+    },
+    "；占用最多的应用：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "；占用最多的应用："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; top apps: "
+          }
+        }
+      }
+    },
+    "；没装：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "；没装："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; not installed: "
+          }
+        }
+      }
+    },
+    "；程序坞": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "；程序坞"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; Dock "
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

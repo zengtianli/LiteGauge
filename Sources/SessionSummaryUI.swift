@@ -22,10 +22,10 @@ enum SessionNavigation {
 }
 
 final class SessionSummaryRow: NSView {
-    let button = PanelActionButton(title: "查看全部会话  →", target: nil, action: nil)
-    private let heading = NSTextField(labelWithString: "AI 会话")
+    let button = PanelActionButton(title: String(localized: "查看全部会话  →"), target: nil, action: nil)
+    private let heading = NSTextField(labelWithString: String(localized: "AI 会话"))
     private let counters = NSStackView()
-    private let note = NSTextField(labelWithString: "工作主会话 / 该机主会话")
+    private let note = NSTextField(labelWithString: String(localized: "工作主会话 / 该机主会话"))
     var opener: (@escaping (Bool, String) -> Void) -> Void = { SessionNavigation.open(completion: $0) }
     var didOpen: (() -> Void)?
     private(set) var value = SessionSummary()
@@ -65,26 +65,26 @@ final class SessionSummaryRow: NSView {
             let number = NSTextField(labelWithString: host.menuBarRatio)
             number.font = .monospacedDigitSystemFont(ofSize: 24, weight: .medium)
             number.textColor = host.working == nil ? .secondaryLabelColor : .labelColor
-            let status = host.working == nil ? "采样不可用 · 未知"
-                : host.state == "partial" ? "总数未知 · 已核 \(host.knownMainSessions ?? 0)"
-                : "等待 \(host.waiting ?? 0) · 空闲 \(host.idle ?? 0)"
+            let status = host.working == nil ? String(localized: "采样不可用 · 未知")
+                : host.state == "partial" ? String(localized: "总数未知 · 已核 \(host.knownMainSessions ?? 0)")
+                : String(localized: "等待 \(host.waiting ?? 0) · 空闲 \(host.idle ?? 0)")
             let detail = NSTextField(labelWithString: status)
             detail.font = .systemFont(ofSize: 10); detail.textColor = .secondaryLabelColor
             detail.lineBreakMode = .byTruncatingTail
-            let childText = "子 agent \(host.subagents.map(String.init) ?? "未知")"
+            let childText = String(localized: "子 agent \(host.subagents.map(String.init) ?? String(localized: "未知"))")
             let children = NSTextField(labelWithString: childText)
             children.font = .systemFont(ofSize: 10); children.textColor = .secondaryLabelColor
             [title, number, detail, children].forEach { column.addArrangedSubview($0) }
             counters.addArrangedSubview(column)
             descriptions.append(name + "：AI " + host.menuBarRatio + "，" + status + "，" + childText)
         }
-        note.stringValue = "工作主会话 / 该机主会话"; note.textColor = .secondaryLabelColor
+        note.stringValue = String(localized: "工作主会话 / 该机主会话"); note.textColor = .secondaryLabelColor
         let routeIssue = SessionNavigation.availability()
         button.isEnabled = routeIssue == nil
         if let routeIssue { note.stringValue = words[routeIssue]; note.textColor = .systemOrange }
         displayedText = descriptions.joined(separator: "；")
         button.toolTip = displayedText
-        button.setAccessibilityLabel("查看全部会话，" + displayedText)
+        button.setAccessibilityLabel(String(localized: "查看全部会话，") + displayedText)
         setAccessibilityLabel(displayedText)
     }
     @objc private func openSessions() {

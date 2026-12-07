@@ -49,15 +49,15 @@ enum CareRuntime {
             let currentReport = CarePlanner.report(current, policy: currentPolicy, journal: journal, context: context(), batch: batch)
             guard currentPolicy.permits(service, manual: batch), shouldContinue(), let suggestion = currentReport.ready.first(where: { $0.service == service }),
                   let target = suggestion.target else {
-                deferred.append(currentReport.suggestions.first(where: { $0.service == service })?.message ?? "\(service.name)：条件已变化，略过。")
+                deferred.append(currentReport.suggestions.first(where: { $0.service == service })?.message ?? String(localized: "\(service.name)：条件已变化，略过。"))
                 continue
             }
             // Name matching creates advice only; the executable's actual bundle ID must select the expected adapter.
             var event: CareEvent
             do {
-                progress("正在处理 \(index + 1)/\(candidates.count)：\(service.name)…")
+                progress(String(localized: "正在处理 \(index + 1)/\(candidates.count)：\(service.name)…"))
                 let plan = try ResourceActions.prepare(pid: target.pid, token: target.token, action: service.action)
-                guard plan.kind == service.adapter else { throw ResourceActionError(message: "应用身份与建议不符，本次自动操作已取消。") }
+                guard plan.kind == service.adapter else { throw ResourceActionError(message: String(localized: "应用身份与建议不符，本次自动操作已取消。")) }
                 let result = ResourceActions.perform(pid: target.pid, token: target.token, action: service.action, dryRun: false, leaseOwned: true, progress: progress)
                 event = CareEvent(at: Date(), service: service, ok: result.ok, message: result.message,
                                   beforeBytes: result.beforeBytes, afterBytes: result.afterBytes)
@@ -75,9 +75,9 @@ enum CareRuntime {
             events.append(event); journal.events.append(event)
             journal.events = Array(journal.events.suffix(20))
         }
-        var outcome = events.isEmpty ? "本次处理 0 项。" + report.noActionMessage : events.map(\.message).joined(separator: "\n")
+        var outcome = events.isEmpty ? String(localized: "本次处理 0 项。") + report.noActionMessage : events.map(\.message).joined(separator: "\n")
         if let event = events.last, let before = events.first?.systemBeforeBytes, let after = event.systemAfterBytes {
-            outcome += "系统已用 \(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))，压力\(event.pressureAfter ?? "未知")。"
+            outcome += String(localized: "系统已用 \(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))，压力\(event.pressureAfter ?? String(localized: "未知"))。")
         }
         if !deferred.isEmpty { outcome += "\n" + deferred.joined(separator: "\n") }
         journal.summary = outcome
@@ -118,7 +118,7 @@ enum CareRuntime {
         if !options.keepApps {
             let plan = AppCloser.plan(policy: policy, automatic: options.automatic, activity: options.activity, only: options.only)
             guard plan.refusedOnly.isEmpty else {
-                throw ReclaimError(message: "--only 指向受保护的应用，未执行任何操作：\(plan.refusedOnly.joined(separator: "、"))。保护名单见 litegauge care protect list。")
+                throw ReclaimError(message: String(localized: "--only 指向受保护的应用，未执行任何操作：\(plan.refusedOnly.joined(separator: "、"))。保护名单见 litegauge care protect list。"))
             }
             outcome = ReclaimAppsOutcome(apps: plan.targets, protected: plan.protected, retained: plan.retained, missingOnly: plan.missingOnly)
         }
@@ -129,11 +129,11 @@ enum CareRuntime {
         var lease: CareLease?
         if !leaseOwned {
             do { lease = try CareLease(directory: store.directory) }
-            catch { throw ReclaimError(message: "另一项处理或回收正在进行，本次未执行；稍后再试。") }
+            catch { throw ReclaimError(message: String(localized: "另一项处理或回收正在进行，本次未执行；稍后再试。")) }
         }
         defer { withExtendedLifetime(lease) {} }
         if !outcome.apps.isEmpty {
-            progress("正在请求 \(outcome.apps.count) 个应用正常退出；有保存提示的会停在提示上…")
+            progress(String(localized: "正在请求 \(outcome.apps.count) 个应用正常退出；有保存提示的会停在提示上…"))
             outcome.apps = AppCloser.close(outcome.apps, shouldStop: shouldStop)
         }
         return try MemoryReclaim.perform(dryRun: false, trigger: options.trigger, store: store, leaseOwned: true, outcome: outcome,
@@ -235,7 +235,7 @@ final class AutomaticCareController {
     private var busy = false
     var isHandling: Bool { busy }
     private(set) var enabled = false
-    private(set) var status = "自动处理未开启"
+    private(set) var status = String(localized: "自动处理未开启")
     var changed: ((String) -> Void)?
     var finished: (() -> Void)?
 
@@ -249,9 +249,9 @@ final class AutomaticCareController {
         do {
             let policy = try store.policy()
             enabled = policy.enabled; budgetBytes = policy.memoryBudgetBytes
-            status = (budgetBytes.map { "预算 \(MemoryBudget.label($0)) · 超过后" + (policy.closesAppsAutomatically ? "关闭闲置应用并回收" : "只回收，不关应用") } ?? "超预算自动处理已关闭")
-                + (enabled ? " · 异常恢复已开启" : "")
-        } catch { enabled = false; budgetBytes = nil; status = "策略不可读，自动处理已关闭" }
+            status = (budgetBytes.map { String(localized: "预算 \(MemoryBudget.label($0)) · 超过后") + (policy.closesAppsAutomatically ? String(localized: "关闭闲置应用并回收") : String(localized: "只回收，不关应用")) } ?? String(localized: "超预算自动处理已关闭"))
+                + (enabled ? String(localized: " · 异常恢复已开启") : "")
+        } catch { enabled = false; budgetBytes = nil; status = String(localized: "策略不可读，自动处理已关闭") }
         changed?(status)
     }
     /// Sleep, lock and quit: stop scheduling and end a reclaim in progress (its pressure tool is ended within a second).
@@ -298,7 +298,7 @@ final class AutomaticCareController {
                     let closes = try self.store.policy().closesAppsAutomatically
                     DispatchQueue.main.async {
                         guard self.generation == ticket else { return }
-                        self.status = closes ? "已用内存达到预算，正在关闭闲置应用并回收…" : "已用内存达到预算，正在回收…"; self.changed?(self.status)
+                        self.status = closes ? String(localized: "已用内存达到预算，正在关闭闲置应用并回收…") : String(localized: "已用内存达到预算，正在回收…"); self.changed?(self.status)
                     }
                     let lease = try CareLease(directory: self.store.directory)
                     let result = try withExtendedLifetime(lease) {
@@ -312,7 +312,7 @@ final class AutomaticCareController {
                 }
             } catch {
                 wait = 60
-                text = "内存回收暂缓：\((error as? ResourceActionError)?.message ?? error.localizedDescription)"
+                text = String(localized: "内存回收暂缓：\((error as? ResourceActionError)?.message ?? error.localizedDescription)")
             }
             DispatchQueue.main.async {
                 self.busy = false
@@ -329,7 +329,7 @@ final class AutomaticCareController {
                               uptime: ProcessInfo.processInfo.systemUptime) { relieveBudget(); return }
         guard schedule.due(snapshot.memory?.pressureLevel ?? .unknown, enabled: enabled,
                            uptime: ProcessInfo.processInfo.systemUptime) else { return }
-        busy = true; status = "正在自动检查并安排处理"; changed?(status)
+        busy = true; status = String(localized: "正在自动检查并安排处理"); changed?(status)
         let ticket = generation
         queue.async { [weak self] in
             guard let self else { return }
@@ -346,7 +346,7 @@ final class AutomaticCareController {
                 guard self.generation == ticket else { return }
                 switch result {
                 case .success(let value): self.status = value.message
-                case .failure(let error): self.status = "自动处理暂缓：\((error as? ResourceActionError)?.message ?? error.localizedDescription)"
+                case .failure(let error): self.status = String(localized: "自动处理暂缓：\((error as? ResourceActionError)?.message ?? error.localizedDescription)")
                 }
                 self.changed?(self.status)
             }

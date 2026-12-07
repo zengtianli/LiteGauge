@@ -57,31 +57,31 @@ enum ResourceActions {
     static func prepare(pid: Int32, token: String, action: String) throws -> ResourceActionPlan {
         guard ["quit", "restart"].contains(action), let (identity, _) = NativeProcessReader.identity(pid),
               identity.token == token, identity.userID == getuid(), pid != getpid(), pid > 1 else {
-            throw ResourceActionError(message: "进程已变化、已退出或不属于当前用户；请重新诊断。")
+            throw ResourceActionError(message: String(localized: "进程已变化、已退出或不属于当前用户；请重新诊断。"))
         }
         guard !identity.executablePath.localizedCaseInsensitiveContains("atrust") else {
-            throw ResourceActionError(message: "aTrust 按保留规则略过，不安排退出或重启。")
+            throw ResourceActionError(message: String(localized: "aTrust 按保留规则略过，不安排退出或重启。"))
         }
         guard let bundlePath = ResourceDiagnostics.outerBundle(identity.executablePath),
               !bundlePath.hasPrefix("/System/"), let bundle = Bundle(path: bundlePath),
               let bundleID = bundle.bundleIdentifier, bundleID != AppIdentity.bundleID else {
-            throw ResourceActionError(message: "系统进程、独立后台任务和轻仪自身只提供诊断；请在所属应用中处理。")
+            throw ResourceActionError(message: String(localized: "系统进程、独立后台任务和轻仪自身只提供诊断；请在所属应用中处理。"))
         }
         let name = (bundlePath as NSString).lastPathComponent.replacingOccurrences(of: ".app", with: "")
         if bundleID == "dev.kdrag0n.MacVirt" {
-            guard action == "restart" else { throw ResourceActionError(message: "OrbStack 提供重启虚拟机后台；退出界面不会释放虚拟机内存。") }
+            guard action == "restart" else { throw ResourceActionError(message: String(localized: "OrbStack 提供重启虚拟机后台；退出界面不会释放虚拟机内存。")) }
             let tool = URL(fileURLWithPath: bundlePath).appendingPathComponent("Contents/MacOS/bin/orbctl").path
-            guard FileManager.default.isExecutableFile(atPath: tool) else { throw ResourceActionError(message: "找不到 OrbStack 的官方 orbctl，无法执行受控重启。") }
+            guard FileManager.default.isExecutableFile(atPath: tool) else { throw ResourceActionError(message: String(localized: "找不到 OrbStack 的官方 orbctl，无法执行受控重启。")) }
             return ResourceActionPlan(action: action, kind: "orbstack", target: identity, bundlePath: bundlePath, name: name,
-                warning: "将正常停止并启动 OrbStack 的虚拟机后台；容器和 Linux 任务会暂时中断，数据、镜像和设置保留。请先保存工作。",
+                warning: String(localized: "将正常停止并启动 OrbStack 的虚拟机后台；容器和 Linux 任务会暂时中断，数据、镜像和设置保留。请先保存工作。"),
                 mainProcess: nil, serviceID: nil, executable: tool)
         }
         if bundleID == "com.liguangming.Shadowrocket" {
             guard action == "restart", let service = vpnService(bundleID: bundleID) else {
-                throw ResourceActionError(message: "未找到唯一的 Shadowrocket 系统连接，无法重启隧道；请在其应用中处理。")
+                throw ResourceActionError(message: String(localized: "未找到唯一的 Shadowrocket 系统连接，无法重启隧道；请在其应用中处理。"))
             }
             return ResourceActionPlan(action: action, kind: "vpn", target: identity, bundlePath: bundlePath, name: name,
-                warning: "将断开并重新连接 Shadowrocket 隧道，网络会短暂中断；保留代理配置。", mainProcess: nil,
+                warning: String(localized: "将断开并重新连接 Shadowrocket 隧道，网络会短暂中断；保留代理配置。"), mainProcess: nil,
                 serviceID: service, executable: nil)
         }
         let apps = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).filter {
@@ -92,16 +92,16 @@ enum ResourceActions {
                 && $0.activationPolicy != .prohibited && $0.isFinishedLaunching && !$0.isTerminated
         }
         guard apps.count == 1, let app = apps.first, let (main, _) = NativeProcessReader.identity(app.processIdentifier),
-              main.userID == getuid() else { throw ResourceActionError(message: "后台服务或多个应用实例只提供诊断；无法确定唯一可正常退出的应用。") }
+              main.userID == getuid() else { throw ResourceActionError(message: String(localized: "后台服务或多个应用实例只提供诊断；无法确定唯一可正常退出的应用。")) }
         if let root = BrowserRecovery.root(bundleID: bundleID) {
             if action == "restart" { _ = try BrowserRecovery.sessionFiles(at: root) }
             return ResourceActionPlan(action: action, kind: "browser", target: identity, bundlePath: bundlePath, name: name,
-                warning: action == "restart" ? "正常退出后请求恢复普通标签；页面会重新加载，下载和页面任务可能中断，无痕页面、未提交表单不保证恢复。先保留本地会话备份，不强制结束。" : "正常关闭浏览器并保持关闭；下载和页面任务会中断，保存或离开页面提示由浏览器处理，不强制结束。",
+                warning: action == "restart" ? String(localized: "正常退出后请求恢复普通标签；页面会重新加载，下载和页面任务可能中断，无痕页面、未提交表单不保证恢复。先保留本地会话备份，不强制结束。") : String(localized: "正常关闭浏览器并保持关闭；下载和页面任务会中断，保存或离开页面提示由浏览器处理，不强制结束。"),
                 mainProcess: main, serviceID: nil, executable: nil, launchArguments: action == "restart" ? ["--restore-last-session"] : [])
         }
         return ResourceActionPlan(action: action, kind: "application", target: identity, bundlePath: bundlePath, name: name,
-            warning: action == "restart" ? "将正常退出并在后台重新打开应用；请先保存工作。浏览器是否恢复页面由其自身设置决定。"
-                : "将正常退出应用；保存提示由应用处理，不会强制结束。",
+            warning: action == "restart" ? String(localized: "将正常退出并在后台重新打开应用；请先保存工作。浏览器是否恢复页面由其自身设置决定。")
+                : String(localized: "将正常退出应用；保存提示由应用处理，不会强制结束。"),
             mainProcess: main, serviceID: nil, executable: nil)
     }
 
@@ -138,9 +138,9 @@ enum ResourceActions {
         try child.run()
         guard wait(timeout, until: { !child.isRunning }) else {
             child.terminate()
-            throw ResourceActionError(message: "官方命令执行超时；请在 OrbStack 中检查状态。")
+            throw ResourceActionError(message: String(localized: "官方命令执行超时；请在 OrbStack 中检查状态。"))
         }
-        guard child.terminationStatus == 0 else { throw ResourceActionError(message: "官方命令执行失败（\(child.terminationStatus)），请在 OrbStack 中检查状态。") }
+        guard child.terminationStatus == 0 else { throw ResourceActionError(message: String(localized: "官方命令执行失败（\(child.terminationStatus)），请在 OrbStack 中检查状态。")) }
     }
 
     static func footprint(bundlePath: String) -> UInt64? {
@@ -160,7 +160,7 @@ enum ResourceActions {
             let lease = leaseOwned ? nil : try CareLease()
             defer { withExtendedLifetime(lease) {} }
             before = footprint(bundlePath: p.bundlePath)
-            guard NativeProcessReader.identity(pid)?.0 == p.target else { throw ResourceActionError(message: "进程身份已经变化，请重新诊断。") }
+            guard NativeProcessReader.identity(pid)?.0 == p.target else { throw ResourceActionError(message: String(localized: "进程身份已经变化，请重新诊断。")) }
             switch p.kind {
             case "orbstack":
                 let tool = p.executable!
@@ -173,8 +173,8 @@ enum ResourceActions {
                 catch {
                     // A timeout can mean shutdown is still in progress. Attempt restoration even on failure.
                     do { try runTool(tool, ["start"], timeout: 35) }
-                    catch { throw ResourceActionError(message: "停止和恢复命令均未完成；请在 OrbStack 检查并启动虚拟机后台。") }
-                    throw ResourceActionError(message: "停止命令未完成，已执行恢复启动；无法确认重启完成，请在 OrbStack 检查状态。")
+                    catch { throw ResourceActionError(message: String(localized: "停止和恢复命令均未完成；请在 OrbStack 检查并启动虚拟机后台。")) }
+                    throw ResourceActionError(message: String(localized: "停止命令未完成，已执行恢复启动；无法确认重启完成，请在 OrbStack 检查状态。"))
                 }
                 try runTool(tool, ["start"], timeout: 35)
                 guard wait(20, until: {
@@ -184,41 +184,41 @@ enum ResourceActions {
                             && $0.identity.executablePath.contains("OrbStack Helper.app")
                             && !previousHelpers.contains($0.identity)
                     }
-                }) else { throw ResourceActionError(message: "启动命令已执行，但虚拟机后台尚未就绪；请在 OrbStack 检查容器状态。") }
+                }) else { throw ResourceActionError(message: String(localized: "启动命令已执行，但虚拟机后台尚未就绪；请在 OrbStack 检查容器状态。")) }
             case "vpn":
                 guard let connection = SCNetworkConnectionCreateWithServiceID(nil, p.serviceID! as CFString, nil, nil),
                       SCNetworkConnectionGetStatus(connection) == .connected else {
-                    throw ResourceActionError(message: "Shadowrocket 当前未连接，无需重启隧道。")
+                    throw ResourceActionError(message: String(localized: "Shadowrocket 当前未连接，无需重启隧道。"))
                 }
-                guard SCNetworkConnectionStop(connection, true) else { throw ResourceActionError(message: "系统拒绝断开连接：\(String(cString: SCErrorString(SCError())))") }
+                guard SCNetworkConnectionStop(connection, true) else { throw ResourceActionError(message: String(localized: "系统拒绝断开连接：\(String(cString: SCErrorString(SCError())))")) }
                 let stopped = wait(15) { SCNetworkConnectionGetStatus(connection) == .disconnected }
                 // Restore the connection even if shutdown took too long; never leave it intentionally stopped.
-                guard SCNetworkConnectionStart(connection, nil, true) else { throw ResourceActionError(message: "重连请求失败，请在 Shadowrocket 重新连接。") }
+                guard SCNetworkConnectionStart(connection, nil, true) else { throw ResourceActionError(message: String(localized: "重连请求失败，请在 Shadowrocket 重新连接。")) }
                 guard wait(30, until: { SCNetworkConnectionGetStatus(connection) == .connected }), stopped else {
-                    throw ResourceActionError(message: "已发起重连，尚未确认完整断开和恢复；请查看 Shadowrocket 连接状态。")
+                    throw ResourceActionError(message: String(localized: "已发起重连，尚未确认完整断开和恢复；请查看 Shadowrocket 连接状态。"))
                 }
             default:
                 let main = p.mainProcess!
                 guard NativeProcessReader.identity(main.pid)?.0 == main,
-                      let app = NSRunningApplication(processIdentifier: main.pid) else { throw ResourceActionError(message: "应用实例已变化，请重新诊断。") }
+                      let app = NSRunningApplication(processIdentifier: main.pid) else { throw ResourceActionError(message: String(localized: "应用实例已变化，请重新诊断。")) }
                 if p.kind == "browser" && action == "restart" {
-                    progress("\(p.name)：正在保留普通会话备份…")
-                    guard let id = app.bundleIdentifier else { throw ResourceActionError(message: "浏览器身份不可读，已暂缓重启。") }
+                    progress(String(localized: "\(p.name)：正在保留普通会话备份…"))
+                    guard let id = app.bundleIdentifier else { throw ResourceActionError(message: String(localized: "浏览器身份不可读，已暂缓重启。")) }
                     _ = try BrowserRecovery.backup(bundleID: id)
                 }
                 var accepted = false
-                progress("\(p.name)：正在请求正常退出；保存或离开页面提示由浏览器处理…")
+                progress(String(localized: "\(p.name)：正在请求正常退出；保存或离开页面提示由浏览器处理…"))
                 if Thread.isMainThread { accepted = app.terminate() }
                 else { DispatchQueue.main.sync { accepted = app.terminate() } }
-                guard accepted else { throw ResourceActionError(message: "正常退出请求未被接受；本次操作未完成。") }
+                guard accepted else { throw ResourceActionError(message: String(localized: "正常退出请求未被接受；本次操作未完成。")) }
                 guard wait(p.kind == "browser" ? 30 : 10, until: {
                     // An unreadable identity is not proof of exit; fall back to the original AppKit handle.
                     NativeProcessReader.identity(main.pid).map { $0.0 != main } ?? app.isTerminated
                 }) else {
-                    throw ResourceActionError(message: "正常退出未在等待时间内完成；如有保存或离开页面提示，浏览器仍在等待确认。本次操作未完成；未强制结束。")
+                    throw ResourceActionError(message: String(localized: "正常退出未在等待时间内完成；如有保存或离开页面提示，浏览器仍在等待确认。本次操作未完成；未强制结束。"))
                 }
                 if action == "restart" {
-                    progress("\(p.name)：已确认原实例退出，正在恢复应用…")
+                    progress(String(localized: "\(p.name)：已确认原实例退出，正在恢复应用…"))
                     let config = NSWorkspace.OpenConfiguration(); config.activates = false; config.hides = true
                     config.arguments = p.launchArguments
                     let result = OpenResult()
@@ -229,20 +229,20 @@ enum ResourceActions {
                     }
                     if Thread.isMainThread { open() } else { DispatchQueue.main.async(execute: open) }
                     guard wait(20, until: { result.state.0 }), result.state.1 == nil else {
-                        throw ResourceActionError(message: "应用已退出，重新打开未成功：\(result.state.1 ?? "超时")")
+                        throw ResourceActionError(message: String(localized: "应用已退出，重新打开未成功：\(result.state.1 ?? "超时")"))
                     }
                 }
             }
             let restoring = p.kind == "browser" && action == "restart"
-            progress(restoring ? "\(p.name)：等待页面恢复 30 秒，再复查实际占用…" : "\(p.name)：正在复查内存…")
+            progress(restoring ? String(localized: "\(p.name)：等待页面恢复 30 秒，再复查实际占用…") : String(localized: "\(p.name)：正在复查内存…"))
             Thread.sleep(forTimeInterval: restoring ? 30 : 2)
             let after = footprint(bundlePath: p.bundlePath)
-            var message = "\(p.name)\(action == "restart" ? "已重启" : "已正常退出")。"
-            if restoring { message += "已请求恢复普通标签，标签数量未核验。" }
-            else if p.kind == "browser" { message += "保持关闭，不重新打开。" }
+            var message = String(localized: "\(p.name)\(action == "restart" ? "已重启" : "已正常退出")。")
+            if restoring { message += String(localized: "已请求恢复普通标签，标签数量未核验。") }
+            else if p.kind == "browser" { message += String(localized: "保持关闭，不重新打开。") }
             if let before, let after {
-                message += "应用计账内存 \(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))。"
-            } else { message += "部分内存不可读，无法计算变化。" }
+                message += String(localized: "应用计账内存 \(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))。")
+            } else { message += String(localized: "部分内存不可读，无法计算变化。") }
             return ResourceActionResult(ok: true, dryRun: false, status: "completed", message: message, plan: p, beforeBytes: before, afterBytes: after)
         } catch {
             return ResourceActionResult(ok: false, dryRun: dryRun, status: "not_completed",

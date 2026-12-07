@@ -84,8 +84,8 @@ struct ResourceDiagnosis: Encodable {
     let unreadableIdentityCount: Int
     let errors: [String]
     var ok: Bool { errors.isEmpty && !groups.isEmpty }
-    let memoryAccounting = "phys_footprint 包含压缩/换出计账；按应用路径归组，不可直接相加当作物理 RAM。无法读取的进程单独计数。"
-    let cpuAccounting = "区间 CPU，100% 表示一个核心；新启动或计数不可读时显示不可用。"
+    let memoryAccounting = String(localized: "phys_footprint 包含压缩/换出计账；按应用路径归组，不可直接相加当作物理 RAM。无法读取的进程单独计数。")
+    let cpuAccounting = String(localized: "区间 CPU，100% 表示一个核心；新启动或计数不可读时显示不可用。")
     private enum CodingKeys: String, CodingKey {
         case ok, sampledAt, system, sampleSeconds, groups, enumeratedProcessCount, unreadableIdentityCount, errors, memoryAccounting, cpuAccounting, advice
     }
@@ -111,19 +111,19 @@ struct ResourceDiagnosis: Encodable {
         var lines: [String] = []
         if let memory = system.memory {
             switch memory.pressureLevel {
-            case .normal: lines.append("内存压力正常；占用比例高时，先看压力和交换变化，无需为了空闲比例清缓存。")
-            case .elevated, .critical: lines.append("内存压力\(memory.pressure)：按具体建议处理已允许的异常后台应用，保留正在使用的工作。")
-            case .unknown: lines.append("内存压力不可读，暂时无法判断是否吃紧。")
+            case .normal: lines.append(String(localized: "内存压力正常；占用比例高时，先看压力和交换变化，无需为了空闲比例清缓存。"))
+            case .elevated, .critical: lines.append(String(localized: "内存压力\(memory.pressure)：按具体建议处理已允许的异常后台应用，保留正在使用的工作。"))
+            case .unknown: lines.append(String(localized: "内存压力不可读，暂时无法判断是否吃紧。"))
             }
             if let swap = memory.swapUsedBytes, swap > 0 {
-                lines.append("交换使用 \(MetricFormat.gib(swap))；它反映当前换出数据，不能仅凭这个数字断定应用泄漏。")
+                lines.append(String(localized: "交换使用 \(MetricFormat.gib(swap))；它反映当前换出数据，不能仅凭这个数字断定应用泄漏。"))
             }
         }
         if let busiest = sorted(.cpu).first(where: { !CarePlanner.protected($0) }), busiest.cpuPercent >= 80 {
-            lines.append("\(busiest.name) 在本次采样占用 \(Int(busiest.cpuPercent.rounded()))% CPU；短时高占用需再次采样确认。")
+            lines.append(String(localized: "\(busiest.name) 在本次采样占用 \(Int(busiest.cpuPercent.rounded()))% CPU；短时高占用需再次采样确认。"))
         }
         if unreadableIdentityCount > 0 || groups.contains(where: { $0.missingMemoryCount + $0.missingCPUCount > 0 }) {
-            lines.append("部分进程受系统权限限制或在采样期间退出；列表显示的是可读取范围。")
+            lines.append(String(localized: "部分进程受系统权限限制或在采样期间退出；列表显示的是可读取范围。"))
         }
         return lines
     }
@@ -170,19 +170,19 @@ enum NativeProcessReader {
 
     static func scan() -> (observations: [ProcessObservation], count: Int, unreadable: Int, error: String?) {
         let estimate = proc_listallpids(nil, 0)
-        guard estimate > 0 else { return ([], 0, 0, "无法列出进程") }
+        guard estimate > 0 else { return ([], 0, 0, String(localized: "无法列出进程")) }
         var pids = [Int32](repeating: 0, count: Int(estimate) + 256)
         var count = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<Int32>.size))
         if count >= pids.count {
             pids = [Int32](repeating: 0, count: pids.count * 2)
             count = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<Int32>.size))
         }
-        guard count > 0 else { return ([], 0, 0, "无法读取进程列表") }
+        guard count > 0 else { return ([], 0, 0, String(localized: "无法读取进程列表")) }
         var rows: [ProcessObservation] = [], unreadable = 0
         for pid in pids.prefix(min(Int(count), pids.count)) where pid > 0 && pid != getpid() {
             if let row = observation(pid) { rows.append(row) } else { unreadable += 1 }
         }
-        let error = count >= pids.count ? "进程列表在采样中增长，覆盖不完整" : nil
+        let error = count >= pids.count ? String(localized: "进程列表在采样中增长，覆盖不完整") : nil
         return (rows, Int(count), unreadable, error)
     }
 }

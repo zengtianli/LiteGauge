@@ -9,7 +9,7 @@ enum CareService: String, Codable, CaseIterable {
     var threshold: UInt64 { self == .shadowrocket ? 512 * 1_048_576 : (self == .dia ? 3 : 2) * 1_073_741_824 }
     var adapter: String { browser ? "browser" : self == .shadowrocket ? "vpn" : "orbstack" }
     var action: String { browser ? "quit" : "restart" }
-    var operation: String { browser ? "正常关闭浏览器，保持关闭" : self == .shadowrocket ? "重连隧道" : "正常重启虚拟机后台" }
+    var operation: String { browser ? String(localized: "正常关闭浏览器，保持关闭") : self == .shadowrocket ? String(localized: "重连隧道") : String(localized: "正常重启虚拟机后台") }
 }
 
 struct CarePolicy: Codable {
@@ -46,11 +46,11 @@ struct CarePolicy: Codable {
     /// What an automatic run does once the budget is reached, in the words every surface uses.
     /// The short form for a status line.
     var automaticSummary: String {
-        closesAppsAutomatically ? "关闭 \(AppClosurePlanner.minutes(idleMinutes)) 分钟没到过前台的应用并回收" : "只清理后台并回收，不关闭应用"
+        closesAppsAutomatically ? String(localized: "关闭 \(AppClosurePlanner.minutes(idleMinutes)) 分钟没到过前台的应用并回收") : String(localized: "只清理后台并回收，不关闭应用")
     }
     var automaticAction: String {
-        closesAppsAutomatically ? "关闭不在前台且 \(AppClosurePlanner.minutes(idleMinutes)) 分钟没到过前台的未受保护应用、清理空闲系统后台并做一次受控回收"
-            : "清理空闲系统后台并做一次受控回收，不关闭应用"
+        closesAppsAutomatically ? String(localized: "关闭不在前台且 \(AppClosurePlanner.minutes(idleMinutes)) 分钟没到过前台的未受保护应用、清理空闲系统后台并做一次受控回收")
+            : String(localized: "清理空闲系统后台并做一次受控回收，不关闭应用")
     }
     var protection: AppProtection { AppProtection(userAdded: protectedApps ?? [], removedBuiltins: unprotectedBuiltins ?? []) }
     var canCloseBrowsers: Bool { browserQuitAllowed == true }
@@ -83,7 +83,7 @@ struct CareJournal: Codable {
     var points: [String: CareMemoryPoint] = [:]
     var events: [CareEvent] = []
     var checkedAt: Date?
-    var summary = "尚未检查；压力持续偏高时自动给出操作建议。"
+    var summary = String(localized: "尚未检查；压力持续偏高时自动给出操作建议。")
     /// Memory reclaims (CLI, button, budget guard), newest last, at most 20. Optional so older history still decodes.
     var reclaims: [ReclaimEvent]? = nil
     var reclaimBackoffUntil: Date? = nil
@@ -113,12 +113,12 @@ struct CareRunResult: Encodable {
         guard !actions.isEmpty else { return message }
         var lines = actions.map { event -> String in
             if event.ok, let before = event.beforeBytes, let after = event.afterBytes {
-                return "\(event.service.name)：\(event.action == "quit" ? "已关闭，保持关闭；" : "")\(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))"
+                return String(localized: "\(event.service.name)：\(event.action == "quit" ? "已关闭，保持关闭；" : "")\(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))")
             }
             return "\(event.service.name)：\(event.message)"
         }
         if let before = actions.first?.systemBeforeBytes, let after = actions.last?.systemAfterBytes {
-            lines.append("系统已用 \(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))，压力\(actions.last?.pressureAfter ?? "未知")。")
+            lines.append(String(localized: "系统已用 \(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))，压力\(actions.last?.pressureAfter ?? String(localized: "未知"))。"))
         }
         lines.append(contentsOf: deferred)
         if let reclaim { lines.append(reclaim.message) }
@@ -165,11 +165,11 @@ struct CareReport: Encodable {
     var lines: [String] { suggestions.map { $0.message } }
     var pending: [CareSuggestion] { suggestions.filter { $0.state == "wait" || $0.state == "review" } }
     var noActionMessage: String {
-        if let browser = pending.first(where: { $0.service?.browser == true }) { return "尚未关闭浏览器：" + browser.message }
-        if let pending = pending.first(where: { $0.service != nil }) { return "本次暂缓：" + pending.message }
+        if let browser = pending.first(where: { $0.service?.browser == true }) { return String(localized: "尚未关闭浏览器：") + browser.message }
+        if let pending = pending.first(where: { $0.service != nil }) { return String(localized: "本次暂缓：") + pending.message }
         let retained = suggestions.filter { $0.service != nil && $0.state == "keep" }
-        if !retained.isEmpty { return "当前没有符合条件的处理项。" + retained.prefix(3).map(\.message).joined(separator: "；") }
-        return "当前没有符合条件的处理项；工作应用和 aTrust 保留。"
+        if !retained.isEmpty { return String(localized: "当前没有符合条件的处理项。") + retained.prefix(3).map(\.message).joined(separator: "；") }
+        return String(localized: "当前没有符合条件的处理项；工作应用和 aTrust 保留。")
     }
 }
 
@@ -197,42 +197,42 @@ enum CarePlanner {
             func add(_ state: String, _ text: String, _ service: CareService? = nil) {
                 rows.append(CareSuggestion(name: group.name, state: state, message: "\(group.name)：\(text)", service: service, target: target))
             }
-            if protected(group) { add("ignored", "按保留规则略过。"); continue }
+            if protected(group) { add("ignored", String(localized: "按保留规则略过。")); continue }
             if let service = service(group) {
-                guard group.missingMemoryCount == 0 else { add("wait", "内存读数不完整，暂缓处理。", service); continue }
+                guard group.missingMemoryCount == 0 else { add("wait", String(localized: "内存读数不完整，暂缓处理。"), service); continue }
                 guard (batch && service.browser) || group.footprintBytes > service.threshold else {
-                    add("keep", "\(amount)，目前保留。" + (service.browser ? "未达后台关闭阈值；主动处理可关闭已允许的浏览器。" : service == .orbstack ? "运行虚拟机本身需要内存，反复重启收益有限。" : "隧道占用未达异常阈值。"), service); continue
+                    add("keep", String(localized: "\(amount)，目前保留。") + (service.browser ? String(localized: "未达后台关闭阈值；主动处理可关闭已允许的浏览器。") : service == .orbstack ? String(localized: "运行虚拟机本身需要内存，反复重启收益有限。") : String(localized: "隧道占用未达异常阈值。")), service); continue
                 }
-                guard diagnosis.errors.isEmpty else { add("wait", "\(amount)，诊断读数不完整，暂缓处理。", service); continue }
-                guard batch || pressured else { add("wait", "\(amount)，系统压力正常，后台暂不处理；可主动按建议处理。", service); continue }
-                guard policy.permits(service, manual: batch) else { add("review", "\(amount)，建议\(service.operation)；\(service.browser && !policy.canCloseBrowsers ? "关闭浏览器尚未允许。" : policy.services.contains(service) ? "当前处理未开启。" : "该项处理尚未允许。")", service); continue }
+                guard diagnosis.errors.isEmpty else { add("wait", String(localized: "\(amount)，诊断读数不完整，暂缓处理。"), service); continue }
+                guard batch || pressured else { add("wait", String(localized: "\(amount)，系统压力正常，后台暂不处理；可主动按建议处理。"), service); continue }
+                guard policy.permits(service, manual: batch) else { add("review", String(localized: "\(amount)，建议\(service.operation)；\(service.browser && !policy.canCloseBrowsers ? "关闭浏览器尚未允许。" : policy.services.contains(service) ? "当前处理未开启。" : "该项处理尚未允许。")"), service); continue }
                 if !(batch && service.browser), let recent = journal.events.last(where: {
                     $0.service == service && (!service.browser || $0.action == "quit")
                 }),
                    (!batch || recent.ok),
                    now.timeIntervalSince(recent.at) < (recent.ok && !service.browser ? successCooldown : failureCooldown) {
-                    add("wait", "\(amount)，处于\(recent.ok ? "重启后观察期" : "失败后暂停期")，避免反复操作。", service); continue
+                    add("wait", String(localized: "\(amount)，处于\(recent.ok ? "重启后观察期" : "失败后暂停期")，避免反复操作。"), service); continue
                 }
                 let old = journal.points[service.rawValue]
                 let stable = old.map { $0.token == target.token && $0.bytes > service.threshold
                     && (60...600).contains(now.timeIntervalSince($0.at)) } == true
-                guard batch || stable else { add("wait", "\(amount)，等待第二次确认持续高占用。", service); continue }
-                guard batch || context.idle else { add("wait", "\(amount)，已允许处理，等你空闲 2 分钟后自动执行。", service); continue }
-                guard (batch && service.browser) || context.foregroundBundle != group.bundlePath else { add("wait", "正在前台使用，稍后自动检查。", service); continue }
-                guard (batch && service.browser) || (group.missingCPUCount == 0 && group.cpuPercent < 10) else { add("wait", "后台仍在忙，等负载降低后自动处理。", service); continue }
-                add("ready", "\(amount)，\(batch ? "可立即" : "满足自动条件，可")\(service.operation)并复查。", service)
+                guard batch || stable else { add("wait", String(localized: "\(amount)，等待第二次确认持续高占用。"), service); continue }
+                guard batch || context.idle else { add("wait", String(localized: "\(amount)，已允许处理，等你空闲 2 分钟后自动执行。"), service); continue }
+                guard (batch && service.browser) || context.foregroundBundle != group.bundlePath else { add("wait", String(localized: "正在前台使用，稍后自动检查。"), service); continue }
+                guard (batch && service.browser) || (group.missingCPUCount == 0 && group.cpuPercent < 10) else { add("wait", String(localized: "后台仍在忙，等负载降低后自动处理。"), service); continue }
+                add("ready", String(localized: "\(amount)，\(batch ? "可立即" : "满足自动条件，可")\(service.operation)并复查。"), service)
             } else if closing.contains(group.name.lowercased()) {
                 continue    // listed once in the closure row instead of a per-app review line
             } else if group.name.caseInsensitiveCompare("Sift") == .orderedSame {
-                add("keep", "\(amount)，文件索引需要常驻内存，建议保留；持续增长再追查。")
+                add("keep", String(localized: "\(amount)，文件索引需要常驻内存，建议保留；持续增长再追查。"))
             } else if group.footprintBytes >= 1_073_741_824 {
                 let browser = ["Dia", "Google Chrome", "Safari", "Arc", "Microsoft Edge"].contains(group.name)
-                add("review", "\(amount)，" + (browser ? "建议让闲置标签休眠、调高浏览器内存节省；保留正在使用的页面。" : "建议结束已完成的任务或关掉闲置窗口；保留当前工作。"))
+                add("review", "\(amount)，" + (browser ? String(localized: "建议让闲置标签休眠、调高浏览器内存节省；保留正在使用的页面。") : String(localized: "建议结束已完成的任务或关掉闲置窗口；保留当前工作。")))
             }
         }
         rows.append(contentsOf: budgetRows(diagnosis, policy: policy, journal: journal, context: context, now: now, batch: batch))
         rows.append(contentsOf: closureRows(closure, policy: policy))
-        if rows.isEmpty { rows.append(CareSuggestion(name: "系统", state: "keep", message: "暂未发现可自动处理的异常后台应用。", service: nil, target: nil)) }
+        if rows.isEmpty { rows.append(CareSuggestion(name: String(localized: "系统"), state: "keep", message: String(localized: "暂未发现可自动处理的异常后台应用。"), service: nil, target: nil)) }
         // Put the concrete managed actions first, then an exceeded budget and what the memory is made of,
         // ahead of retained services, high-memory work apps and other retained items.
         rows = rows.enumerated().sorted { a, b in
@@ -258,21 +258,21 @@ enum CarePlanner {
         guard let closure else { return [] }
         func names(_ rows: [AppDecision], limit: Int, size: Bool) -> String {
             let shown = rows.prefix(limit).map { size ? "\($0.name) \($0.footprintBytes.map(DiagnosticFormat.bytes) ?? "—")" : $0.name }
-            return shown.joined(separator: "、") + (rows.count > limit ? " 等" : "")
+            return shown.joined(separator: "、") + (rows.count > limit ? String(localized: " 等") : "")
         }
         var rows: [CareSuggestion] = []
         let idle = AppClosurePlanner.minutes(policy.idleMinutes)
         if closure.targets.isEmpty {
-            rows.append(CareSuggestion(name: "应用", state: "keep", message: "应用：没有可关闭的应用，运行中的都受保护。", service: nil, target: nil, kind: "apps"))
+            rows.append(CareSuggestion(name: String(localized: "应用"), state: "keep", message: String(localized: "应用：没有可关闭的应用，运行中的都受保护。"), service: nil, target: nil, kind: "apps"))
         } else {
-            rows.append(CareSuggestion(name: "应用", state: "close",
-                message: "应用：按建议处理会正常关闭 \(closure.targets.count) 个，合计约 \(DiagnosticFormat.bytes(closure.targetBytes))：\(names(closure.targets, limit: 8, size: true))。有未保存内容的会停在保存提示，不强制结束。" + (policy.closesAppsAutomatically ? "达到预算自动处理时，只关闭不在前台且 \(idle) 分钟没到过前台的。" : "达到预算自动处理时不关闭应用。"),
+            rows.append(CareSuggestion(name: String(localized: "应用"), state: "close",
+                message: String(localized: "应用：按建议处理会正常关闭 \(closure.targets.count) 个，合计约 \(DiagnosticFormat.bytes(closure.targetBytes))：\(names(closure.targets, limit: 8, size: true))。有未保存内容的会停在保存提示，不强制结束。") + (policy.closesAppsAutomatically ? String(localized: "达到预算自动处理时，只关闭不在前台且 \(idle) 分钟没到过前台的。") : String(localized: "达到预算自动处理时不关闭应用。")),
                 service: nil, target: nil, kind: "apps"))
         }
         let kept = closure.protected.filter { $0.reason != "system" }
         if !kept.isEmpty {
-            rows.append(CareSuggestion(name: "受保护", state: "keep",
-                message: "受保护不关闭 \(kept.count) 个：\(names(kept, limit: 10, size: false))；系统界面进程也不处理。名单见 care protect list。",
+            rows.append(CareSuggestion(name: String(localized: "受保护"), state: "keep",
+                message: String(localized: "受保护不关闭 \(kept.count) 个：\(names(kept, limit: 10, size: false))；系统界面进程也不处理。名单见 care protect list。"),
                 service: nil, target: nil, kind: "protected"))
         }
         return rows
@@ -294,24 +294,24 @@ enum CarePlanner {
         case .off, .unreadable, .under: return []
         case .reclaim:
             state = "reclaim"
-            next = batch ? "可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收（约 1 分钟，期间读数会短暂升高、压力显示偏高）。"
-                : "菜单栏 App 运行时会自动\(policy.automaticAction)。"
+            next = batch ? String(localized: "可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收（约 1 分钟，期间读数会短暂升高、压力显示偏高）。")
+                : String(localized: "菜单栏 App 运行时会自动\(policy.automaticAction)。")
         case .cooling(let until):
-            state = "wait"; next = "距上次回收不足 \(Int(MemoryBudget.minimumInterval / 60)) 分钟，\(clock.string(from: until)) 后才会再次自动回收；可主动按建议处理。"
+            state = "wait"; next = String(localized: "距上次回收不足 \(Int(MemoryBudget.minimumInterval / 60)) 分钟，\(clock.string(from: until)) 后才会再次自动回收；可主动按建议处理。")
         case .backoff(let until):
-            state = "wait"; next = "上次回收后仍高于预算，\(clock.string(from: until)) 前不再自动回收；可主动按建议处理。"
+            state = "wait"; next = String(localized: "上次回收后仍高于预算，\(clock.string(from: until)) 前不再自动回收；可主动按建议处理。")
         }
-        var rows = [CareSuggestion(name: "内存预算", state: state,
-            message: "内存预算：已用 \(MemoryBudget.text(memory.usedBytes))，达到预算 \(MemoryBudget.text(budget))。\(next)",
+        var rows = [CareSuggestion(name: String(localized: "内存预算"), state: state,
+            message: String(localized: "内存预算：已用 \(MemoryBudget.text(memory.usedBytes))，达到预算 \(MemoryBudget.text(budget))。\(next)"),
             service: nil, target: nil, kind: "budget")]
         var parts: [String] = []
-        if let wired = memory.wiredBytes { parts.append("系统层（内核与驱动）\(MemoryBudget.text(wired))") }
-        parts.append("压缩器 \(MemoryBudget.text(memory.compressedBytes))")
+        if let wired = memory.wiredBytes { parts.append(String(localized: "系统层（内核与驱动）\(MemoryBudget.text(wired))")) }
+        parts.append(String(localized: "压缩器 \(MemoryBudget.text(memory.compressedBytes))"))
         let apps = diagnosis.sorted(.memory).filter {
             $0.bundlePath != nil && $0.processes.first?.identity.userID == context.userID && $0.footprintBytes >= 100 * 1_048_576
         }.prefix(3).map { "\($0.name) \(DiagnosticFormat.memory($0))" }
-        var text = "占用构成：" + parts.joined(separator: "、")
-        if !apps.isEmpty { text += "；占用最多的应用：" + apps.joined(separator: "、") }
+        var text = String(localized: "占用构成：") + parts.joined(separator: "、")
+        if !apps.isEmpty { text += String(localized: "；占用最多的应用：") + apps.joined(separator: "、") }
         // The last reclaim that ran to completion; an interrupted attempt after it does not change what it showed.
         let lastStillOver = journal.reclaims?.last(where: { $0.status == "completed" }).flatMap { event -> UInt64? in
             guard let after = event.afterBytes, after >= budget,
@@ -320,13 +320,13 @@ enum CarePlanner {
         }
         let systemLayer = (memory.wiredBytes ?? 0) + memory.compressedBytes
         if let lastStillOver {
-            text += "。上次回收后仍为 \(MemoryBudget.text(lastStillOver))：剩余占用主要来自系统层、受保护的应用和刚用过的应用；要低于预算，需关闭它们或调高预算。"
+            text += String(localized: "。上次回收后仍为 \(MemoryBudget.text(lastStillOver))：剩余占用主要来自系统层、受保护的应用和刚用过的应用；要低于预算，需关闭它们或调高预算。")
         } else if systemLayer * 2 >= memory.usedBytes {
-            text += "。占用主要来自系统层，关闭应用和清理后台都无法释放这部分。"
+            text += String(localized: "。占用主要来自系统层，关闭应用和清理后台都无法释放这部分。")
         } else {
-            text += "。系统层、受保护的应用（终端、Claude、Codex 等）和前台应用不会被关闭；回收后若仍高于预算，原因在此。"
+            text += String(localized: "。系统层、受保护的应用（终端、Claude、Codex 等）和前台应用不会被关闭；回收后若仍高于预算，原因在此。")
         }
-        rows.append(CareSuggestion(name: "占用构成", state: "keep", message: text, service: nil, target: nil, kind: "composition"))
+        rows.append(CareSuggestion(name: String(localized: "占用构成"), state: "keep", message: text, service: nil, target: nil, kind: "composition"))
         return rows
     }
     static func observe(_ diagnosis: ResourceDiagnosis, journal: inout CareJournal, userID: UInt32, now: Date) {

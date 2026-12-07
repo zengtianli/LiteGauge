@@ -146,8 +146,8 @@ struct MiniResources: Encodable {
     }
     func lines(name: String) -> [String] {
         [name + " · " + statusText, "CPU " + MetricFormat.percent(cpuPercent),
-         "内存 " + (memoryUsedBytes.map(MetricFormat.gib) ?? "—") + " / " + (memoryTotalBytes.map(MetricFormat.gib) ?? "—") + " · 压力" + pressure.label,
-         "磁盘剩余 " + (diskFreeBytes.map(MetricFormat.gb) ?? "—")]
+         String(localized: "内存 ") + (memoryUsedBytes.map(MetricFormat.gib) ?? "—") + " / " + (memoryTotalBytes.map(MetricFormat.gib) ?? "—") + String(localized: " · 压力") + pressure.label,
+         String(localized: "磁盘剩余 ") + (diskFreeBytes.map(MetricFormat.gb) ?? "—")]
     }
     private enum Keys: String, CodingKey {
         case ok, state, observedAt, expiresAt, intervalSeconds, cpuPercent, cpuCount, load1m, memoryUsedBytes, memoryTotalBytes

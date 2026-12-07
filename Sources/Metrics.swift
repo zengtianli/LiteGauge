@@ -44,10 +44,10 @@ enum PressureLevel: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .normal: return "正常"
-        case .elevated: return "偏高"
-        case .critical: return "紧张"
-        case .unknown: return "未知"
+        case .normal: return String(localized: "正常")
+        case .elevated: return String(localized: "偏高")
+        case .critical: return String(localized: "紧张")
+        case .unknown: return String(localized: "未知")
         }
     }
 }
@@ -98,9 +98,9 @@ enum MetricError: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .cpu: return "无法读取 CPU"
-        case .memory: return "无法读取内存"
-        case .disk: return "无法读取启动磁盘"
+        case .cpu: return String(localized: "无法读取 CPU")
+        case .memory: return String(localized: "无法读取内存")
+        case .disk: return String(localized: "无法读取启动磁盘")
         }
     }
 }
@@ -305,7 +305,7 @@ final class MetricsSampler {
         var info = statfs()
         guard statfs(DiskReading.mountPoint, &info) == 0, info.f_blocks > 0 else { return nil }
         let block = UInt64(info.f_bsize)
-        return DiskReading(volume: "启动磁盘", totalBytes: info.f_blocks * block,
+        return DiskReading(volume: String(localized: "启动磁盘"), totalBytes: info.f_blocks * block,
             availableBytes: min(info.f_bavail, info.f_blocks) * block, sampledAt: now)
     }
 }
@@ -315,7 +315,7 @@ enum MetricFormat {
     static func gb(_ bytes: UInt64) -> String { String(format: "%.1f GB", Double(bytes) / 1_000_000_000) }
     static func gib(_ bytes: UInt64) -> String { String(format: "%.1f GiB", Double(bytes) / 1_073_741_824) }
     /// Panel footer when there is no error; mirrors the sampler's cadence constants.
-    static let cadence = "每 \(Int(MetricsSampler.sampleInterval)) 秒更新 · 磁盘每 \(Int(MetricsSampler.diskInterval)) 秒更新"
+    static let cadence = String(localized: "每 \(Int(MetricsSampler.sampleInterval)) 秒更新 · 磁盘每 \(Int(MetricsSampler.diskInterval)) 秒更新")
     static func status(_ snapshot: MetricsSnapshot) -> String {
         "CPU \(percent(snapshot.cpuPercent))   MEM \(percent(snapshot.memory?.percent))   SSD \(percent(snapshot.disk?.usedPercent))"
     }

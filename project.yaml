@@ -30,6 +30,13 @@ sop:
       not_applicable: watchOS 不开放 Mac 主机全机 CPU、内存和启动磁盘统计，也没有 macOS 菜单栏。
     vision:
       not_applicable: visionOS 不开放 Mac 主机同口径的全机 CPU、内存和启动磁盘统计，也没有 macOS 菜单栏。
+  localization:
+    languages: [en, zh-Hans]
+    development: en
+    shots:
+      command: ["/Users/tianli/Dev/.venv/bin/python", "scripts/accept/l10n.py"]
+      timeout: 600
+      allow_chinese: ["轻仪"]
   accept:
     functionality: bash scripts/accept/functionality.sh
     recovery: bash scripts/accept/recovery.sh
@@ -146,6 +153,7 @@ sop:
   - Sources/ResourceCareRuntime.swift
   source:
   - Sources/**
+  - Resources/**
   - Tests/**
   - Info.plist
   - icon/AppIcon.icns

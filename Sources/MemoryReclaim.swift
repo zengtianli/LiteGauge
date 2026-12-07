@@ -139,14 +139,14 @@ enum PressureReclaim {
 
     /// Pressure is only applied from a normal state; anything else (or an unreadable level) skips the step.
     static func skipReason(level: Int32?) -> String? {
-        guard let level else { return "压力回收已跳过：系统内存压力不可读。" }
-        return level == 1 ? nil : "压力回收已跳过：系统内存压力已是\(PressureLevel(kernelLevel: level).label)，不再加压。"
+        guard let level else { return String(localized: "压力回收已跳过：系统内存压力不可读。") }
+        return level == 1 ? nil : String(localized: "压力回收已跳过：系统内存压力已是\(PressureLevel(kernelLevel: level).label)，不再加压。")
     }
 
     static func preview(level: Int32? = kernelLevel()) -> PressureOutcome {
         let skip = skipReason(level: level)
         return PressureOutcome(status: skip == nil ? "preview" : "skipped", performed: false, reachedWarn: false, seconds: 0,
-            reason: skip ?? "执行时会做一次受控压力回收：到 warn 后保持 \(Int(holdSeconds)) 秒，最长 \(Int(limitSeconds)) 秒；期间读数会短暂升高、压力显示偏高。")
+            reason: skip ?? String(localized: "执行时会做一次受控压力回收：到 warn 后保持 \(Int(holdSeconds)) 秒，最长 \(Int(limitSeconds)) 秒；期间读数会短暂升高、压力显示偏高。"))
     }
 
     /// Default signal dispositions and an empty mask (the CLI and the App ignore SIGTERM/SIGINT themselves, and
@@ -203,7 +203,7 @@ enum PressureReclaim {
         }
         let start = ProcessInfo.processInfo.systemUptime
         guard let child = spawn(executable, arguments) else {
-            return PressureOutcome(status: "failed", performed: false, reachedWarn: false, seconds: 0, reason: "压力回收未执行：无法启动系统压力工具。")
+            return PressureOutcome(status: "failed", performed: false, reachedWarn: false, seconds: 0, reason: String(localized: "压力回收未执行：无法启动系统压力工具。"))
         }
         var ended = false, forced = false
         defer { if !ended { end(child, grace: grace) } }
@@ -227,10 +227,10 @@ enum PressureReclaim {
         let seconds = ProcessInfo.processInfo.systemUptime - start
         let reason: String
         switch status {
-        case "completed": reason = "压力回收已执行：\(Int((reachedAt ?? start) - start)) 秒后达到 warn，共 \(Int(seconds.rounded())) 秒后结束压力工具。"
-        case "not_reached": reason = "压力回收已执行 \(Int(seconds.rounded())) 秒，未达到 warn 即到时限，压力工具已结束。"
-        case "ended_early": reason = "压力工具提前退出，未确认达到 warn。"
-        default: reason = "压力回收被中断，压力工具已结束。"
+        case "completed": reason = String(localized: "压力回收已执行：\(Int((reachedAt ?? start) - start)) 秒后达到 warn，共 \(Int(seconds.rounded())) 秒后结束压力工具。")
+        case "not_reached": reason = String(localized: "压力回收已执行 \(Int(seconds.rounded())) 秒，未达到 warn 即到时限，压力工具已结束。")
+        case "ended_early": reason = String(localized: "压力工具提前退出，未确认达到 warn。")
+        default: reason = String(localized: "压力回收被中断，压力工具已结束。")
         }
         return PressureOutcome(status: status, performed: true, reachedWarn: reachedAt != nil, seconds: seconds,
                                reason: reason, childPID: child, forced: forced)
@@ -341,11 +341,11 @@ struct ReclaimEvent: Codable {
 
     /// One line for the menu and the "latest result" row.
     var headline: String {
-        let closed = closedAppCount > 0 ? "关闭 \(closedAppCount) 个应用，" : ""
-        guard let beforeBytes, let afterBytes else { return "内存回收：\(closed)\(status == "completed" ? "已执行，读数不可用" : "未完成")" }
+        let closed = closedAppCount > 0 ? String(localized: "关闭 \(closedAppCount) 个应用，") : ""
+        guard let beforeBytes, let afterBytes else { return String(localized: "内存回收：\(closed)\(status == "completed" ? "已执行，读数不可用" : "未完成")") }
         let over = status != "interrupted" && pressureStatus != "not_requested" && budgetBytes.map { afterBytes >= $0 } == true
-        return "内存回收：\(closed)已用 \(MemoryBudget.text(beforeBytes)) → \(MemoryBudget.text(afterBytes))，结束 \(exitedCount) 个空闲后台"
-            + (status == "interrupted" ? "，已中断" : "") + (over ? "，仍高于预算，30 分钟内不再自动回收" : "")
+        return String(localized: "内存回收：\(closed)已用 \(MemoryBudget.text(beforeBytes)) → \(MemoryBudget.text(afterBytes))，结束 \(exitedCount) 个空闲后台")
+            + (status == "interrupted" ? String(localized: "，已中断") : "") + (over ? String(localized: "，仍高于预算，30 分钟内不再自动回收") : "")
     }
 }
 
@@ -396,7 +396,7 @@ struct ReclaimResult: Encodable {
     var headline: String { event.headline }
 
     private func names(_ rows: [AppDecision], limit: Int = 12) -> String {
-        rows.prefix(limit).map(\.name).joined(separator: "、") + (rows.count > limit ? " 等" : "")
+        rows.prefix(limit).map(\.name).joined(separator: "、") + (rows.count > limit ? String(localized: " 等") : "")
     }
     private func total(_ rows: [AppDecision]) -> String { DiagnosticFormat.bytes(rows.compactMap(\.footprintBytes).reduce(0, +)) }
 
@@ -404,43 +404,43 @@ struct ReclaimResult: Encodable {
         var lines: [String] = []
         let kept = protectedApps.filter { $0.reason != "system" }
         if dryRun {
-            if keptApps { lines.append("按 --keep-apps 不关闭应用。") }
-            else if apps.isEmpty { lines.append("没有可关闭的应用：运行中的都受保护\(retainedApps.isEmpty ? "" : "、在前台或刚用过")。") }
-            else { lines.append("将正常关闭 \(apps.count) 个应用，合计约 \(total(apps))：\(names(apps))。有未保存内容的会停在保存提示，不强制结束。") }
-            if !missingOnly.isEmpty { lines.append("未运行：\(missingOnly.joined(separator: "、"))。") }
-            if !retainedApps.isEmpty { lines.append("本次保留 \(retainedApps.count) 个（前台或刚用过）：\(names(retainedApps))。") }
-            if !keptApps, !kept.isEmpty { lines.append("受保护不关闭 \(kept.count) 个：\(names(kept))；系统界面进程也不处理。") }
+            if keptApps { lines.append(String(localized: "按 --keep-apps 不关闭应用。")) }
+            else if apps.isEmpty { lines.append(String(localized: "没有可关闭的应用：运行中的都受保护\(retainedApps.isEmpty ? "" : "、在前台或刚用过")。")) }
+            else { lines.append(String(localized: "将正常关闭 \(apps.count) 个应用，合计约 \(total(apps))：\(names(apps))。有未保存内容的会停在保存提示，不强制结束。")) }
+            if !missingOnly.isEmpty { lines.append(String(localized: "未运行：\(missingOnly.joined(separator: "、"))。")) }
+            if !retainedApps.isEmpty { lines.append(String(localized: "本次保留 \(retainedApps.count) 个（前台或刚用过）：\(names(retainedApps))。")) }
+            if !keptApps, !kept.isEmpty { lines.append(String(localized: "受保护不关闭 \(kept.count) 个：\(names(kept))；系统界面进程也不处理。")) }
             if keptBackground { lines.append(pressure.reason) }
             else {
-                lines.append(processes.isEmpty ? "当前没有符合条件的空闲系统后台进程。"
-                    : "将正常结束 \(processes.count) 个空闲系统后台进程（只发送结束信号，不强制）。")
+                lines.append(processes.isEmpty ? String(localized: "当前没有符合条件的空闲系统后台进程。")
+                    : String(localized: "将正常结束 \(processes.count) 个空闲系统后台进程（只发送结束信号，不强制）。"))
                 lines.append(pressure.reason)
             }
-            if let before { lines.append("当前已用 \(MemoryBudget.text(before.usedBytes))，压缩器 \(MemoryBudget.text(before.compressedBytes))，压力\(before.pressure)。") }
+            if let before { lines.append(String(localized: "当前已用 \(MemoryBudget.text(before.usedBytes))，压缩器 \(MemoryBudget.text(before.compressedBytes))，压力\(before.pressure)。")) }
             return lines.joined(separator: "\n")
         }
-        if status == "no_action" { lines.append("本次处理 0 项。") }
-        if !closedApps.isEmpty { lines.append("已正常关闭 \(closedApps.count) 个应用（关闭前合计约 \(total(closedApps))）：\(names(closedApps))。") }
-        if !pendingSaveApps.isEmpty { lines.append("等待保存确认，未关闭 \(pendingSaveApps.count) 个：\(names(pendingSaveApps))（收到正常退出请求后仍在运行；未强制结束）。") }
-        if !unhandledApps.isEmpty { lines.append("未处理 \(unhandledApps.count) 个（退出请求未被接受或应用已变化）：\(names(unhandledApps))。") }
-        if !missingOnly.isEmpty { lines.append("未运行：\(missingOnly.joined(separator: "、"))。") }
-        if !keptApps, apps.isEmpty, missingOnly.isEmpty { lines.append("没有可关闭的应用：运行中的都受保护\(retainedApps.isEmpty ? "" : "、在前台或刚用过")。") }
-        if !retainedApps.isEmpty { lines.append("保留 \(retainedApps.count) 个（前台或刚用过）：\(names(retainedApps))。") }
+        if status == "no_action" { lines.append(String(localized: "本次处理 0 项。")) }
+        if !closedApps.isEmpty { lines.append(String(localized: "已正常关闭 \(closedApps.count) 个应用（关闭前合计约 \(total(closedApps))）：\(names(closedApps))。")) }
+        if !pendingSaveApps.isEmpty { lines.append(String(localized: "等待保存确认，未关闭 \(pendingSaveApps.count) 个：\(names(pendingSaveApps))（收到正常退出请求后仍在运行；未强制结束）。")) }
+        if !unhandledApps.isEmpty { lines.append(String(localized: "未处理 \(unhandledApps.count) 个（退出请求未被接受或应用已变化）：\(names(unhandledApps))。")) }
+        if !missingOnly.isEmpty { lines.append(String(localized: "未运行：\(missingOnly.joined(separator: "、"))。")) }
+        if !keptApps, apps.isEmpty, missingOnly.isEmpty { lines.append(String(localized: "没有可关闭的应用：运行中的都受保护\(retainedApps.isEmpty ? "" : "、在前台或刚用过")。")) }
+        if !retainedApps.isEmpty { lines.append(String(localized: "保留 \(retainedApps.count) 个（前台或刚用过）：\(names(retainedApps))。")) }
         if !keptBackground {
             if signalledCount > 0 {
-                lines.append("已正常结束 \(exitedCount) 个空闲系统后台进程"
-                    + (stillRunningCount > 0 ? "，另有 \(stillRunningCount) 个收到结束信号后仍在运行，未追加处理。" : "。"))
+                lines.append(String(localized: "已正常结束 \(exitedCount) 个空闲系统后台进程")
+                    + (stillRunningCount > 0 ? String(localized: "，另有 \(stillRunningCount) 个收到结束信号后仍在运行，未追加处理。") : "。"))
             } else {
-                lines.append(processes.isEmpty ? "当前没有符合条件的空闲系统后台进程。" : "没有结束后台进程。")
+                lines.append(processes.isEmpty ? String(localized: "当前没有符合条件的空闲系统后台进程。") : String(localized: "没有结束后台进程。"))
             }
         }
         lines.append(pressure.reason)
         if let before, let after {
-            lines.append("已用内存 \(MemoryBudget.text(before.usedBytes)) → \(MemoryBudget.text(after.usedBytes))，压缩器 \(MemoryBudget.text(before.compressedBytes)) → \(MemoryBudget.text(after.compressedBytes))，压力\(after.pressure)。")
-        } else { lines.append("内存读数不可用，无法计算变化。") }
+            lines.append(String(localized: "已用内存 \(MemoryBudget.text(before.usedBytes)) → \(MemoryBudget.text(after.usedBytes))，压缩器 \(MemoryBudget.text(before.compressedBytes)) → \(MemoryBudget.text(after.compressedBytes))，压力\(after.pressure)。"))
+        } else { lines.append(String(localized: "内存读数不可用，无法计算变化。")) }
         if let budgetBytes, let over = stillOverBudget, status != "interrupted" {
-            lines.append(over ? "仍高于预算 \(MemoryBudget.text(budgetBytes))：剩余占用来自系统层、受保护的应用或刚用过的应用，30 分钟内不再自动回收。"
-                : "已低于预算 \(MemoryBudget.text(budgetBytes))。")
+            lines.append(over ? String(localized: "仍高于预算 \(MemoryBudget.text(budgetBytes))：剩余占用来自系统层、受保护的应用或刚用过的应用，30 分钟内不再自动回收。")
+                : String(localized: "已低于预算 \(MemoryBudget.text(budgetBytes))。"))
         }
         return lines.joined(separator: "\n")
     }
@@ -511,7 +511,7 @@ enum MemoryReclaim {
         let userID = getuid()
         let start = before ?? reading()
         let skipped = PressureOutcome(status: "not_requested", performed: false, reachedWarn: false, seconds: 0,
-                                      reason: "按 --keep-background 不清理后台、不做压力回收。")
+                                      reason: String(localized: "按 --keep-background 不清理后台、不做压力回收。"))
         func result(after: ReclaimReading?, processes: [ReclaimTarget], pressure: PressureOutcome) -> ReclaimResult {
             ReclaimResult(dryRun: dryRun, trigger: trigger, before: start, after: after, processes: processes, pressure: pressure,
                           apps: outcome.apps, protectedApps: outcome.protected, retainedApps: outcome.retained,
@@ -525,7 +525,7 @@ enum MemoryReclaim {
         var lease: CareLease?
         if !leaseOwned {
             do { lease = try CareLease(directory: store.directory) }
-            catch { throw ReclaimError(message: "另一项处理或回收正在进行，本次未执行；稍后再试。") }
+            catch { throw ReclaimError(message: String(localized: "另一项处理或回收正在进行，本次未执行；稍后再试。")) }
         }
         defer { withExtendedLifetime(lease) {} }
         var targets: [ReclaimTarget] = [], pressure = skipped
@@ -533,13 +533,13 @@ enum MemoryReclaim {
             let scan = NativeProcessReader.scan()
             PressureReclaim.reapOrphans(scan.observations, userID: userID)
             let rows = ReclaimSweep.candidates(scan.observations, userID: userID)
-            progress(rows.isEmpty ? "没有符合条件的空闲系统后台进程。" : "正在正常结束 \(rows.count) 个空闲系统后台进程…")
+            progress(rows.isEmpty ? String(localized: "没有符合条件的空闲系统后台进程。") : String(localized: "正在正常结束 \(rows.count) 个空闲系统后台进程…"))
             targets = ReclaimSweep.terminate(rows, userID: userID, shouldStop: shouldStop)
             if shouldStop() {
-                pressure = PressureOutcome(status: "interrupted", performed: false, reachedWarn: false, seconds: 0, reason: "回收被中断，未做压力回收。")
+                pressure = PressureOutcome(status: "interrupted", performed: false, reachedWarn: false, seconds: 0, reason: String(localized: "回收被中断，未做压力回收。"))
             } else {
                 if PressureReclaim.skipReason(level: PressureReclaim.kernelLevel()) == nil {
-                    progress("正在做受控压力回收：最长 \(Int(PressureReclaim.limitSeconds)) 秒，期间读数会短暂升高、压力显示偏高，属正常过程…")
+                    progress(String(localized: "正在做受控压力回收：最长 \(Int(PressureReclaim.limitSeconds)) 秒，期间读数会短暂升高、压力显示偏高，属正常过程…"))
                 }
                 pressure = PressureReclaim.run(shouldStop: shouldStop)
             }

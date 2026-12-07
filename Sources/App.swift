@@ -277,7 +277,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         statusItem = NSStatusBar.system.statusItem(withLength: StatusRenderer.size.width)
         statusItem.button?.imagePosition = .imageOnly
         statusItem.button?.imageScaling = .scaleNone
-        statusItem.button?.setAccessibilityLabel("轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间")
+        statusItem.button?.setAccessibilityLabel(String(localized: "轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间"))
         if let button = statusItem.button {
             let observer = StatusAppearanceObserver(frame: button.bounds)
             observer.autoresizingMask = [.width, .height]
@@ -311,35 +311,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private func buildMenu() {
         menu.removeAllItems()
         menu.delegate = self
-        let refresh = NSMenuItem(title: "立即刷新", action: #selector(refreshNow), keyEquivalent: "r")
+        let refresh = NSMenuItem(title: String(localized: "立即刷新"), action: #selector(refreshNow), keyEquivalent: "r")
         refresh.target = self
         menu.addItem(refresh)
-        let diagnose = NSMenuItem(title: "资源建议与自动处理…", action: #selector(openDiagnosis), keyEquivalent: "")
+        let diagnose = NSMenuItem(title: String(localized: "资源建议与自动处理…"), action: #selector(openDiagnosis), keyEquivalent: "")
         diagnose.target = self
         menu.addItem(diagnose)
-        let auto = NSMenuItem(title: "内存超预算时自动处理", action: #selector(toggleAutomatic), keyEquivalent: "")
+        let auto = NSMenuItem(title: String(localized: "内存超预算时自动处理"), action: #selector(toggleAutomatic), keyEquivalent: "")
         auto.target = self; autoItem = auto; menu.addItem(auto)
-        let links = NSMenuItem(title: "两机速度监测", action: #selector(toggleLinkSpeeds), keyEquivalent: "")
+        let links = NSMenuItem(title: String(localized: "两机速度监测"), action: #selector(toggleLinkSpeeds), keyEquivalent: "")
         links.target = self; linkItem = links; menu.addItem(links)
-        let clock = NSMenuItem(title: "菜单栏显示东八区时间", action: #selector(toggleMenuBarClock), keyEquivalent: "")
+        let clock = NSMenuItem(title: String(localized: "菜单栏显示东八区时间"), action: #selector(toggleMenuBarClock), keyEquivalent: "")
         clock.target = self; clockItem = clock; menu.addItem(clock)
-        let air = NSMenuItem(title: "菜单栏显示 Air", action: #selector(toggleMenuBarAir), keyEquivalent: "")
+        let air = NSMenuItem(title: String(localized: "菜单栏显示 Air"), action: #selector(toggleMenuBarAir), keyEquivalent: "")
         air.target = self; airItem = air; menu.addItem(air)
-        let dock = NSMenuItem(title: "在程序坞显示", action: #selector(toggleDockIcon), keyEquivalent: "")
+        let dock = NSMenuItem(title: String(localized: "在程序坞显示"), action: #selector(toggleDockIcon), keyEquivalent: "")
         dock.target = self; dockItem = dock; menu.addItem(dock)
-        let careStatus = NSMenuItem(title: "超预算自动处理已关闭", action: nil, keyEquivalent: "")
+        let careStatus = NSMenuItem(title: String(localized: "超预算自动处理已关闭"), action: nil, keyEquivalent: "")
         careStatus.isEnabled = false; careStatusItem = careStatus; menu.addItem(careStatus)
-        let activity = NSMenuItem(title: "打开活动监视器…", action: #selector(openActivityMonitor), keyEquivalent: "")
+        let activity = NSMenuItem(title: String(localized: "打开活动监视器…"), action: #selector(openActivityMonitor), keyEquivalent: "")
         activity.target = self
         menu.addItem(activity)
         if benchmark == nil {
-            let settings = NSMenuItem(title: "设置…", action: #selector(openSettings), keyEquivalent: ",")
+            let settings = NSMenuItem(title: String(localized: "设置…"), action: #selector(openSettings), keyEquivalent: ",")
             settings.target = self; menu.addItem(settings)
-            let update = NSMenuItem(title: "检查更新…", action: #selector(checkUpdates), keyEquivalent: "")
+            let update = NSMenuItem(title: String(localized: "检查更新…"), action: #selector(checkUpdates), keyEquivalent: "")
             update.target = self; menu.addItem(update)
         }
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "退出轻仪", action: #selector(quit), keyEquivalent: "q")
+        let quit = NSMenuItem(title: String(localized: "退出轻仪"), action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
         summary.wire(menu.items)
@@ -366,7 +366,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             return
         }
         let budget = (try? CareStore().policy())?.memoryBudgetBytes
-        let text = budget.map { "内存预算 \(MetricFormat.gib($0)) · 超预算自动处理已开启" } ?? "超预算自动处理已关闭"
+        let text = budget.map { String(localized: "内存预算 \(MetricFormat.gib($0)) · 超预算自动处理已开启") } ?? String(localized: "超预算自动处理已关闭")
         autoItem?.state = budget == nil ? .off : .on
         careStatusItem?.title = text; summary.setCare(text: text, enabled: budget != nil)
     }
@@ -379,7 +379,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         guard let button = statusItem.button else { return }
         menuWillOpen(menu)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        summary.window?.makeFirstResponder(summary.buttons["立即刷新"])
+        summary.window?.makeFirstResponder(summary.buttons[String(localized: "立即刷新")])
     }
     func popoverDidClose(_ notification: Notification) { menuDidClose(menu) }
 
@@ -445,13 +445,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         if let air { shown.insert(("Air", air), at: 0) }
         let title = shown.map { name, resource in
             name + "：CPU " + MetricFormat.percent(resource.cpuPercent)
-                + " · 内存 " + MetricFormat.percent(resource.memoryPercent)
-                + " · 磁盘已用 " + MetricFormat.percent(resource.diskUsedPercent)
+                + String(localized: " · 内存 ") + MetricFormat.percent(resource.memoryPercent)
+                + String(localized: " · 磁盘已用 ") + MetricFormat.percent(resource.diskUsedPercent)
                 + " · AI " + latestSessions.forHost(name.lowercased()).menuBarRatio
-        }.joined(separator: "；") + (showsClock ? "；东八区 " + StatusRenderer.clockText(now) : "")
+        }.joined(separator: "；") + (showsClock ? String(localized: "；东八区 ") + StatusRenderer.clockText(now) : "")
         if title != lastTitle {
             lastTitle = title
-            button?.toolTip = "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n" + title
+            button?.toolTip = String(localized: "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n") + title
             button?.setAccessibilityValue(title)
         }
     }
@@ -533,7 +533,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     @objc private func toggleAutomatic() {
         do { let store = CareStore(); try store.setBudgetEnabled(try store.policy().memoryBudgetBytes == nil) }
         catch {
-            let text = "设置未保存：" + ((error as? ResourceActionError)?.message ?? error.localizedDescription)
+            let text = String(localized: "设置未保存：") + ((error as? ResourceActionError)?.message ?? error.localizedDescription)
             careStatusItem?.title = text; summary.setCare(text: text, enabled: autoItem?.state == .on)
         }
     }
@@ -550,7 +550,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     func requestQuit() {
         if automaticCare?.isHandling == true {
             quitAfterCare = true; automaticCare?.suspend()
-            careStatusItem?.title = "完成后台处理后退出轻仪"
+            careStatusItem?.title = String(localized: "完成后台处理后退出轻仪")
         } else { NSApp.terminate(nil) }
     }
 
@@ -564,7 +564,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard automaticCare?.isHandling == true else { return .terminateNow }
         terminationDeferred = true; automaticCare?.suspend()
-        careStatusItem?.title = "完成后台处理后退出轻仪"
+        careStatusItem?.title = String(localized: "完成后台处理后退出轻仪")
         return .terminateLater
     }
 
@@ -586,8 +586,8 @@ final class SummaryView: NSView {
         self.snapshot = snapshot; needsDisplay = true
         setAccessibilityElement(true); setAccessibilityRole(.staticText)
         var text = ["CPU \(MetricFormat.percent(snapshot.cpuPercent))"]
-        if let m = snapshot.memory { text.append("内存 \(MetricFormat.gib(m.usedBytes)) / \(MetricFormat.gib(m.totalBytes))，压力\(m.pressure)，交换 \(m.swapUsedBytes.map(MetricFormat.gib) ?? "不可用")") }
-        if let d = snapshot.disk { text.append("磁盘剩余 \(MetricFormat.gb(d.availableBytes))，总容量 \(MetricFormat.gb(d.totalBytes))") }
+        if let m = snapshot.memory { text.append(String(localized: "内存 \(MetricFormat.gib(m.usedBytes)) / \(MetricFormat.gib(m.totalBytes))，压力\(m.pressure)，交换 \(m.swapUsedBytes.map(MetricFormat.gib) ?? "不可用")")) }
+        if let d = snapshot.disk { text.append(String(localized: "磁盘剩余 \(MetricFormat.gb(d.availableBytes))，总容量 \(MetricFormat.gb(d.totalBytes))")) }
         setAccessibilityLabel((localRole == "air" ? "Air" : "Mini") + "：" + text.joined(separator: "，")
             + "；" + mini.lines(name: localRole == "air" ? "Mini" : "Air").joined(separator: "，"))
     }
@@ -603,8 +603,8 @@ final class SummaryView: NSView {
             (s as NSString).draw(in: NSRect(x: x, y: y, width: width, height: 18), withAttributes: [
                 .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color, .paragraphStyle: paragraph])
         }
-        text("Air" + (localRole == "air" ? " · 本机" : ""), x: 0, y: 0, width: 148, size: 10, weight: .semibold, color: .secondaryLabelColor)
-        text("Mini" + (localRole == "mini" ? " · 本机" : ""), x: 172, y: 0, width: 148, size: 10, weight: .semibold, color: .secondaryLabelColor)
+        text("Air" + (localRole == "air" ? String(localized: " · 本机") : ""), x: 0, y: 0, width: 148, size: 10, weight: .semibold, color: .secondaryLabelColor)
+        text("Mini" + (localRole == "mini" ? String(localized: " · 本机") : ""), x: 172, y: 0, width: 148, size: 10, weight: .semibold, color: .secondaryLabelColor)
         NSColor.separatorColor.setFill(); NSRect(x: 159, y: 1, width: 1, height: 140).fill()
         let dark = StatusRenderer.isDark(effectiveAppearance)
         func column(x: CGFloat, cpu: Double?, cpuLevel: MetricLevel?, used: UInt64?, total: UInt64?, pressure: String,
@@ -615,10 +615,10 @@ final class SummaryView: NSView {
             }
             line("CPU  " + MetricFormat.percent(cpu), y: 23, level: cpuLevel)
             func gib(_ bytes: UInt64?) -> String { bytes.map { String(format: "%.1f", Double($0) / 1_073_741_824) } ?? "—" }
-            line("内存  \(gib(used)) / \(gib(total)) GiB", y: 49, level: memoryLevel)
-            line("压力\(pressure) · 交换 \(gib(swap)) GiB", y: 68, detail: true)
-            line("磁盘剩余 " + (free.map(MetricFormat.gb) ?? "—"), y: 91, level: diskLevel)
-            line("总容量 " + (diskTotal.map(MetricFormat.gb) ?? "—"), y: 110, detail: true)
+            line(String(localized: "内存  \(gib(used)) / \(gib(total)) GiB"), y: 49, level: memoryLevel)
+            line(String(localized: "压力\(pressure) · 交换 \(gib(swap)) GiB"), y: 68, detail: true)
+            line(String(localized: "磁盘剩余 ") + (free.map(MetricFormat.gb) ?? "—"), y: 91, level: diskLevel)
+            line(String(localized: "总容量 ") + (diskTotal.map(MetricFormat.gb) ?? "—"), y: 110, detail: true)
             line(note, y: 130, detail: true)
         }
         let local = MiniResources.local(snapshot)
@@ -627,7 +627,7 @@ final class SummaryView: NSView {
             column(x: x, cpu: value.cpuPercent, cpuLevel: value.cpuLevel, used: value.memoryUsedBytes, total: value.memoryTotalBytes,
                    pressure: value.pressure.label, swap: value.swapUsedBytes, memoryLevel: value.memoryLevel, free: value.diskFreeBytes,
                    diskTotal: value.diskTotalBytes, diskLevel: value.diskLevel,
-                   note: role == localRole ? (snapshot?.errors.isEmpty == false ? snapshot!.errors.joined(separator: " · ") : "CPU / 内存 2秒 · 磁盘 60秒") : value.statusText)
+                   note: role == localRole ? (snapshot?.errors.isEmpty == false ? snapshot!.errors.joined(separator: " · ") : String(localized: "CPU / 内存 2秒 · 磁盘 60秒")) : value.statusText)
         }
     }
 }
@@ -673,12 +673,12 @@ extension AppDelegate {
         summary.appearance = NSAppearance(named: .aqua)
         buildMenu()
         let items = menu.items
-        let refresh = items.first { $0.title == "立即刷新" }, quit = items.first { $0.title == "退出轻仪" }
-        let activity = items.first { $0.title == "打开活动监视器…" }
-        let diagnose = items.first { $0.title == "资源建议与自动处理…" }
-        let auto = items.first { $0.title == "内存超预算时自动处理" }
+        let refresh = items.first { $0.title == String(localized: "立即刷新") }, quit = items.first { $0.title == String(localized: "退出轻仪") }
+        let activity = items.first { $0.title == String(localized: "打开活动监视器…") }
+        let diagnose = items.first { $0.title == String(localized: "资源建议与自动处理…") }
+        let auto = items.first { $0.title == String(localized: "内存超预算时自动处理") }
         checks["menu_structure"] = items.count >= 7 && popover.contentViewController?.view === summary && items.last === quit
-            && ["立即刷新", "退出轻仪", "打开活动监视器…", "资源建议与自动处理…"].allSatisfy { title in items.filter { $0.title == title }.count == 1 }
+            && ["立即刷新", String(localized: "退出轻仪"), String(localized: "打开活动监视器…"), String(localized: "资源建议与自动处理…")].allSatisfy { title in items.filter { $0.title == title }.count == 1 }
         checks["shortcuts_cmd_r_q"] = refresh?.keyEquivalent == "r" && quit?.keyEquivalent == "q"
             && refresh?.keyEquivalentModifierMask == .command && quit?.keyEquivalentModifierMask == .command
         checks["actions_wired"] = [refresh, quit, activity, diagnose, auto].allSatisfy { item in
@@ -696,7 +696,7 @@ extension AppDelegate {
         checks["refresh_updates_cpu_and_disk"] = wait(5) {
             summary.snapshot?.cpuPercent != nil && (summary.snapshot?.disk?.sampledAt ?? .distantPast) > (firstDisk ?? .distantFuture) }
         let label = summary.resources.accessibilityLabel() ?? ""
-        checks["panel_accessibility_values"] = label.contains("CPU") && label.contains("内存") && label.contains("磁盘剩余")
+        checks["panel_accessibility_values"] = label.contains("CPU") && label.contains(String(localized: "内存")) && label.contains(String(localized: "磁盘剩余"))
         checks["panel_renders"] = png(summary, "native-ui-panel.png") > 1000
         let miniFixture = MiniResources(state: "fresh", observedAt: Date().timeIntervalSince1970,
             expiresAt: Date().timeIntervalSince1970 + 900, intervalSeconds: 300, cpuPercent: 24, cpuCount: 10,
@@ -711,14 +711,14 @@ extension AppDelegate {
         summary.appearance = NSAppearance(named: .aqua)
         summary.resources.updateMini(MiniResources(state: "stale"))
         checks["mini_expired_values_clear"] = summary.resources.mini.cpuPercent == nil
-            && summary.resources.accessibilityLabel()?.contains("采样已过期") == true
+            && summary.resources.accessibilityLabel()?.contains(String(localized: "采样已过期")) == true
         summary.resources.updateMini(MiniResources(state: "paused"))
-        checks["mini_pause_visible"] = summary.resources.accessibilityLabel()?.contains("检测已暂停") == true
+        checks["mini_pause_visible"] = summary.resources.accessibilityLabel()?.contains(String(localized: "检测已暂停")) == true
         let sessionFixture = Data(#"{"schema":1,"ok":true,"observed_at":1000,"expires_at":1120,"summary":{"main_sessions":5,"subagents":7,"known_main_sessions":5,"known_subagents":7,"working":2,"waiting":1,"idle":1,"unknown":1}}"#.utf8)
         let ownSessions = SessionSummary.decode(sessionFixture, now: Date(timeIntervalSince1970: 1010))
         summary.sessions.update(SessionSummary(hosts: ["air": ownSessions, "mini": ownSessions]))
-        checks["session_counts_from_cache"] = summary.sessions.displayedText.contains("5") && summary.sessions.button.accessibilityLabel()?.contains("子 agent 7") == true
-        checks["session_button_accessible"] = summary.sessions.button.superview === summary.sessions && summary.sessions.button.accessibilityLabel()?.contains("查看全部会话") == true
+        checks["session_counts_from_cache"] = summary.sessions.displayedText.contains("5") && summary.sessions.button.accessibilityLabel()?.contains(String(localized: "子 agent 7")) == true
+        checks["session_button_accessible"] = summary.sessions.button.superview === summary.sessions && summary.sessions.button.accessibilityLabel()?.contains(String(localized: "查看全部会话")) == true
         var stateScreenshots: [String] = []
         func actionReadback() -> [String: [String: Any]] {
             summary.buttons.mapValues { button in
@@ -746,7 +746,7 @@ extension AppDelegate {
         let actionStatesAfterShots = actionReadback()
         checks["secondary_actions_enabled_after_shots"] = summary.buttons.values.allSatisfy { $0.isEnabled }
         summary.sessions.update(examples[1].1)
-        checks["partial_keeps_known_without_false_total"] = summary.sessions.displayedText.contains("已核 5") && summary.sessions.displayedText.contains("Mini")
+        checks["partial_keeps_known_without_false_total"] = summary.sessions.displayedText.contains(String(localized: "已核 5")) && summary.sessions.displayedText.contains("Mini")
             && summary.sessions.value.forHost("air").mainSessions == nil && summary.sessions.value.forHost("mini").mainSessions == 5
         checks["full_container_and_actions"] = summary.material == .popover && popover.contentSize == GaugePanelView.size
             && summary.buttons.count == 7 && summary.keyControls.count == 12 && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
@@ -754,7 +754,7 @@ extension AppDelegate {
         summary.sessions.button.isEnabled = false
         checks["primary_button_disabled_renders"] = png(summary, "native-ui-primary-disabled.png") > 1000
         summary.sessions.update(examples[1].1)
-        checks["full_actions_and_switch_wired"] = [refresh, quit, activity, diagnose, items.first { $0.title == "设置…" }, items.first { $0.title == "检查更新…" }].allSatisfy { item in
+        checks["full_actions_and_switch_wired"] = [refresh, quit, activity, diagnose, items.first { $0.title == String(localized: "设置…") }, items.first { $0.title == String(localized: "检查更新…") }].allSatisfy { item in
             guard let item, let button = summary.buttons[item.title] else { return false }
             return button.action == item.action && button.target as? NSObject === self && button.keyEquivalent == item.keyEquivalent
         } && summary.budgetSwitch.action == auto?.action && summary.budgetSwitch.target as? NSObject === self
@@ -771,7 +771,7 @@ extension AppDelegate {
             NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
                 windowNumber: keyboardWindow.windowNumber, context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)!
         }
-        let rButton = summary.buttons["立即刷新"]!, qButton = summary.buttons["退出轻仪"]!
+        let rButton = summary.buttons[String(localized: "立即刷新")]!, qButton = summary.buttons[String(localized: "退出轻仪")]!
         for button in [rButton, qButton] { button.target = probe; button.action = #selector(PanelActionProbe.receive(_:)) }
         checks["keyboard_cmd_r_q_dispatch"] = summary.performKeyEquivalent(with: key(15, "r", flags: .command))
             && summary.performKeyEquivalent(with: key(12, "q", flags: .command)) && probe.calls == 2
@@ -789,9 +789,9 @@ extension AppDelegate {
         checks["offscreen_window_never_visible"] = !keyboardWindow.isVisible && !popover.isShown
         keyboardWindow.contentView = nil
         let savedCareText = summary.careText, savedCareState = summary.budgetSwitch.state
-        summary.setCare(text: "测试预算已开启", enabled: true)
-        let panelSwitchOn = summary.budgetSwitch.state == .on && summary.careText == "测试预算已开启"
-        summary.setCare(text: "测试预算已关闭", enabled: false)
+        summary.setCare(text: String(localized: "测试预算已开启"), enabled: true)
+        let panelSwitchOn = summary.budgetSwitch.state == .on && summary.careText == String(localized: "测试预算已开启")
+        summary.setCare(text: String(localized: "测试预算已关闭"), enabled: false)
         checks["budget_switch_presentation"] = panelSwitchOn && summary.budgetSwitch.state == .off
         summary.setCare(text: savedCareText, enabled: savedCareState == .on)
         var routed = false
@@ -812,17 +812,17 @@ extension AppDelegate {
             MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 1000), cpuPercent: cpu,
                 memory: MemoryReading(totalBytes: 1000, usedBytes: used, compressedBytes: 0,
                                       swapUsedBytes: 0, pressure: pressure),
-                disk: DiskReading(volume: "启动磁盘", totalBytes: 1000, availableBytes: available,
+                disk: DiskReading(volume: String(localized: "启动磁盘"), totalBytes: 1000, availableBytes: available,
                                   sampledAt: Date(timeIntervalSince1970: 1000)), errors: [])
         }
         let threeOfSix = SessionSummary(ok: true, state: "fresh", mainSessions: 6, subagents: 2,
                                         working: 3, waiting: 0, idle: 3, unknown: 0)
-        let mixedStatus = statusFixture(18, "紧张", 940, 80)
-        let normalStatus = statusFixture(18, "正常", 620, 260)
+        let mixedStatus = statusFixture(18, String(localized: "紧张"), 940, 80)
+        let normalStatus = statusFixture(18, String(localized: "正常"), 620, 260)
         let statusExamples: [(String, MetricsSnapshot?, SessionSummary)] = [
             ("normal", normalStatus, threeOfSix), ("mixed", mixedStatus, threeOfSix),
-            ("warning", statusFixture(72, "偏高", 880, 80), threeOfSix),
-            ("critical", statusFixture(96, "紧张", 940, 10), threeOfSix),
+            ("warning", statusFixture(72, String(localized: "偏高"), 880, 80), threeOfSix),
+            ("critical", statusFixture(96, String(localized: "紧张"), 940, 10), threeOfSix),
             ("missing", nil, SessionSummary()),
             ("partial", normalStatus, SessionSummary(state: "partial", knownMainSessions: 6, working: 3)),
             ("many", normalStatus, SessionSummary(ok: true, state: "fresh", mainSessions: 16, working: 12))
@@ -869,13 +869,13 @@ extension AppDelegate {
                 checks["status_\(name)_\(dark)_ai_neutral"] = neutral
             }
         }
-        let beforePressure = StatusRenderer.Values(snapshot: statusFixture(18.001, "正常", 940, 80), sessions: threeOfSix, dark: false)
-        let samePixels = StatusRenderer.Values(snapshot: statusFixture(18.002, "正常", 940, 80), sessions: threeOfSix, dark: false)
+        let beforePressure = StatusRenderer.Values(snapshot: statusFixture(18.001, String(localized: "正常"), 940, 80), sessions: threeOfSix, dark: false)
+        let samePixels = StatusRenderer.Values(snapshot: statusFixture(18.002, String(localized: "正常"), 940, 80), sessions: threeOfSix, dark: false)
         let afterPressure = StatusRenderer.Values(snapshot: mixedStatus, sessions: threeOfSix, dark: false)
         checks["status_updates_on_pressure_without_value_change"] = beforePressure != afterPressure
         checks["status_skips_changes_below_visible_resolution"] = beforePressure == samePixels
         checks["status_updates_on_agent_count_only"] = beforePressure != StatusRenderer.Values(
-            snapshot: statusFixture(18.001, "正常", 940, 80),
+            snapshot: statusFixture(18.001, String(localized: "正常"), 940, 80),
             sessions: SessionSummary(ok: true, state: "fresh", mainSessions: 6, working: 4), dark: false)
         checks["status_partial_and_missing_are_distinct"] = StatusRenderer.Values(
             snapshot: nil, sessions: SessionSummary(state: "partial", working: 3), dark: false).ratio == "3/?"
@@ -918,7 +918,7 @@ extension AppDelegate {
         checks["indicator_tracks_reading"] = lastTitle.contains("Mini：CPU " + (shownMini.cpuPercent == nil ? MetricFormat.percent(nil) : ""))
             && (shownMini.cpuPercent == nil || lastTitle.range(of: #"Mini：CPU \d+%"#, options: .regularExpression) != nil)
             && lastTitle.contains("AI " + latestSessions.forHost("mini").menuBarRatio)
-            && lastTitle.contains("东八区 ") == showsClock && lastTitle.contains("Air：") == showsAir
+            && lastTitle.contains(String(localized: "东八区 ")) == showsClock && lastTitle.contains("Air：") == showsAir
         let pairSessions = SessionSummary(hosts: ["air": threeOfSix,
             "mini": SessionSummary(ok: true, state: "fresh", mainSessions: 7, working: 1)])
         let clockAt = Date(timeIntervalSince1970: 0)
@@ -938,10 +938,10 @@ extension AppDelegate {
                               PairRouteReading(id: "easytier", availability: "available", responseMilliseconds: 18),
                               PairRouteReading(id: "vps", availability: "available", responseMilliseconds: 1480)]
         summary.links.update(linkFixture)
-        checks["link_panel_values_and_current_route"] = summary.links.accessibilityLabel()?.contains("直连 12.5MB/s · 24ms · 同步当前") == true
+        checks["link_panel_values_and_current_route"] = summary.links.accessibilityLabel()?.contains(String(localized: "直连 12.5MB/s · 24ms · 同步当前")) == true
             && summary.links.accessibilityLabel()?.contains("EasyTier") == true
             && summary.links.accessibilityLabel()?.contains("VPS") == true
-            && summary.links.accessibilityLabel()?.contains("自动：EasyTier  ·  同步：直连") == true
+            && summary.links.accessibilityLabel()?.contains(String(localized: "自动：EasyTier  ·  同步：直连")) == true
         checks["link_switch_wired_to_menu"] = summary.linkSwitch.action == linkItem?.action
             && summary.linkSwitch.target as? NSObject === self
         checks["menubar_panel_switches_wired"] = summary.clockSwitch.action == clockItem?.action && clockItem?.action != nil
@@ -1019,8 +1019,8 @@ extension AppDelegate {
             let reading = MetricsSnapshot(sampledAt: Date(),
                 cpuPercent: c,
                 memory: m.map { MemoryReading(totalBytes: 1000, usedBytes: UInt64($0 * 10),
-                                              compressedBytes: 0, swapUsedBytes: 0, pressure: "正常") },
-                disk: d.map { DiskReading(volume: "启动磁盘", totalBytes: 1000,
+                                              compressedBytes: 0, swapUsedBytes: 0, pressure: String(localized: "正常")) },
+                disk: d.map { DiskReading(volume: String(localized: "启动磁盘"), totalBytes: 1000,
                                           availableBytes: UInt64((100 - $0) * 10), sampledAt: Date()) }, errors: [])
             view.image = StatusRenderer.image(snapshot: reading, sessions: SessionSummary())
             view.imageScaling = .scaleNone
@@ -1040,7 +1040,7 @@ extension AppDelegate {
         checks["diagnosis_offscreen_renders"] = png(diagnosticView.view, "native-ui-diagnosis.png") > 1000
         checks["diagnosis_preview_does_not_act"] = !diagnosticView.busy && diagnosticWindow == nil
         let report = CareReport(enabled: true, checkedAt: Date(), suggestions: [
-            CareSuggestion(name: "示例浏览器", state: "ready", message: "示例浏览器：可立即正常关闭，保持关闭。", service: .dia, target: nil)
+            CareSuggestion(name: String(localized: "示例浏览器"), state: "ready", message: String(localized: "示例浏览器：可立即正常关闭，保持关闭。"), service: .dia, target: nil)
         ])
         diagnosticView.apply(diagnosis, careReport: report)
         checks["recommendations_without_row_selection"] = diagnosticView.recommendationsWithoutSelection
@@ -1048,74 +1048,74 @@ extension AppDelegate {
         var invoked = false
         diagnosticView.recommendationRunner = {
             invoked = true
-            let event = CareEvent(at: Date(), service: .dia, ok: true, message: "浏览器已关闭，不重新打开。", beforeBytes: 3_000_000_000, afterBytes: 0, action: "quit")
+            let event = CareEvent(at: Date(), service: .dia, ok: true, message: String(localized: "浏览器已关闭，不重新打开。"), beforeBytes: 3_000_000_000, afterBytes: 0, action: "quit")
             return CareRunResult(ok: true, report: report, actions: [event], message: event.message)
         }
         diagnosticView.activateRecommendationsForTest()
         checks["recommendation_button_invokes_runner"] = wait(5) { !diagnosticView.busy } && invoked
-        checks["recommendation_result_visible_at_top"] = diagnosticView.operationOutcome.contains("已处理 1 项")
-        checks["browser_closure_result_leaves_closed"] = diagnosticView.operationOutcome.contains("保持关闭")
+        checks["recommendation_result_visible_at_top"] = diagnosticView.operationOutcome.contains(String(localized: "已处理 1 项"))
+        checks["browser_closure_result_leaves_closed"] = diagnosticView.operationOutcome.contains(String(localized: "保持关闭"))
         diagnosticView.apply(diagnosis, careReport: report)
-        diagnosticView.recommendationRunner = { CareRunResult(ok: false, report: report, actions: [], message: "本次处理 0 项。示例条件已变化。") }
+        diagnosticView.recommendationRunner = { CareRunResult(ok: false, report: report, actions: [], message: String(localized: "本次处理 0 项。示例条件已变化。")) }
         diagnosticView.activateRecommendationsForTest()
-        checks["recommendation_zero_actions_explained"] = wait(5) { !diagnosticView.busy } && diagnosticView.operationOutcome.contains("处理 0 项")
+        checks["recommendation_zero_actions_explained"] = wait(5) { !diagnosticView.busy } && diagnosticView.operationOutcome.contains(String(localized: "处理 0 项"))
         let noReady = CareReport(enabled: false, checkedAt: Date(), suggestions: [])
         diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy(enabled: false, services: CareService.allCases))
         checks["paused_manual_recheck_is_enabled_without_ready_items"] = diagnosticView.batchWithoutSelection
         diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy())
-        checks["one_click_needs_no_separate_consent"] = diagnosticView.batchWithoutSelection && diagnosticView.batchTitle.contains("回收内存")
+        checks["one_click_needs_no_separate_consent"] = diagnosticView.batchWithoutSelection && diagnosticView.batchTitle.contains(String(localized: "回收内存"))
         diagnosticView.apply(diagnosis, careReport: report)
         diagnosticView.recommendationRunner = {
-            let events = [CareService.dia, .chrome].map { CareEvent(at: Date(), service: $0, ok: true, message: "示例处理已完成。", beforeBytes: 3_000_000_000, afterBytes: 1_000_000_000) }
-            return CareRunResult(ok: true, report: report, actions: events, message: "示例批量处理完成。", deferred: ["示例服务：条件变化，略过。"])
+            let events = [CareService.dia, .chrome].map { CareEvent(at: Date(), service: $0, ok: true, message: String(localized: "示例处理已完成。"), beforeBytes: 3_000_000_000, afterBytes: 1_000_000_000) }
+            return CareRunResult(ok: true, report: report, actions: events, message: String(localized: "示例批量处理完成。"), deferred: [String(localized: "示例服务：条件变化，略过。")])
         }
         diagnosticView.activateRecommendationsForTest()
         checks["one_click_displays_all_results_and_deferrals"] = wait(5) { !diagnosticView.busy }
-            && diagnosticView.operationOutcome.contains("已处理 2 项") && diagnosticView.operationOutcome.contains("Google Chrome")
-            && diagnosticView.operationOutcome.contains("条件变化，略过")
+            && diagnosticView.operationOutcome.contains(String(localized: "已处理 2 项")) && diagnosticView.operationOutcome.contains("Google Chrome")
+            && diagnosticView.operationOutcome.contains(String(localized: "条件变化，略过"))
         checks["recommendation_outcome_fits_visible_panel"] = diagnosticView.operationOutcomeVisible
         _ = png(diagnosticView.view, "native-ui-recommendation-result.png")
 
         // Memory budget: the advice gains the budget line, and the same button runs the reclaim and shows its readings.
         let gib: UInt64 = 1_073_741_824
         let budgetReport = CareReport(enabled: false, checkedAt: Date(), suggestions: [
-            CareSuggestion(name: "内存预算", state: "reclaim", message: "内存预算：已用 6.20 GiB，达到预算 5.00 GiB。可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收。", service: nil, target: nil, kind: "budget"),
-            CareSuggestion(name: "应用", state: "close", message: "应用：按建议处理会正常关闭 2 个，合计约 1.5 GiB：示例浏览器 1.0 GiB、示例聊天 512 MiB。", service: nil, target: nil, kind: "apps"),
-            CareSuggestion(name: "受保护", state: "keep", message: "受保护不关闭 3 个：示例终端、Claude、Shadowrocket；系统界面进程也不处理。", service: nil, target: nil, kind: "protected"),
-            CareSuggestion(name: "占用构成", state: "keep", message: "占用构成：系统层（内核与驱动）2.30 GiB、压缩器 1.10 GiB；占用最多的应用：示例终端 560 MiB。", service: nil, target: nil, kind: "composition")],
+            CareSuggestion(name: String(localized: "内存预算"), state: "reclaim", message: String(localized: "内存预算：已用 6.20 GiB，达到预算 5.00 GiB。可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收。"), service: nil, target: nil, kind: "budget"),
+            CareSuggestion(name: String(localized: "应用"), state: "close", message: String(localized: "应用：按建议处理会正常关闭 2 个，合计约 1.5 GiB：示例浏览器 1.0 GiB、示例聊天 512 MiB。"), service: nil, target: nil, kind: "apps"),
+            CareSuggestion(name: String(localized: "受保护"), state: "keep", message: String(localized: "受保护不关闭 3 个：示例终端、Claude、Shadowrocket；系统界面进程也不处理。"), service: nil, target: nil, kind: "protected"),
+            CareSuggestion(name: String(localized: "占用构成"), state: "keep", message: String(localized: "占用构成：系统层（内核与驱动）2.30 GiB、压缩器 1.10 GiB；占用最多的应用：示例终端 560 MiB。"), service: nil, target: nil, kind: "composition")],
             closeCount: 2)
         diagnosticView.apply(diagnosis, careReport: budgetReport, carePolicy: CarePolicy(memoryBudgetBytes: 5 * gib))
-        checks["over_budget_advice_line"] = diagnosticView.adviceText.contains("达到预算 5.00 GiB") && diagnosticView.adviceText.contains("占用构成")
-        checks["advice_lists_apps_to_close_and_protected"] = diagnosticView.adviceText.contains("会正常关闭 2 个") && diagnosticView.adviceText.contains("受保护不关闭 3 个")
-        checks["one_click_names_the_closure"] = diagnosticView.batchWithoutSelection && diagnosticView.batchTitle.contains("关闭 2 个应用")
+        checks["over_budget_advice_line"] = diagnosticView.adviceText.contains(String(localized: "达到预算 5.00 GiB")) && diagnosticView.adviceText.contains(String(localized: "占用构成"))
+        checks["advice_lists_apps_to_close_and_protected"] = diagnosticView.adviceText.contains(String(localized: "会正常关闭 2 个")) && diagnosticView.adviceText.contains(String(localized: "受保护不关闭 3 个"))
+        checks["one_click_names_the_closure"] = diagnosticView.batchWithoutSelection && diagnosticView.batchTitle.contains(String(localized: "关闭 2 个应用"))
         var reclaimInvoked = false
         diagnosticView.recommendationRunner = {
             reclaimInvoked = true
             let reclaim = ReclaimResult(dryRun: false, trigger: "manual",
-                before: ReclaimReading(usedBytes: MemoryBudget.bytes(gib: 6.2), compressedBytes: gib, pressure: "正常"),
-                after: ReclaimReading(usedBytes: MemoryBudget.bytes(gib: 4.8), compressedBytes: gib, pressure: "正常"), processes: [],
-                pressure: PressureOutcome(status: "completed", performed: true, reachedWarn: true, seconds: 40, reason: "压力回收已执行（示例）。"),
-                apps: [AppDecision(pid: 1, name: "示例浏览器", bundleID: "com.example.Browser", footprintBytes: gib, role: "target", reason: "all", detail: "未受保护", result: "closed"),
-                       AppDecision(pid: 2, name: "示例文稿", bundleID: "com.example.Editor", footprintBytes: gib / 2, role: "target", reason: "all", detail: "未受保护", result: "pending_save")],
+                before: ReclaimReading(usedBytes: MemoryBudget.bytes(gib: 6.2), compressedBytes: gib, pressure: String(localized: "正常")),
+                after: ReclaimReading(usedBytes: MemoryBudget.bytes(gib: 4.8), compressedBytes: gib, pressure: String(localized: "正常")), processes: [],
+                pressure: PressureOutcome(status: "completed", performed: true, reachedWarn: true, seconds: 40, reason: String(localized: "压力回收已执行（示例）。")),
+                apps: [AppDecision(pid: 1, name: String(localized: "示例浏览器"), bundleID: "com.example.Browser", footprintBytes: gib, role: "target", reason: "all", detail: String(localized: "未受保护"), result: "closed"),
+                       AppDecision(pid: 2, name: String(localized: "示例文稿"), bundleID: "com.example.Editor", footprintBytes: gib / 2, role: "target", reason: "all", detail: String(localized: "未受保护"), result: "pending_save")],
                 budgetBytes: 5 * gib)
             return CareRunResult(ok: true, report: budgetReport, actions: [], message: reclaim.message, reclaim: reclaim)
         }
         diagnosticView.activateRecommendationsForTest()
         checks["button_runs_reclaim_and_shows_readings"] = wait(5) { !diagnosticView.busy } && reclaimInvoked
-            && diagnosticView.operationOutcome.contains("6.20 GiB → 4.80 GiB") && diagnosticView.operationOutcome.contains("已低于预算")
-        checks["result_lists_closed_and_pending_save_apps"] = diagnosticView.operationOutcome.contains("已正常关闭 1 个应用")
-            && diagnosticView.operationOutcome.contains("等待保存确认，未关闭 1 个：示例文稿")
+            && diagnosticView.operationOutcome.contains("6.20 GiB → 4.80 GiB") && diagnosticView.operationOutcome.contains(String(localized: "已低于预算"))
+        checks["result_lists_closed_and_pending_save_apps"] = diagnosticView.operationOutcome.contains(String(localized: "已正常关闭 1 个应用"))
+            && diagnosticView.operationOutcome.contains(String(localized: "等待保存确认，未关闭 1 个：示例文稿"))
         checks["reclaim_outcome_fits_visible_panel"] = diagnosticView.operationOutcomeVisible
         _ = png(diagnosticView.view, "native-ui-reclaim-result.png")
 
         // The automatic-handling switch in this window follows the policy, on and off.
         diagnosticView.apply(diagnosis, careReport: budgetReport, carePolicy: CarePolicy(memoryBudgetBytes: 5 * gib))
-        let switchOn = diagnosticView.automaticSwitchOn && diagnosticView.automaticStateText.contains("预算 5 GiB")
+        let switchOn = diagnosticView.automaticSwitchOn && diagnosticView.automaticStateText.contains(String(localized: "预算 5 GiB"))
         _ = png(diagnosticView.view, "native-ui-diagnosis-automatic.png")
         diagnosticView.apply(diagnosis, careReport: budgetReport, carePolicy: CarePolicy(memoryBudgetBytes: 5 * gib, budgetClosesApps: false))
-        let keepsApps = diagnosticView.automaticStateText.contains("不关闭应用")
+        let keepsApps = diagnosticView.automaticStateText.contains(String(localized: "不关闭应用"))
         diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy())
-        checks["diagnosis_switch_follows_policy"] = switchOn && keepsApps && !diagnosticView.automaticSwitchOn && diagnosticView.automaticStateText.contains("已关闭")
+        checks["diagnosis_switch_follows_policy"] = switchOn && keepsApps && !diagnosticView.automaticSwitchOn && diagnosticView.automaticStateText.contains(String(localized: "已关闭"))
 
         // The decision list (BatchList) against a stub engine, and the shared kits' own checks.
         let listWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: true)
@@ -1154,7 +1154,7 @@ extension AppDelegate {
         settings.setAutomaticForTest(true)
         var stored = try? scratch.policy()
         checks["settings_switch_on_uses_half_memory"] = stored?.memoryBudgetBytes == 8 * gib && settings.automaticOn && settings.budgetTitle == "8 GiB"
-            && settings.idleTitle == "10 分钟" && settings.dependentsEnabled == [true, true, true]
+            && settings.idleTitle == String(localized: "10 分钟") && settings.dependentsEnabled == [true, true, true]
         settings.setClosesAppsForTest(false)
         stored = try? scratch.policy()
         checks["settings_keep_apps_switch"] = stored?.closesAppsAutomatically == false && stored?.memoryBudgetBytes == 8 * gib
@@ -1162,7 +1162,7 @@ extension AppDelegate {
         settings.setClosesAppsForTest(true)
         try? scratch.setBudget(5 * gib)
         checks["settings_renders_light_and_dark"] = settingsShot("native-ui-settings.png") && settingsShot("native-ui-settings-dark.png", dark: true)
-            && settings.budgetTitle == "5 GiB" && settings.protectedText.contains("终端、Claude、Codex")
+            && settings.budgetTitle == "5 GiB" && settings.protectedText.contains(String(localized: "终端、Claude、Codex"))
         settings.setAutomaticForTest(false)
         stored = try? scratch.policy()
         let remembered = stored != nil && stored?.memoryBudgetBytes == nil && stored?.pausedBudgetBytes == 5 * gib

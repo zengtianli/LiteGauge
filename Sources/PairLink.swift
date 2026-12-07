@@ -2,10 +2,10 @@ import Foundation
 import CoreFoundation
 
 enum ConnectionWords {
-    static let defaults = ["direct":"直连", "easytier":"EasyTier", "vps":"VPS", "unknown":"未知",
-                           "unavailable":"离线", "stale":"过期", "skipped":"VPS承载", "automatic":"自动",
-                           "sync":"同步", "header":"两机连接", "latency":"响应延迟",
-                           "note":"延迟为 SSH 响应耗时 · 未使用路线速度为 —"]
+    static let defaults = ["direct":String(localized: "直连"), "easytier":"EasyTier", "vps":"VPS", "unknown":String(localized: "未知"),
+                           "unavailable":String(localized: "离线"), "stale":String(localized: "过期"), "skipped":String(localized: "VPS承载"), "automatic":String(localized: "自动"),
+                           "sync":String(localized: "同步"), "header":String(localized: "两机连接"), "latency":String(localized: "响应延迟"),
+                           "note":String(localized: "延迟为 SSH 响应耗时 · 未使用路线速度为 —")]
     /// The production parser, also HotData's check before a published file is taken.
     static func parse(_ data: Data) -> [String: String]? {
         guard data.count <= HotData.maximumBytes, let values = try? JSONDecoder().decode([String: String].self, from: data),
@@ -205,24 +205,24 @@ struct PairLinkReading: Encodable, Equatable {
     }
     var note: String {
         switch state {
-        case "fresh": return "两机文件同步 · 收发合计 · 每2秒更新"
-        case "warming": return "正在取得第二次读数"
-        case "paused": return "速度显示已关闭"
-        case "disconnected": return "两机未连接"
-        case "missing": return "未配置两机文件同步"
-        default: return "连接统计暂不可用"
+        case "fresh": return String(localized: "两机文件同步 · 收发合计 · 每2秒更新")
+        case "warming": return String(localized: "正在取得第二次读数")
+        case "paused": return String(localized: "速度显示已关闭")
+        case "disconnected": return String(localized: "两机未连接")
+        case "missing": return String(localized: "未配置两机文件同步")
+        default: return String(localized: "连接统计暂不可用")
         }
     }
     var lines: [String] {
         let words = ConnectionWords.load()
         return ["Air ↔ Mini · " + note, routeSummary(words: words)] + routes.map {
             (words[$0.id] ?? $0.id) + " " + $0.lane.text + " · " + $0.latencyText(words: words)
-            + (syncRoute == $0.id ? " · 同步当前" : "")
+            + (syncRoute == $0.id ? String(localized: " · 同步当前") : "")
         }
     }
     func routeSummary(words: [String:String]) -> String {
-        (words["automatic"] ?? "自动") + "：" + (selectedRoute.flatMap { words[$0] } ?? "—")
-        + "  ·  " + (words["sync"] ?? "同步") + "：" + (syncRoute.flatMap { words[$0] } ?? "—")
+        (words["automatic"] ?? String(localized: "自动")) + "：" + (selectedRoute.flatMap { words[$0] } ?? "—")
+        + "  ·  " + (words["sync"] ?? String(localized: "同步")) + "：" + (syncRoute.flatMap { words[$0] } ?? "—")
     }
     private enum Keys: String, CodingKey { case ok, state, sampledAt, currentRoute, direct, relay, routes, routeState, routeObservedAt, selectedRoute, syncRoute }
     func encode(to encoder: Encoder) throws {

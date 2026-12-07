@@ -479,7 +479,7 @@ extension ProductLifecycle {
         publish("99.0", "1")
         let newer = run("update", "check"), upgrade = newer.body["upgrade"] as? [String: Any] ?? [:], how = upgrade["how"] as? String ?? ""
         check("update_check_names_the_command_and_the_window_entry", newer.code == 0 && newer.body["state"] as? String == "update_available"
-              && Set(newer.body.keys) == ["ok", "command", "current", "source", "latest", "update_available", "state", "message", "upgrade"]
+              && Set(newer.body.keys) == ["ok", "command", "current", "source", "latest", "update_available", "state", "message", "upgrade", "preferences"]
               && Set(upgrade.keys) == ["in_app", "button", "how", "download_url", "command"]
               && upgrade["command"] as? String == "litegauge update install --yes" && upgrade["button"] as? String == "升级到新版…"
               && how.contains("litegauge update install --yes") && how.contains("「\(windowEntry)」") && !how.contains("配置与更新"))

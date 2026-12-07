@@ -22,18 +22,18 @@ struct AppProtection: Equatable {
         func rules(_ category: String, locked: Bool, _ patterns: [String]) -> [ProtectionRule] {
             patterns.map { ProtectionRule(pattern: $0, category: category, source: "builtin", locked: locked) }
         }
-        return rules("终端", locked: true, ["com.mitchellh.ghostty", "com.googlecode.iterm2", "com.apple.Terminal", "dev.warp.Warp-Stable",
+        return rules(String(localized: "终端"), locked: true, ["com.mitchellh.ghostty", "com.googlecode.iterm2", "com.apple.Terminal", "dev.warp.Warp-Stable",
                                           "net.kovidgoyal.kitty", "org.alacritty", "com.github.wez.wezterm"])
-            + rules("Claude 与 Codex", locked: true, ["com.anthropic.*", "com.openai.codex"])
-            + rules("轻仪自身", locked: true, [AppIdentity.bundleID])
-            + rules("Claude / Codex 的网络通道", locked: true, ["com.liguangming.Shadowrocket"])
-            + rules("键盘与窗口", locked: true, ["org.pqrs.*", "name:yabai", "name:skhd"])
-            + rules("安全客户端", locked: false, ["com.sangfor.*", "com.infogo.*"])
+            + rules(String(localized: "Claude 与 Codex"), locked: true, ["com.anthropic.*", "com.openai.codex"])
+            + rules(String(localized: "轻仪自身"), locked: true, [AppIdentity.bundleID])
+            + rules(String(localized: "Claude / Codex 的网络通道"), locked: true, ["com.liguangming.Shadowrocket"])
+            + rules(String(localized: "键盘与窗口"), locked: true, ["org.pqrs.*", "name:yabai", "name:skhd"])
+            + rules(String(localized: "安全客户端"), locked: false, ["com.sangfor.*", "com.infogo.*"])
     }()
     /// Shown by `care protect list` next to the rules; these are decided from the app's location, not from a pattern.
     static let structural = ["系统界面进程（Finder、Dock、loginwindow、控制中心、通知中心、Spotlight、Siri 等，位于 /System/Library/ 之下）：永不处理",
-                             "输入法（位于 Input Methods 目录或 bundle id 含 inputmethod）：永不处理",
-                             "正在运行的 claude / codex 命令所在的应用（沿父进程链向上找到的终端或编辑器），以及由它们启动的应用：运行期间保护"]
+                             String(localized: "输入法（位于 Input Methods 目录或 bundle id 含 inputmethod）：永不处理"),
+                             String(localized: "正在运行的 claude / codex 命令所在的应用（沿父进程链向上找到的终端或编辑器），以及由它们启动的应用：运行期间保护")]
 
     var userAdded: [String] = []
     var removedBuiltins: [String] = []
@@ -57,7 +57,7 @@ struct AppProtection: Equatable {
             var rule = rule
             rule.removed = !rule.locked && removedBuiltins.contains { $0.lowercased() == rule.pattern.lowercased() }
             return rule
-        } + userAdded.map { ProtectionRule(pattern: $0, category: "用户添加", source: "user", locked: false) }
+        } + userAdded.map { ProtectionRule(pattern: $0, category: String(localized: "用户添加"), source: "user", locked: false) }
     }
 
     /// The rule in force for this app, if any.
@@ -81,14 +81,14 @@ struct AppProtection: Equatable {
     enum Change: Equatable { case added, restoredBuiltin, alreadyProtected(String), removed, removedBuiltin(String) }
 
     mutating func add(_ pattern: String) throws -> Change {
-        guard Self.validPattern(pattern) else { throw ReclaimError(message: "不是有效的 bundle id：\(pattern)（形如 com.example.App，或 com.example.* 表示该前缀下全部）。") }
+        guard Self.validPattern(pattern) else { throw ReclaimError(message: String(localized: "不是有效的 bundle id：\(pattern)（形如 com.example.App，或 com.example.* 表示该前缀下全部）。")) }
         if let index = removedBuiltins.firstIndex(where: { removed in
             removed.lowercased() == pattern.lowercased() || Self.matches(removed, bundleID: pattern)
         }) {
             removedBuiltins.remove(at: index); return .restoredBuiltin
         }
         if let existing = rule(bundleID: pattern) ?? rules.first(where: { !$0.removed && $0.pattern.lowercased() == pattern.lowercased() }) {
-            return .alreadyProtected(existing.source == "user" ? "用户添加" : "内置：\(existing.category)")
+            return .alreadyProtected(existing.source == "user" ? String(localized: "用户添加") : String(localized: "内置：\(existing.category)"))
         }
         userAdded.append(pattern); return .added
     }
@@ -96,9 +96,9 @@ struct AppProtection: Equatable {
     mutating func remove(_ pattern: String) throws -> Change {
         if let index = userAdded.firstIndex(where: { $0.lowercased() == pattern.lowercased() }) { userAdded.remove(at: index); return .removed }
         guard let builtin = Self.builtins.first(where: { $0.pattern.lowercased() == pattern.lowercased() || Self.matches($0, bundleID: pattern, executableName: nil) }) else {
-            throw ReclaimError(message: "\(pattern) 不在保护名单里。")
+            throw ReclaimError(message: String(localized: "\(pattern) 不在保护名单里。"))
         }
-        guard !builtin.locked else { throw ReclaimError(message: "\(builtin.pattern)（内置：\(builtin.category)）不能移出保护名单。") }
+        guard !builtin.locked else { throw ReclaimError(message: String(localized: "\(builtin.pattern)（内置：\(builtin.category)）不能移出保护名单。")) }
         if !removedBuiltins.contains(where: { $0.lowercased() == builtin.pattern.lowercased() }) { removedBuiltins.append(builtin.pattern) }
         return .removedBuiltin(builtin.pattern)
     }
@@ -267,13 +267,13 @@ enum AppClosurePlanner {
 
     /// Why this app is never a target, or nil when it may be closed.
     static func protection(_ app: AppCandidate, bundleID: String, path: String, rules: AppProtection, agentBundles: Set<String>) -> (reason: String, detail: String)? {
-        if bundleID.lowercased() == AppIdentity.bundleID { return ("self", "轻仪自身") }
-        if isSystemInterface(bundleID: bundleID, path: path) { return ("system", "系统界面") }
-        if isInputMethod(bundleID: bundleID, path: path) { return ("input", "输入法") }
+        if bundleID.lowercased() == AppIdentity.bundleID { return ("self", String(localized: "轻仪自身")) }
+        if isSystemInterface(bundleID: bundleID, path: path) { return ("system", String(localized: "系统界面")) }
+        if isInputMethod(bundleID: bundleID, path: path) { return ("input", String(localized: "输入法")) }
         if let rule = rules.rule(bundleID: bundleID, executableName: app.executableName) {
-            return rule.source == "user" ? ("user", "用户添加") : ("builtin", "内置：\(rule.category)")
+            return rule.source == "user" ? ("user", String(localized: "用户添加")) : ("builtin", String(localized: "内置：\(rule.category)"))
         }
-        if agentBundles.contains(path) { return ("agent", "正在运行 Claude / Codex") }
+        if agentBundles.contains(path) { return ("agent", String(localized: "正在运行 Claude / Codex")) }
         return nil
     }
 
@@ -300,18 +300,18 @@ enum AppClosurePlanner {
                 continue
             }
             if !wanted.isEmpty {
-                if wanted.contains(bundleID.lowercased()) { plan.targets.append(decision("target", "only", "按 --only 指定")) }
+                if wanted.contains(bundleID.lowercased()) { plan.targets.append(decision("target", "only", String(localized: "按 --only 指定"))) }
                 continue
             }
-            guard let automatic else { plan.targets.append(decision("target", "all", "未受保护")); continue }
-            if app.frontmost { plan.retained.append(decision("retained", "frontmost", "当前前台")); continue }
+            guard let automatic else { plan.targets.append(decision("target", "all", String(localized: "未受保护"))); continue }
+            if app.frontmost { plan.retained.append(decision("retained", "frontmost", String(localized: "当前前台"))); continue }
             guard let last = app.lastForegroundAt ?? app.launchedAt else {
-                plan.retained.append(decision("retained", "unknown_activity", "启动时间不可读，暂不处理")); continue
+                plan.retained.append(decision("retained", "unknown_activity", String(localized: "启动时间不可读，暂不处理"))); continue
             }
             if automatic.now.timeIntervalSince(last) < automatic.idleMinutes * 60 {
-                plan.retained.append(decision("retained", "recent", "\(minutes(automatic.idleMinutes)) 分钟内到过前台或刚启动")); continue
+                plan.retained.append(decision("retained", "recent", String(localized: "\(minutes(automatic.idleMinutes)) 分钟内到过前台或刚启动"))); continue
             }
-            plan.targets.append(decision("target", "idle", "超过 \(minutes(automatic.idleMinutes)) 分钟未到前台"))
+            plan.targets.append(decision("target", "idle", String(localized: "超过 \(minutes(automatic.idleMinutes)) 分钟未到前台")))
         }
         // An --only id that matches a locked built-in rule is refused even when that app is not running.
         for id in only where !seen.contains(id.lowercased()) {

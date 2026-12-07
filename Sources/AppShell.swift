@@ -7,7 +7,7 @@ import AppKit
 enum MainMenu {
     static func install(quit: Selector, diagnose: Selector, refresh: Selector, target: AnyObject) {
         let root = NSMenu()
-        let appMenu = NSMenu(title: "轻仪")
+        let appMenu = NSMenu(title: String(localized: "轻仪"))
         appMenu.addItem(withTitle: String(localized: "关于轻仪"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
         let diagnoseItem = NSMenuItem(title: String(localized: "资源建议与自动处理…"), action: diagnose, keyEquivalent: "")

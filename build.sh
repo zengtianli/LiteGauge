@@ -31,6 +31,8 @@ if [ -f icon/AppIcon.icns ]; then cp icon/AppIcon.icns "$APP/Contents/Resources/
 # Hot-updatable data (HotData): bundled copies, overridden by validated files from the private channel.
 cp Resources/*.json "$APP/Contents/Resources/"
 "${COMPILER[@]}" -Xlinker -dead_strip Sources/Metrics.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/DiagnosisList.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift Sources/main.swift -o "$APP/Contents/MacOS/LiteGauge"
+# String Catalog (en development language, zh-Hans): swiftc has no resource phase, so compile it into en.lproj / zh-Hans.lproj.
+for CATALOG in Resources/*.xcstrings; do xcrun xcstringstool compile "$CATALOG" --output-directory "$APP/Contents/Resources"; done
 # 中英双名「LiteGauge · 轻仪」：Spotlight、访达搜中文、搜英文都出来（本人 2026-11-24）。
 python3 "$HOME/Dev/tools/dev/lib/tools/macapp/display_name.py" stamp --project "$PWD" "$APP"
 if [ -n "${CODE_SIGN_IDENTITY:-}" ]; then

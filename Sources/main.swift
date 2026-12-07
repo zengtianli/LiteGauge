@@ -11,7 +11,7 @@ func fail(_ message: String, code: Int32) -> Never {
 func writeJSONObject(_ object: [String: Any]) {
     let options: JSONSerialization.WritingOptions = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
     guard let data = try? JSONSerialization.data(withJSONObject: object, options: options) else {
-        fail("无法生成 JSON", code: 1)
+        fail(String(localized: "无法生成 JSON"), code: 1)
     }
     CLIOutput.write(String(decoding: data, as: UTF8.self) + "\n")
 }
@@ -70,8 +70,8 @@ func appStatus(json: Bool) {
                          "instances": instances, "cli": cli])
         return
     }
-    var lines = instances.isEmpty ? ["菜单栏实例：未运行"] : instances.map { "菜单栏实例运行中：" + instanceLine($0) }
-    lines.append("命令行所在：\(cli["bundlePath"] as? String ?? "?") · \(current.version) (\(current.build ?? "?"))")
+    var lines = instances.isEmpty ? ["菜单栏实例：未运行"] : instances.map { String(localized: "菜单栏实例运行中：") + instanceLine($0) }
+    lines.append(String(localized: "命令行所在：\(cli["bundlePath"] as? String ?? "?") · \(current.version) (\(current.build ?? "?"))"))
     CLIOutput.write(lines.joined(separator: "\n") + "\n")
 }
 
@@ -90,18 +90,18 @@ func appQuit(json: Bool, dryRun: Bool, pid: Int32?) -> Int32 {
         var object: [String: Any] = ["ok": ok, "dryRun": dryRun, "bundleId": AppIdentity.bundleID, "pid": pid.map { Int($0) } ?? NSNull(),
                                      "targets": described, "stillRunning": still.map { Int($0) }, "errors": signalErrors]
         if !ok {
-            object["error"] = ["code": "still_running", "message": "未能在 5 秒内退出：pid \(still.map(String.init).joined(separator: ", "))"
+            object["error"] = ["code": "still_running", "message": String(localized: "未能在 5 秒内退出：pid \(still.map(String.init).joined(separator: ", "))")
                                + signalErrors.map { "；" + $0 }.joined()]
         }
         writeJSONObject(object)
     } else if targets.isEmpty {
-        CLIOutput.write(pid.map { "pid \($0) 不是运行中的菜单栏实例，无需退出。\n" } ?? "菜单栏实例未运行，无需退出。\n")
+        CLIOutput.write(pid.map { String(localized: "pid \($0) 不是运行中的菜单栏实例，无需退出。\n") } ?? String(localized: "菜单栏实例未运行，无需退出。\n"))
     } else if dryRun {
         CLIOutput.write((["将退出："] + described.map(instanceLine)).joined(separator: "\n  ") + "\n")
     } else if ok {
         CLIOutput.write((["已退出："] + described.map(instanceLine)).joined(separator: "\n  ") + "\n")
     } else {
-        CLIOutput.write("未能在 5 秒内退出：pid \(still.map(String.init).joined(separator: ", "))\n"
+        CLIOutput.write(String(localized: "未能在 5 秒内退出：pid \(still.map(String.init).joined(separator: ", "))\n")
                         + signalErrors.map { $0 + "\n" }.joined(), to: .standardError)
     }
     return ok ? 0 : 1
@@ -122,7 +122,7 @@ case .success(let parsed): command = parsed
 case .failure(let error):
     // The reason always goes to stderr; with --json the same reason is also a JSON object on stdout.
     if CLI.wantsJSON(cliArguments) { writeJSONObject(CLIFailure.object(code: "usage", message: error.message)) }
-    fail("\(error.message)；用 --help 查看用法。", code: 2)
+    fail(String(localized: "\(error.message)；用 --help 查看用法。"), code: 2)
 }
 
 switch command {
@@ -155,9 +155,9 @@ case .data(let action, let json):
         if action == "refresh" { object["refresh"] = outcomes.map { ["name": $0.name, "result": $0.result] } }
         writeJSONObject(object)
     } else {
-        var lines = files.map { "\($0["name"] as? String ?? "") · " + (($0["source"] as? String) == "support" ? "本地新数据" : ($0["source"] as? String) == "bundled" ? "随包" : "缺失") }
-        if action == "refresh" { lines += outcomes.filter { $0.result != "absent" }.map { "\($0.name)：" + ["updated": "已换上", "unchanged": "没变", "rejected": "校验不过，保留上一份"][$0.result, default: $0.result] } }
-        if action == "refresh", outcomes.allSatisfy({ $0.result == "absent" }) { lines.append("私有渠道没有发布新数据") }
+        var lines = files.map { "\($0["name"] as? String ?? "") · " + (($0["source"] as? String) == "support" ? String(localized: "本地新数据") : ($0["source"] as? String) == "bundled" ? String(localized: "随包") : String(localized: "缺失")) }
+        if action == "refresh" { lines += outcomes.filter { $0.result != "absent" }.map { "\($0.name)：" + ["updated": String(localized: "已换上"), "unchanged": String(localized: "没变"), "rejected": String(localized: "校验不过，保留上一份")][$0.result, default: $0.result] } }
+        if action == "refresh", outcomes.allSatisfy({ $0.result == "absent" }) { lines.append(String(localized: "私有渠道没有发布新数据")) }
         CLIOutput.write(lines.joined(separator: "\n") + "\n")
     }
     exit(rejected.isEmpty ? 0 : 1)
@@ -173,7 +173,7 @@ case .link(let action, let json):
             try store.setLinkSpeedsEnabled(action == "on")
             let enabled = try store.policy().monitorsLinkSpeeds
             if json { writeJSONObject(["ok": true, "enabled": enabled, "state": enabled ? "enabled" : "paused"]) }
-            else { CLIOutput.write("两机速度监测已" + (enabled ? "开启" : "关闭") + "\n") }
+            else { CLIOutput.write(String(localized: "两机速度监测已") + (enabled ? String(localized: "开启") : String(localized: "关闭")) + "\n") }
             exit(0)
         }
         var reading = PairLinkReading(state: "paused")
@@ -185,7 +185,7 @@ case .link(let action, let json):
         if json { try writeResult(reading, ok: reading.ok || reading.state == "paused", code: "link_" + reading.state, message: reading.note) }
         else { CLIOutput.write(reading.lines.joined(separator: "\n") + "\n") }
         exit(reading.ok || reading.state == "paused" ? 0 : 1)
-    } catch { fail("速度设置或统计读取失败", code: 1) }
+    } catch { fail(String(localized: "速度设置或统计读取失败"), code: 1) }
 case .menubar(let item, let on, let json):
     do {
         let store = CareStore()
@@ -194,11 +194,11 @@ case .menubar(let item, let on, let json):
         if item == "dock" { try store.setDockIcon(on) }
         let policy = try store.policy()
         if json { writeJSONObject(["ok": true, "clock": policy.showsMenuBarClock, "air": policy.showsMenuBarAir, "dock": policy.showsDockIcon]) }
-        else { CLIOutput.write("菜单栏：东八区时间" + (policy.showsMenuBarClock ? "显示" : "隐藏")
-                               + "，Air " + (policy.showsMenuBarAir ? "显示" : "隐藏")
-                               + "；程序坞" + (policy.showsDockIcon ? "显示" : "隐藏") + "\n") }
+        else { CLIOutput.write(String(localized: "菜单栏：东八区时间") + (policy.showsMenuBarClock ? String(localized: "显示") : String(localized: "隐藏"))
+                               + "，Air " + (policy.showsMenuBarAir ? String(localized: "显示") : String(localized: "隐藏"))
+                               + String(localized: "；程序坞") + (policy.showsDockIcon ? String(localized: "显示") : String(localized: "隐藏")) + "\n") }
         exit(0)
-    } catch { fail("菜单栏设置读写失败", code: 1) }
+    } catch { fail(String(localized: "菜单栏设置读写失败"), code: 1) }
 case .sessions(let json, let open, let dryRun):
     if open {
         var finished = false, succeeded = false
@@ -211,7 +211,7 @@ case .sessions(let json, let open, let dryRun):
         let deadline = Date().addingTimeInterval(5)
         while !finished && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
         if !finished {
-            let message = "Cadence 跳转请求未在 5 秒内返回；目标页面状态未知"
+            let message = String(localized: "Cadence 跳转请求未在 5 秒内返回；目标页面状态未知")
             if json { writeJSONObject(CLIFailure.object(code: "open_timeout", message: message)) }
             else { CLIOutput.write(message + "\n", to: .standardError) }
         }
@@ -235,15 +235,15 @@ case .diagnose(let json, let sort, let limit):
         object["returnedGroupCount"] = groups.count
         object["truncated"] = groups.count < result.groups.count
         if let recommendations { object["recommendations"] = try JSONSerialization.jsonObject(with: Data(CLIOutput.json(recommendations, pretty: false).utf8)) }
-        if !result.ok { object["error"] = ["code": "sample_failed", "message": result.errors.isEmpty ? "没有读到任何进程分组" : result.errors.joined(separator: "；")] }
+        if !result.ok { object["error"] = ["code": "sample_failed", "message": result.errors.isEmpty ? String(localized: "没有读到任何进程分组") : result.errors.joined(separator: "；")] }
         writeJSONObject(object)
     } else {
         var lines = CLIOutput.statusLines(result.system)
-        lines.append("应用 / 进程\t内存计账\tCPU（100%=单核）\t进程数")
+        lines.append(String(localized: "应用 / 进程\t内存计账\tCPU（100%=单核）\t进程数"))
         lines += groups.map { "\($0.name)\t\(DiagnosticFormat.memory($0))\t\(DiagnosticFormat.cpu($0))\t\($0.processes.count)" }
         lines += result.advice
         lines += recommendations?.lines ?? ["操作策略不可读，自动处理已暂停。"]
-        lines.append("身份不可读 \(result.unreadableIdentityCount) 个 · \(result.memoryAccounting)")
+        lines.append(String(localized: "身份不可读 \(result.unreadableIdentityCount) 个 · \(result.memoryAccounting)"))
         CLIOutput.write(lines.joined(separator: "\n") + "\n")
     }
     exit(result.ok ? 0 : 1)
@@ -259,16 +259,16 @@ case .care(let operation, let json, let dryRun):
         case "retain-browsers":
             try store.retainBrowsers()
             if json { CLIOutput.write(try CLIOutput.json(store.policy(), pretty: true)) }
-            else { CLIOutput.write("已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），此开关不再影响行为。\n") }
+            else { CLIOutput.write(String(localized: "已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），此开关不再影响行为。\n")) }
         case "browsers":
             try store.allowBrowsers()
             if json { CLIOutput.write(try CLIOutput.json(store.policy(), pretty: true)) }
-            else { CLIOutput.write("已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），不再需要单独许可。\n") }
+            else { CLIOutput.write(String(localized: "已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），不再需要单独许可。\n")) }
         case "enable", "disable":
             try store.setEnabled(operation == "enable")
             let policy = try store.policy()
             if json { CLIOutput.write(try CLIOutput.json(policy, pretty: true)) }
-            else { CLIOutput.write(policy.enabled ? "已开启异常恢复：压力偏高时重连 Shadowrocket 隧道、重启 OrbStack 虚拟机后台。关闭应用由 care reclaim / 内存预算负责。\n" : "已暂停 Shadowrocket / OrbStack 的异常恢复。\n") }
+            else { CLIOutput.write(policy.enabled ? String(localized: "已开启异常恢复：压力偏高时重连 Shadowrocket 隧道、重启 OrbStack 虚拟机后台。关闭应用由 care reclaim / 内存预算负责。\n") : String(localized: "已暂停 Shadowrocket / OrbStack 的异常恢复。\n")) }
         case "status":
             // The readback for every setting: what the menu's status line and the settings window show, plus whether
             // the resident App or another command is handling something right now (read from the lease holder's note).
@@ -282,9 +282,9 @@ case .care(let operation, let json, let dryRun):
                                  "history": try JSONSerialization.jsonObject(with: Data(CLIOutput.json(store.journal(), pretty: false).utf8))])
             } else {
                 let policy = try store.policy()
-                let budget = policy.memoryBudgetBytes.map { "内存预算 \(MemoryBudget.text($0))，空闲阈值 \(AppClosurePlanner.minutes(policy.idleMinutes)) 分钟" } ?? "超预算自动处理已关闭"
-                CLIOutput.write("异常恢复\(policy.enabled ? "已开启" : "未开启") · \(budget)\n\(try store.journal().summary)\n"
-                                + (holder.map { "正在处理中（pid \($0)）。\n" } ?? ""))
+                let budget = policy.memoryBudgetBytes.map { String(localized: "内存预算 \(MemoryBudget.text($0))，空闲阈值 \(AppClosurePlanner.minutes(policy.idleMinutes)) 分钟") } ?? String(localized: "超预算自动处理已关闭")
+                CLIOutput.write(String(localized: "异常恢复\(policy.enabled ? "已开启" : "未开启") · \(budget)\n\(try store.journal().summary)\n")
+                                + (holder.map { String(localized: "正在处理中（pid \($0)）。\n") } ?? ""))
             }
         case "plan":
             let report = try CareRuntime.preview(ResourceDiagnostics.collect())
@@ -315,13 +315,13 @@ case .careReclaim(let json, let dryRun, let keepApps, let keepBackground, let on
             func size(_ app: AppDecision) -> String { app.footprintBytes.map { String(format: "%.0f MiB", Double($0) / 1_048_576) } ?? "—" }
             var lines = [result.message]
             if dryRun {
-                if !result.apps.isEmpty { lines.append("将关闭："); lines += result.apps.map { "  \($0.name) · \($0.bundleID) · \(size($0))" } }
+                if !result.apps.isEmpty { lines.append(String(localized: "将关闭：")); lines += result.apps.map { "  \($0.name) · \($0.bundleID) · \(size($0))" } }
                 let kept = result.protectedApps.filter { $0.reason != "system" }
-                if !kept.isEmpty { lines.append("受保护："); lines += kept.map { "  \($0.name) · \($0.bundleID) · \($0.detail)" } }
+                if !kept.isEmpty { lines.append(String(localized: "受保护：")); lines += kept.map { "  \($0.name) · \($0.bundleID) · \($0.detail)" } }
                 let system = result.protectedApps.count - kept.count
-                if system > 0 { lines.append("  另有系统界面进程 \(system) 个，永不处理。") }
-                if !result.retainedApps.isEmpty { lines.append("本次保留："); lines += result.retainedApps.map { "  \($0.name) · \($0.bundleID) · \($0.detail)" } }
-                if !result.processes.isEmpty { lines.append("将结束的空闲系统后台：" + result.processes.prefix(8).map(\.name).joined(separator: "、") + (result.processes.count > 8 ? " 等 \(result.processes.count) 个" : "")) }
+                if system > 0 { lines.append(String(localized: "  另有系统界面进程 \(system) 个，永不处理。")) }
+                if !result.retainedApps.isEmpty { lines.append(String(localized: "本次保留：")); lines += result.retainedApps.map { "  \($0.name) · \($0.bundleID) · \($0.detail)" } }
+                if !result.processes.isEmpty { lines.append(String(localized: "将结束的空闲系统后台：") + result.processes.prefix(8).map(\.name).joined(separator: "、") + (result.processes.count > 8 ? String(localized: " 等 \(result.processes.count) 个") : "")) }
             }
             CLIOutput.write(lines.joined(separator: "\n") + "\n", to: result.ok ? .standardOutput : .standardError)
         }
@@ -369,20 +369,20 @@ case .careBudget(let action, let value, let json):
                              "menuBarAppRunning": resident])
         } else if let budget {
             let clock = DateFormatter(); clock.dateFormat = "HH:mm"
-            var lines = ["内存预算 \(MemoryBudget.text(budget))" + (memory.map { " · 当前已用 \(MemoryBudget.text($0.usedBytes))" } ?? " · 内存读数不可用")]
+            var lines = ["内存预算 \(MemoryBudget.text(budget))" + (memory.map { String(localized: " · 当前已用 \(MemoryBudget.text($0.usedBytes))") } ?? String(localized: " · 内存读数不可用"))]
             switch decision {
-            case .reclaim: lines.append("已达到预算，菜单栏 App 将自动回收一次。")
-            case .cooling(let until): lines.append("已达到预算；距上次回收不足 \(Int(MemoryBudget.minimumInterval / 60)) 分钟，\(clock.string(from: until)) 后才会再次自动回收。")
-            case .backoff(let until): lines.append("已达到预算；上次回收后仍高于预算，\(clock.string(from: until)) 前不再自动回收。")
-            default: lines.append("未达到预算，不回收。")
+            case .reclaim: lines.append(String(localized: "已达到预算，菜单栏 App 将自动回收一次。"))
+            case .cooling(let until): lines.append(String(localized: "已达到预算；距上次回收不足 \(Int(MemoryBudget.minimumInterval / 60)) 分钟，\(clock.string(from: until)) 后才会再次自动回收。"))
+            case .backoff(let until): lines.append(String(localized: "已达到预算；上次回收后仍高于预算，\(clock.string(from: until)) 前不再自动回收。"))
+            default: lines.append(String(localized: "未达到预算，不回收。"))
             }
-            lines.append(policy.closesAppsAutomatically ? "自动回收会关闭不在前台、且 \(idle) 分钟没到过前台的未受保护应用" + (policy.idleMinutes == 0 ? "（只保留前台应用）" : "") + "；保护名单见 care protect list。不想自动关应用：care budget keep-apps。"
-                : "自动回收不关闭应用，只清理空闲系统后台并做一次受控回收（care budget close-apps 恢复关闭闲置应用）。")
-            lines.append(resident ? "由运行中的菜单栏 App 执行。" : "菜单栏 App 未运行：预算只在它运行时生效。")
+            lines.append(policy.closesAppsAutomatically ? String(localized: "自动回收会关闭不在前台、且 \(idle) 分钟没到过前台的未受保护应用") + (policy.idleMinutes == 0 ? String(localized: "（只保留前台应用）") : "") + String(localized: "；保护名单见 care protect list。不想自动关应用：care budget keep-apps。")
+                : String(localized: "自动回收不关闭应用，只清理空闲系统后台并做一次受控回收（care budget close-apps 恢复关闭闲置应用）。"))
+            lines.append(resident ? String(localized: "由运行中的菜单栏 App 执行。") : String(localized: "菜单栏 App 未运行：预算只在它运行时生效。"))
             CLIOutput.write(lines.joined(separator: "\n") + "\n")
         } else {
-            CLIOutput.write("超预算自动处理已关闭" + (policy.pausedBudgetBytes.map { "（上次预算 \(MemoryBudget.label($0))，care budget on 恢复）" } ?? "（默认）")
-                + "。litegauge care budget set <GiB> 开启；空闲阈值 \(idle) 分钟，自动处理时\(policy.closesAppsAutomatically ? "关闭闲置应用" : "不关闭应用")。\n")
+            CLIOutput.write(String(localized: "超预算自动处理已关闭") + (policy.pausedBudgetBytes.map { String(localized: "（上次预算 \(MemoryBudget.label($0))，care budget on 恢复）") } ?? String(localized: "（默认）"))
+                + String(localized: "。litegauge care budget set <GiB> 开启；空闲阈值 \(idle) 分钟，自动处理时\(policy.closesAppsAutomatically ? "关闭闲置应用" : "不关闭应用")。\n"))
         }
     } catch {
         let message = (error as? ResourceActionError)?.message ?? error.localizedDescription
@@ -393,7 +393,7 @@ case .careReopen(let ids, let json):
     let opened = AppReopener.reopen(ids)
     let missing = ids.filter { !opened.contains($0) }
     if json { writeJSONObject(["ok": missing.isEmpty, "opened": opened, "notInstalled": missing]) }
-    else { CLIOutput.write("已请求重新打开 \(opened.count) 个" + (missing.isEmpty ? "" : "；没装：" + missing.joined(separator: "、")) + "\n") }
+    else { CLIOutput.write(String(localized: "已请求重新打开 \(opened.count) 个") + (missing.isEmpty ? "" : String(localized: "；没装：") + missing.joined(separator: "、")) + "\n") }
     exit(missing.isEmpty ? 0 : 1)
 case .careProtect(let action, let pattern, let json):
     do {
@@ -401,18 +401,18 @@ case .careProtect(let action, let pattern, let json):
         var note = ""
         if action == "add", let pattern {
             switch try store.changeProtection({ try $0.add(pattern) }) {
-            case .restoredBuiltin: note = "已恢复内置保护：\(pattern)。\n"
-            case .alreadyProtected(let how): note = "\(pattern) 已受保护（\(how)），未改动。\n"
-            default: note = "已加入保护名单：\(pattern)。\n"
+            case .restoredBuiltin: note = String(localized: "已恢复内置保护：\(pattern)。\n")
+            case .alreadyProtected(let how): note = String(localized: "\(pattern) 已受保护（\(how)），未改动。\n")
+            default: note = String(localized: "已加入保护名单：\(pattern)。\n")
             }
         }
         if action == "remove", let pattern {
             switch try store.changeProtection({ try $0.remove(pattern) }) {
-            case .removedBuiltin(let rule): note = "已移除内置保护 \(rule)：匹配的应用今后可被关闭。care protect reset 可恢复。\n"
-            default: note = "已移出保护名单：\(pattern)。\n"
+            case .removedBuiltin(let rule): note = String(localized: "已移除内置保护 \(rule)：匹配的应用今后可被关闭。care protect reset 可恢复。\n")
+            default: note = String(localized: "已移出保护名单：\(pattern)。\n")
             }
         }
-        if action == "reset" { try store.resetProtection(); note = "保护名单已恢复默认。\n" }
+        if action == "reset" { try store.resetProtection(); note = String(localized: "保护名单已恢复默认。\n") }
         let protection = try store.policy().protection
         let rules = protection.rules
         // What the dynamic rule protects right now: apps hosting (or started by) a running claude / codex command.
@@ -428,13 +428,13 @@ case .careProtect(let action, let pattern, let json):
         } else {
             var lines: [String] = []
             for rule in rules {
-                let origin = rule.source == "user" ? "用户添加" : "内置 · \(rule.category)"
-                let state = rule.removed ? " · 已移除（不再保护）" : rule.source == "user" ? "" : rule.locked ? " · 不可移除" : " · 可移除"
+                let origin = rule.source == "user" ? String(localized: "用户添加") : String(localized: "内置 · \(rule.category)")
+                let state = rule.removed ? String(localized: " · 已移除（不再保护）") : rule.source == "user" ? "" : rule.locked ? String(localized: " · 不可移除") : String(localized: " · 可移除")
                 lines.append("  \(rule.pattern) · \(origin)\(state)")
             }
             lines += AppProtection.structural.map { "  " + $0 }
-            lines.append("  当前有 \(agentCount) 个 claude / codex 相关进程，因此受保护的应用：\(agentApps.isEmpty ? "无" : agentApps.joined(separator: "、"))")
-            CLIOutput.write(note + "保护名单（名单内的应用永不关闭）：\n" + lines.joined(separator: "\n") + "\n")
+            lines.append(String(localized: "  当前有 \(agentCount) 个 claude / codex 相关进程，因此受保护的应用：\(agentApps.isEmpty ? "无" : agentApps.joined(separator: "、"))"))
+            CLIOutput.write(note + String(localized: "保护名单（名单内的应用永不关闭）：\n") + lines.joined(separator: "\n") + "\n")
         }
     } catch {
         let message = (error as? ResourceActionError)?.message ?? error.localizedDescription
