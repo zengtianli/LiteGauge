@@ -219,7 +219,7 @@ enum RunningInstances {
     /// .prohibited; they start out .accessory from LSUIElement for a few ms, hence both conditions. `app status` and
     /// `app quit` use this, so acceptance runs are never listed or signalled.
     static func menuBar() -> [NSRunningApplication] {
-        others().filter { $0.activationPolicy == .accessory && $0.isFinishedLaunching }
+        others().filter { [.accessory, .regular].contains($0.activationPolicy) && $0.isFinishedLaunching }
     }
 }
 
@@ -253,6 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var linkItem: NSMenuItem?
     private var clockItem: NSMenuItem?
     private var airItem: NSMenuItem?
+    private var dockItem: NSMenuItem?
     private var showsClock = true
     private var showsAir = false
     private var careSettings: CareSettings?
@@ -266,8 +267,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             return
         }
         if benchmark == nil {
+            // The main menu first: the shared layer inserts 设置… (⌘,) and 检查更新… into its app menu.
+            MainMenu.install(quit: #selector(quit), diagnose: #selector(openDiagnosis), refresh: #selector(refreshNow), target: self)
             // The settings window, the portable configuration and following `litegauge config …` (ProductLifecycle.swift).
             careSettings = ProductLifecycle.installApp().settings
+            DockPresence.shared.start()
         }
         statusItem = NSStatusBar.system.statusItem(withLength: StatusRenderer.size.width)
         statusItem.button?.imagePosition = .imageOnly
@@ -320,6 +324,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         clock.target = self; clockItem = clock; menu.addItem(clock)
         let air = NSMenuItem(title: "菜单栏显示 Air", action: #selector(toggleMenuBarAir), keyEquivalent: "")
         air.target = self; airItem = air; menu.addItem(air)
+        let dock = NSMenuItem(title: "在程序坞显示", action: #selector(toggleDockIcon), keyEquivalent: "")
+        dock.target = self; dockItem = dock; menu.addItem(dock)
         let careStatus = NSMenuItem(title: "超预算自动处理已关闭", action: nil, keyEquivalent: "")
         careStatus.isEnabled = false; careStatusItem = careStatus; menu.addItem(careStatus)
         let activity = NSMenuItem(title: "打开活动监视器…", action: #selector(openActivityMonitor), keyEquivalent: "")
@@ -350,6 +356,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         linkItem?.state = linkOn ? .on : .off; summary.setLinkEnabled(linkOn)
         showsClock = policy?.showsMenuBarClock ?? true; showsAir = policy?.showsMenuBarAir ?? false
         clockItem?.state = showsClock ? .on : .off; airItem?.state = showsAir ? .on : .off
+        dockItem?.state = (policy?.showsDockIcon ?? true) ? .on : .off
         summary.setMenuBar(clock: showsClock, air: showsAir)
         renderStatus()
         if let care = automaticCare {
@@ -476,6 +483,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         try? CareStore().setMenuBarClock(!showsClock)
         refreshCarePresentation()
     }
+    @objc private func toggleDockIcon() {
+        let store = CareStore()
+        try? store.setDockIcon(!((try? store.policy().showsDockIcon) ?? true))
+        refreshCarePresentation(); DockPresence.shared.update()
+    }
     @objc private func toggleMenuBarAir() {
         try? CareStore().setMenuBarAir(!showsAir)
         refreshCarePresentation(); requestSample(forceDisk: false)
@@ -533,6 +545,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             careStatusItem?.title = "完成后台处理后退出轻仪"
         } else { NSApp.terminate(nil) }
     }
+
+    /// Clicking the Dock icon (or opening the app again from Finder / Spotlight) shows the detail panel under the menu-bar item.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag, !popover.isShown { togglePanel() }
+        return true
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard automaticCare?.isHandling == true else { return .terminateNow }

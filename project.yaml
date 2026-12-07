@@ -4,7 +4,7 @@ name_zh: 轻仪
 display_name: LiteGauge · 轻仪
 family: litegauge
 form: mac
-lifecycle: frozen
+lifecycle: active
 bundle_id: cyou.tianli.litegauge
 origin: own
 description: 极简菜单栏 CPU、内存、启动磁盘监控，具体资源建议与已允许后台应用自动处理；原生 AppKit，共享 CLI。

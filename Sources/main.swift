@@ -168,10 +168,12 @@ case .menubar(let item, let on, let json):
         let store = CareStore()
         if item == "clock" { try store.setMenuBarClock(on) }
         if item == "air" { try store.setMenuBarAir(on) }
+        if item == "dock" { try store.setDockIcon(on) }
         let policy = try store.policy()
-        if json { writeJSONObject(["ok": true, "clock": policy.showsMenuBarClock, "air": policy.showsMenuBarAir]) }
+        if json { writeJSONObject(["ok": true, "clock": policy.showsMenuBarClock, "air": policy.showsMenuBarAir, "dock": policy.showsDockIcon]) }
         else { CLIOutput.write("菜单栏：东八区时间" + (policy.showsMenuBarClock ? "显示" : "隐藏")
-                               + "，Air " + (policy.showsMenuBarAir ? "显示" : "隐藏") + "\n") }
+                               + "，Air " + (policy.showsMenuBarAir ? "显示" : "隐藏")
+                               + "；程序坞" + (policy.showsDockIcon ? "显示" : "隐藏") + "\n") }
         exit(0)
     } catch { fail("菜单栏设置读写失败", code: 1) }
 case .sessions(let json, let open, let dryRun):

@@ -8,7 +8,7 @@ final class CareSettings: NSObject {
     private let totalBytes: UInt64
     private let usedBytes: () -> UInt64?
     private let autoSwitch = NSSwitch(), closeSwitch = NSSwitch(), recoverySwitch = NSSwitch(), linkSwitch = NSSwitch()
-    private let clockSwitch = NSSwitch(), airSwitch = NSSwitch()
+    private let clockSwitch = NSSwitch(), airSwitch = NSSwitch(), dockSwitch = NSSwitch()
     private let budgetPopup = NSPopUpButton(), idlePopup = NSPopUpButton()
     private let autoDetail = AppLifecycleUI.detailLabel(), budgetDetail = AppLifecycleUI.detailLabel()
     private let protectedDetail = AppLifecycleUI.detailLabel()
@@ -23,6 +23,8 @@ final class CareSettings: NSObject {
     var airOn: Bool { airSwitch.state == .on }
     func setClockForTest(_ on: Bool) { clockSwitch.state = on ? .on : .off; changed(clockSwitch) }
     func setAirForTest(_ on: Bool) { airSwitch.state = on ? .on : .off; changed(airSwitch) }
+    var dockOn: Bool { dockSwitch.state == .on }
+    func setDockForTest(_ on: Bool) { dockSwitch.state = on ? .on : .off; changed(dockSwitch) }
     var dependentsEnabled: [Bool] { [budgetPopup.isEnabled, closeSwitch.isEnabled, idlePopup.isEnabled] }
     var budgetTitle: String { budgetPopup.titleOfSelectedItem ?? "" }
     var idleTitle: String { idlePopup.titleOfSelectedItem ?? "" }
@@ -34,7 +36,7 @@ final class CareSettings: NSObject {
          usedBytes: @escaping () -> UInt64? = { MetricsSampler().sample().memory?.usedBytes }) {
         self.store = store; self.totalBytes = totalBytes; self.usedBytes = usedBytes
         super.init()
-        for control in [autoSwitch, closeSwitch, recoverySwitch, linkSwitch, clockSwitch, airSwitch, budgetPopup, idlePopup] as [NSControl] {
+        for control in [autoSwitch, closeSwitch, recoverySwitch, linkSwitch, clockSwitch, airSwitch, dockSwitch, budgetPopup, idlePopup] as [NSControl] {
             control.target = self; control.action = #selector(changed(_:))
         }
         for popup in [budgetPopup, idlePopup] { popup.widthAnchor.constraint(equalToConstant: 150).isActive = true }
@@ -47,7 +49,8 @@ final class CareSettings: NSObject {
         return [
             AppLifecycleUI.group("菜单栏", rows: [
                 AppLifecycleUI.row("显示东八区时间", detail: AppLifecycleUI.detailLabel("Mini 资源右侧显示 UTC+8 的日期和时间，大小同系统时钟。"), accessory: clockSwitch),
-                AppLifecycleUI.row("显示 Air", detail: AppLifecycleUI.detailLabel("在 Mini 左侧加上 Air 的 CPU、内存、磁盘和 AI。"), accessory: airSwitch)
+                AppLifecycleUI.row("显示 Air", detail: AppLifecycleUI.detailLabel("在 Mini 左侧加上 Air 的 CPU、内存、磁盘和 AI。"), accessory: airSwitch),
+                AppLifecycleUI.row("在程序坞显示", detail: AppLifecycleUI.detailLabel("轻仪出现在程序坞和 ⌘Tab，⌘Q 退出。关掉后只留菜单栏图标，开着窗口时临时出现。"), accessory: dockSwitch)
             ]),
             AppLifecycleUI.group("两机连接", rows: [
                 AppLifecycleUI.row("两机速度监测", detail: AppLifecycleUI.detailLabel("显示直连、EasyTier、VPS 的响应延迟与收发速率。原连接服务自动选择最低延迟路线；新连接与同步当前路线分别显示。"), accessory: linkSwitch)
@@ -79,6 +82,7 @@ final class CareSettings: NSObject {
         linkSwitch.state = policy.monitorsLinkSpeeds ? .on : .off
         clockSwitch.state = policy.showsMenuBarClock ? .on : .off
         airSwitch.state = policy.showsMenuBarAir ? .on : .off
+        dockSwitch.state = policy.showsDockIcon ? .on : .off
         budgetPopup.isEnabled = on; closeSwitch.isEnabled = on; idlePopup.isEnabled = on && policy.closesAppsAutomatically
         let extra = policy.protection.rules.filter { $0.source == "user" }.map(\.pattern)
         let removed = policy.protection.rules.filter(\.removed).map(\.pattern)
@@ -116,6 +120,7 @@ final class CareSettings: NSObject {
             case linkSwitch: try store.setLinkSpeedsEnabled(linkSwitch.state == .on)
             case clockSwitch: try store.setMenuBarClock(clockSwitch.state == .on)
             case airSwitch: try store.setMenuBarAir(airSwitch.state == .on)
+            case dockSwitch: try store.setDockIcon(dockSwitch.state == .on)
             case budgetPopup: if let bytes = budgetPopup.selectedItem?.representedObject as? NSNumber { try store.setBudget(bytes.uint64Value) }
             case idlePopup: if let minutes = idlePopup.selectedItem?.representedObject as? NSNumber { try store.setIdleMinutes(minutes.doubleValue) }
             default: break

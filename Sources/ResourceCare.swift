@@ -38,6 +38,9 @@ struct CarePolicy: Codable {
     var menuBarAirEnabled: Bool? = nil
     var showsMenuBarClock: Bool { menuBarClockEnabled ?? true }
     var showsMenuBarAir: Bool { menuBarAirEnabled ?? false }
+    /// 程序坞与 ⌘Tab (本人 2026-12-07 定：常驻 App 要看得见、退得掉，默认开；关掉就只在菜单栏，开着窗口时临时出现).
+    var dockIconEnabled: Bool? = nil
+    var showsDockIcon: Bool { dockIconEnabled ?? true }
     var idleMinutes: Double { budgetIdleMinutes ?? AppClosurePlanner.defaultIdleMinutes }
     var closesAppsAutomatically: Bool { budgetClosesApps ?? true }
     /// What an automatic run does once the budget is reached, in the words every surface uses.
@@ -401,6 +404,10 @@ struct CareStore {
     }
     func setMenuBarAir(_ shown: Bool) throws {
         var policy = try self.policy(); policy.menuBarAirEnabled = shown
+        try commit(policy)
+    }
+    func setDockIcon(_ shown: Bool) throws {
+        var policy = try self.policy(); policy.dockIconEnabled = shown
         try commit(policy)
     }
     func setIdleMinutes(_ minutes: Double) throws {

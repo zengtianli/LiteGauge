@@ -7,14 +7,17 @@ enum ProductLifecycle {
     static let name = "LiteGauge 轻仪"
     /// The menu item that opens the shared window in LiteGauge: named in `update check`'s `upgrade.how`.
     static let windowEntry = "设置…"
+    /// The private iCloud release channel both Macs install from (本人 2026-12-07: updates come from the private channel,
+    /// like Cadence; the public GitHub repository is only synced when the owner says to publish).
+    static let releaseChannel = "private"
     /// The one release channel: the window's「检查更新」/「升级到新版…」and `litegauge update check|install` all read it.
     static var updateSource: AppUpdateSource {
         updateChannel(isolated: isolatedRoot != nil, requested: ProcessInfo.processInfo.environment["LITEGAUGE_UPDATE_CHANNEL"])
-            .map { .privateCloud(channel: $0) } ?? .github(repository: "zengtianli/LiteGauge")
+            .map { .privateCloud(channel: $0) } ?? .privateCloud(channel: releaseChannel)
     }
     /// Only an isolated run (the lifecycle self-test) may name another channel, and only a throwaway one: the shared
     /// layer then reads its release record from that run's own "cloud" folder (APP_LIFECYCLE_CLOUD_DIR), never from the
-    /// network or iCloud Drive. Everywhere else the variable is ignored and the channel is the public GitHub release.
+    /// network or iCloud Drive. Everywhere else the variable is ignored and the channel is the private iCloud release channel.
     static let isolatedChannelPrefix = "test."
     static func updateChannel(isolated: Bool, requested: String?) -> String? {
         guard isolated, let requested, requested.hasPrefix(isolatedChannelPrefix), requested.count > isolatedChannelPrefix.count else { return nil }
@@ -459,7 +462,7 @@ extension ProductLifecycle {
                                          "filename": "LiteGauge-\(version).zip", "sha256": String(repeating: "a", count: 64), "size_bytes": 10]
             try? JSONSerialization.data(withJSONObject: record, options: [.sortedKeys]).write(to: feed.appendingPathComponent("release.json"), options: .atomic)
         }
-        check("update_channel_is_public_outside_an_isolated_run", updateChannel(isolated: false, requested: channel) == nil
+        check("update_channel_is_private_release_outside_an_isolated_run", updateChannel(isolated: false, requested: channel) == nil
               && updateChannel(isolated: true, requested: "default") == nil && updateChannel(isolated: true, requested: nil) == nil
               && updateChannel(isolated: true, requested: channel) == channel)
         let unpublished = run("update", "install", "--dry-run")
@@ -506,7 +509,7 @@ extension ProductLifecycle {
         var result: [String: Any] = ["ok": passed, "checks": checks, "failed": order.filter { checks[$0] == false }, "count": checks.count,
                                      "screenshots": ["lifecycle-settings.png"],
                                      "not_covered": ["the owner's real iCloud Drive and preference domain",
-                                                     "the public release channel (GitHub): the run reads a throwaway local channel instead",
+                                                     "the private release channel (iCloud Drive): the run reads a throwaway local channel instead",
                                                      "update install --yes replacing an app (the shared layer's own test does it on a fixture app)",
                                                      "a physical click on the window's switch", "AppKit menu tracking"]]
         facts.forEach { result[$0.key] = $0.value }

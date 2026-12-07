@@ -68,8 +68,8 @@ enum CLI {
           只访问已配置的 Syncthing 回环接口，不连接外网、不测速下载。未连接／统计不可用显示 —。
       litegauge link on|off [--json]
           与菜单及设置窗口的「两机速度监测」开关相同。关闭后不读取本机连接统计。
-      litegauge menubar status | menubar clock on|off | menubar air on|off [--json]
-          菜单栏显示开关：东八区时间（默认开）、Air 一组（默认关）。与菜单及设置窗口「菜单栏」同源。
+      litegauge menubar status | menubar clock on|off | menubar air on|off | menubar dock on|off [--json]
+          菜单栏显示开关：东八区时间（默认开）、Air 一组（默认关）；dock 是程序坞与 ⌘Tab（默认开，关掉后只在开着窗口时出现）。与菜单及设置窗口「菜单栏」同源。
       litegauge sessions status [--json] | sessions open [--dry-run] [--json]
           status 分别输出 Air 与 Mini 各自 AI 计数，不显示合计。只读 Cadence 派生摘要。
           每台独立过期；缺失、损坏、过期时该机数量为未知（JSON null），退出 1。
@@ -120,7 +120,7 @@ enum CLI {
           （默认关；开启后保护名单存一份到你的 iCloud Drive，换机时恢复）。自动处理开关、内存预算、闲置阈值和
           异常恢复开关按每台 Mac 各自设置，不随配置迁移；处理历史也不迁移。status 另报开关下面那句同步状态（sync_status）。
       litegauge update check [--json]
-          检查更新：读 GitHub 上的正式发行，报当前版本、最新版本、有没有新版、怎么升级。只读，不下载、不安装。
+          检查更新：读 iCloud 私有发行渠道（private），报当前版本、最新版本、有没有新版、怎么升级。只读，不下载、不安装。
       litegauge update install --yes [--dry-run] [--json]
           升级到新版：与设置窗口「升级到新版…」同一条路。先读发行记录；有新版时下载发行包，核对校验值与签名，
           退出运行中的菜单栏实例、替换当前 App、再在后台重新打开。策略与配置保留，替换失败回滚，换下的旧版移到废纸篓。
@@ -146,7 +146,7 @@ enum CLI {
       配置与更新（litegauge 之后接下面的子命令）：
     \(lifecycle.read)
     写命令（与菜单、设置窗口改的是同一份设置；改完用 care status 读回）：
-      litegauge care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air on|off
+      litegauge care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|dock on|off
       配置与更新（改完用 litegauge config status、update check 读回）：
     \(lifecycle.write)
     有真实后果的写命令（必须显式 --yes，缺了按参数错误退出 2）：
@@ -241,8 +241,8 @@ enum CLI {
             if rest.first == "status" {
                 return options(Array(rest.dropFirst()), switches: ["--json"]).map { .menubar(item: nil, on: false, json: $0["--json"] != nil) }
             }
-            guard rest.count >= 2, ["clock", "air"].contains(rest[0]), ["on", "off"].contains(rest[1]) else {
-                return fail("menubar 需要 status、clock on|off 或 air on|off")
+            guard rest.count >= 2, ["clock", "air", "dock"].contains(rest[0]), ["on", "off"].contains(rest[1]) else {
+                return fail("menubar 需要 status、clock on|off、air on|off 或 dock on|off")
             }
             return options(Array(rest.dropFirst(2)), switches: ["--json"]).map {
                 .menubar(item: rest[0], on: rest[1] == "on", json: $0["--json"] != nil)
