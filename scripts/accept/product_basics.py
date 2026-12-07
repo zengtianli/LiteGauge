@@ -40,7 +40,7 @@ def main() -> int:
         raw = json.loads(raw_path.read_text()) if raw_path.is_file() else {"passed": False, "checks": {}}
     checks = raw.get("checks") or {}
     original = {"schema_version": 1, "app_id": app_id, "spec_digest": digest, "checks": checks,
-                "app": str(app), "coverage": raw.get("coverage"), "upgrade": raw.get("upgrade"),
+                "app": str(app), "coverage": raw.get("coverage"), "upgrade": raw.get("upgrade"), "ui_state": raw.get("ui_state"),
                 "self_test_exit": run.returncode}
     OUT.mkdir(parents=True, exist_ok=True)
     evidence = OUT / "product-basics.json"

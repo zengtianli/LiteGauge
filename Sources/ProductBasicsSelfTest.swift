@@ -257,6 +257,8 @@ enum ProductBasicsSelfTest {
             facts["error"] = error.localizedDescription
         }
         checks["ui.hidden_no_dock"] = NSApp.activationPolicy() == .prohibited && NSApp.windows.allSatisfy { !$0.isVisible }
+        facts["ui_state"] = ["activation_policy": NSApp.activationPolicy().rawValue,
+                             "visible_windows": NSApp.windows.filter(\.isVisible).map { "\(type(of: $0)) \($0.title)" }]
         let passed = checks.count >= 15 && checks.values.allSatisfy { $0 }
         var record: [String: Any] = ["schema_version": 1, "passed": passed, "checks": checks,
             "coverage": ["settings": "real settings controls (CareSettings, ShortcutSettings) on an isolated policy folder and preference domain, read back by a separate process of this build",
