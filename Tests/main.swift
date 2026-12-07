@@ -79,7 +79,7 @@ check(criticalDiskJSON["cpuLevel"] as? String == "critical"
 func parsed(_ args: [String], as name: String = "litegauge") -> CLICommand? { try? CLI.parse(args, invokedAs: name).get() }
 func rejected(_ args: [String]) -> Bool { parsed(args) == nil }
 check(parsed([]) == .usage && parsed([], as: "/usr/local/bin/litegauge") == .usage, "short name with no arguments prints usage")
-check(parsed([], as: "/Applications/LiteGauge.app/Contents/MacOS/LiteGauge") == .gui(benchmark: nil), "bundle executable starts the App")
+check(parsed([], as: "/Volumes/Any/LiteGauge.app/Contents/MacOS/LiteGauge") == .gui(benchmark: nil), "bundle executable starts the App")
 check([["--help"], ["-h"], ["help"], ["status", "--help"], ["watch", "-h"], ["app", "quit", "--help"], ["--version", "--help"],
        ["watch", "--count", "1", "--help"], ["app", "quit", "--yes", "-h"]]
       .allSatisfy { parsed($0) == .help }, "help spellings")
