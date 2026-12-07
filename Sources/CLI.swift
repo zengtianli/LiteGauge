@@ -17,7 +17,8 @@ enum CLICommand: Equatable {
     case version(json: Bool)
     case status(json: Bool)
     case resources(json: Bool)
-    case data(action: String, json: Bool)   // status | refresh: the hot-updatable data files (HotData)
+    case data(action: String, json: Bool)
+    case shortcuts(action: String, value: String?, json: Bool)   // status | on | off | bind <⌘R|⇧⌘R>   // status | refresh: the hot-updatable data files (HotData)
     case link(action: String, json: Bool)
     case menubar(item: String?, on: Bool, json: Bool)   // item nil = status
     case sessions(json: Bool, open: Bool, dryRun: Bool)
@@ -36,6 +37,7 @@ enum CLICommand: Equatable {
     case snapshot(path: String)
     case uiSelfTest(dir: String?)
     case lifecycleSelfTest(dir: String?)
+    case productBasicsSelfTest(dir: String?)
 }
 
 struct CLIUsageError: Error, Equatable {
@@ -70,6 +72,8 @@ enum CLI {
           只访问已配置的 Syncthing 回环接口，不连接外网、不测速下载。未连接／统计不可用显示 —。
       litegauge link on|off [--json]
           与菜单及设置窗口的「两机速度监测」开关相同。关闭后不读取本机连接统计。
+      litegauge shortcuts status | on | off | bind <⌘R|⇧⌘R> [--json]
+          「立即刷新」的应用内快捷键（默认 ⌘R，在「操作」菜单）：开关与组合，与设置窗口「快捷键」一行同源。
       litegauge data status | data refresh [--json]
           热更新的数据（阈值 thresholds.json、连接与 AI 会话文案）：status 列出每份正在用的来源（support 本地 / bundled 随包）；
           refresh 从 iCloud 私有渠道 data/ 取新发布的文件，用生产解析器校验后才换上，校验不过的保留上一份。App 启动、检查更新和每 30 分钟也做同一件事。
@@ -147,13 +151,13 @@ enum CLI {
       --background            启动菜单栏 App（Chapter 实测使用）。
 
     读命令（只读，不写任何文件或状态）：
-      litegauge status | resources status | data status | link status | menubar status | watch | diagnose | care plan | care status | care budget status | care protect list | app status | sessions status | --version
+      litegauge status | resources status | data status | shortcuts status | link status | menubar status | watch | diagnose | care plan | care status | care budget status | care protect list | app status | sessions status | --version
       预览同样只读：care reclaim --dry-run、care run --dry-run、process quit|restart --dry-run、app quit --dry-run、sessions open --dry-run。
       打开窗口：sessions open 请求 Cadence 打开 AI 会话页，只在用户主动调用时执行，不采集会话。
       配置与更新（litegauge 之后接下面的子命令）：
     \(lifecycle.read)
     写命令（与菜单、设置窗口改的是同一份设置；改完用 care status 读回）：
-      litegauge data refresh、care reopen、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|dock on|off
+      litegauge data refresh、shortcuts on|off|bind、care reopen、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|dock on|off
       配置与更新（改完用 litegauge config status、update check 读回）：
     \(lifecycle.write)
     有真实后果的写命令（必须显式 --yes，缺了按参数错误退出 2）：
@@ -214,6 +218,8 @@ enum CLI {
         ("资源建议与自动处理…", "打开诊断窗口；内容用 diagnose、care plan 读"),
         ("设置…", "打开设置窗口；各项用 care status、config status、update check 读，care budget、care protect、care enable|disable、config sync|import、update install 改"),
         ("打开活动监视器…", "打开系统自带的活动监视器；进程占用用 diagnose 读"),
+        ("资源建议窗口：空格预览、⌘C 拷贝、右键、⌘F 本页找", "只在窗口里有意义的键盘与预览；同样的数据由 care reclaim --dry-run、diagnose 读"),
+        ("主菜单：关于、隐藏、窗口菜单", "系统标准菜单项，没有对应的数据或设置"),
     ]
 
     /// `--json` anywhere in the arguments: a usage error is then also reported as a JSON object on stdout.
@@ -248,6 +254,12 @@ enum CLI {
             return options(rest, switches: ["--json"]).map { .version(json: $0["--json"] != nil) }
         case "status":
             return options(rest, switches: ["--json"]).map { .status(json: $0["--json"] != nil) }
+        case "shortcuts":
+            guard let action = rest.first, ["status", "on", "off", "bind"].contains(action) else { return fail("shortcuts 需要 status、on、off 或 bind <⌘R|⇧⌘R>") }
+            var args = Array(rest.dropFirst()); let json = args.contains("--json"); args.removeAll { $0 == "--json" }
+            if action == "bind" { guard args.count == 1 else { return fail("shortcuts bind 需要一个组合：⌘R 或 ⇧⌘R") } }
+            else if !args.isEmpty { return fail("未知参数：" + args.joined(separator: " ")) }
+            return .success(.shortcuts(action: action, value: args.first, json: json))
         case "data":
             guard let action = rest.first, ["status", "refresh"].contains(action) else { return fail("data 需要 status 或 refresh") }
             return options(Array(rest.dropFirst()), switches: ["--json"]).map { .data(action: action, json: $0["--json"] != nil) }
@@ -336,6 +348,8 @@ enum CLI {
         case "config", "update":
             // The shared「配置与更新」command layer parses and answers these itself, usage errors included.
             return .success(.lifecycle(arguments: args))
+        case "--product-basics-self-test":
+            return rest.count <= 1 ? .success(.productBasicsSelfTest(dir: rest.first)) : fail("--product-basics-self-test 最多接受一个目录")
         case "--lifecycle-self-test":
             return rest.count <= 1 ? .success(.lifecycleSelfTest(dir: rest.first)) : fail("--lifecycle-self-test 最多接受一个目录")
         case "--snapshot":

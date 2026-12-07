@@ -65,9 +65,9 @@ enum ProductLifecycle {
     }
 
     static func makeConfiguration(store: CareStore) -> AppConfiguration {
-        AppConfiguration(productID: AppIdentity.bundleID,
+        AppConfiguration(productID: AppIdentity.bundleID, defaultsKeys: RefreshShortcut.keys,
                          files: [AppConfigurationFile(url: store.directory.appendingPathComponent(policyFile), keys: portableKeys, validateValue: validate)],
-                         defaults: defaults())
+                         defaults: defaults(), validateDefault: RefreshShortcut.validate)
     }
 
     /// Both portable fields are lists of bundle-id patterns. Anything else would make the whole policy unreadable, so it
@@ -92,6 +92,8 @@ enum ProductLifecycle {
     struct AppSide {
         let configuration: AppConfiguration
         let settings: CareSettings
+        let shortcut: AppShortcuts
+        let shortcutSettings: ShortcutSettings
     }
     private static var observers: [NSObjectProtocol] = []
 
@@ -102,26 +104,29 @@ enum ProductLifecycle {
         let settings = CareSettings(store: store)
         let configuration = makeConfiguration(store: store)
         AppLifecycleUI.install(name: name, configuration: configuration, updateSource: updateSource)
-        AppLifecycleUI.shared.productGroups = { settings.groups() }
-        AppLifecycleUI.shared.willShow = { settings.refresh() }
+        let shortcut = RefreshShortcut.make(defaults: defaults())
+        let shortcutSettings = ShortcutSettings(shortcut: shortcut)
+        AppLifecycleUI.shared.productGroups = { settings.groups() + [shortcutSettings.group()] }
+        AppLifecycleUI.shared.willShow = { settings.refresh(); shortcutSettings.refresh() }
         // A running window follows `litegauge config sync on|off` and `config import`. The command is the only writer of
         // the switch: the shared follower adopts the stored state without storing anything, and nothing here does either.
         AppLifecycleCLI.follow(configuration)
         // onChange also fires for a switch that left the policy alone, and reloading the resident controller cancels a
         // reclaim in progress: reload only when the portable part of the policy really differs from what was last seen.
         var seen = try? configuration.exportData()
-        configuration.onChange = { [weak configuration, weak settings] in
+        observers.append(DistributedNotificationCenter.default().addObserver(forName: CareStore.policyChanged, object: nil, queue: .main) { [weak configuration] _ in
+            seen = try? configuration?.exportData()
+        })
+        configuration.onChange = { [weak configuration, weak settings, weak shortcutSettings] in
             guard let configuration else { return }
+            shortcut.refresh(); shortcutSettings?.refresh()
             let now = try? configuration.exportData()
             guard now != seen else { return }
             seen = now
             policyApplied(store)
             settings?.refresh()
         }
-        observers.append(DistributedNotificationCenter.default().addObserver(forName: CareStore.policyChanged, object: nil, queue: .main) { [weak configuration] _ in
-            seen = try? configuration?.exportData()
-        })
-        return AppSide(configuration: configuration, settings: settings)
+        return AppSide(configuration: configuration, settings: settings, shortcut: shortcut, shortcutSettings: shortcutSettings)
     }
 
     // MARK: Command side

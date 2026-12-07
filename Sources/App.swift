@@ -254,6 +254,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var clockItem: NSMenuItem?
     private var airItem: NSMenuItem?
     private var dockItem: NSMenuItem?
+    private var refreshShortcut: AppShortcuts?
     private var lastDataRefresh = Date.distantPast   // touched on the sampler queue only
     private var showsClock = true
     private var showsAir = false
@@ -269,9 +270,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         }
         if benchmark == nil {
             // The main menu first: the shared layer inserts 设置… (⌘,) and 检查更新… into its app menu.
-            MainMenu.install(quit: #selector(quit), diagnose: #selector(openDiagnosis), refresh: #selector(refreshNow), target: self)
+            MainMenu.install(quit: #selector(quit), diagnose: #selector(openDiagnosis), target: self)
             // The settings window, the portable configuration and following `litegauge config …` (ProductLifecycle.swift).
-            careSettings = ProductLifecycle.installApp().settings
+            let side = ProductLifecycle.installApp()
+            careSettings = side.settings
+            // 立即刷新 in the 操作 menu, with the shortcut the settings row and `litegauge shortcuts` set (⌘R by default).
+            RefreshShortcut.perform = { [weak self] in self?.refreshNow() }
+            refreshShortcut = side.shortcut; side.shortcut.installMenu()
             DockPresence.shared.start()
         }
         statusItem = NSStatusBar.system.statusItem(withLength: StatusRenderer.size.width)

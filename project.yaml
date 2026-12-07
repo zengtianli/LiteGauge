@@ -42,6 +42,46 @@ sop:
     recovery: bash scripts/accept/recovery.sh
     privacy: bash scripts/accept/privacy.sh
     native_ui: bash scripts/accept/native_ui.sh
+    product_basics: ~/Dev/.venv/bin/python scripts/accept/product_basics.py
+    hot_update: ~/Dev/.venv/bin/python scripts/accept/hot_update.py
+  product_basics:
+    schema_version: 1
+    inputs:
+    - Sources/**
+    - Info.plist
+    - scripts/accept/product_basics.py
+    features:
+      settings:
+        entry: 应用菜单与菜单栏「设置…」（⌘,）：菜单栏、两机连接、自动处理、始终保留、快捷键各组
+        readback: litegauge menubar status --json; litegauge care budget status --json; litegauge config status --json
+      shortcuts:
+        entry: 「操作」菜单「立即刷新」⌘R；设置「快捷键」一行可关、可换 ⇧⌘R；没有全局快捷键
+        readback: litegauge shortcuts status --json
+      icloud:
+        entry: 设置「使用 iCloud 记住配置」：保护名单与快捷键随 iCloud Drive 同步，默认关闭
+        readback: litegauge config status --json
+      updates:
+        entry: 应用菜单与菜单栏「检查更新…」、设置窗口「升级到新版…」，读 iCloud 私有发行渠道 private
+        readback: litegauge update check --json
+  hot_update:
+    mode: data
+    data: 阈值（thresholds.json）与连接、AI 会话文案（*-words(.en).json）发布在私有渠道 data/；App 启动、检查更新与每 30 分钟取一次，生产解析器校验后写进 support 目录，坏的保留上一份。
+    inputs:
+    - Sources/HotData.swift
+    - Sources/Metrics.swift
+    - Sources/PairLink.swift
+    - Sources/SessionSummary.swift
+    - Resources/thresholds.json
+    - Resources/connection-words.json
+    - Resources/connection-words.en.json
+    - Resources/session-summary-words.json
+    - Resources/session-summary-words.en.json
+    - scripts/accept/hot_update.py
+  interaction:
+    sample: /Users/tianli/Apps/handoffs/litegauge-诊断列表样板-20261207.html
+    kit: Sources/BatchList.swift
+    space: {use: preview, decided: '2026-11-27'}
+    note: 资源建议窗口的「可以关 / 你加的保护」两组。样板含本机应用名，放私有 Apps 仓（本仓公开）；本人看过样板后补 decided。
   promo: true
   promo_url: https://litegauge.tianli.cyou/
   media:
@@ -147,8 +187,34 @@ sop:
       command: litegauge config status
     - name: 设置：升级到新版… / 下载新版…
       command: litegauge update install
+    # 0.8.0 新增
+    - name: 菜单与设置：在程序坞显示
+      command: litegauge menubar dock on|off
+    - name: 「操作」菜单：立即刷新（⌘R，可关可换）
+      command: litegauge shortcuts status|on|off|bind
+    - name: 设置：快捷键一行（开关、⌘R / ⇧⌘R）
+      command: litegauge shortcuts on|off|bind
+    - name: 热更新数据（阈值与文案）从私有渠道取新
+      command: litegauge data refresh
+    - name: 热更新数据正在用哪一份
+      command: litegauge data status
+    - name: 资源建议窗口：可以关 / 你加的保护 列表与系统建议
+      command: litegauge care reclaim --dry-run
+    - name: 资源建议窗口：勾选后「正常关闭」、⌘↩ 关这一个
+      command: litegauge care reclaim --only <bundle id> --keep-background --yes
+    - name: 资源建议窗口：加入保护 / 移出保护
+      command: litegauge care protect add|remove
+    - name: 资源建议窗口：撤销关闭 = 重新打开
+      command: litegauge care reopen
+    - name: 资源建议窗口：空格预览、⌘C 拷贝、右键、⌘F 本页找
+      human: 只在窗口里有意义的键盘与预览；同样的数据由 care reclaim --dry-run、diagnose 读
+    - name: 主菜单：关于、隐藏、窗口菜单
+      human: 系统标准菜单项，没有对应的数据或设置
   ui:
   - Sources/App.swift
+  - Sources/DiagnosisList.swift
+  - Sources/AppShell.swift
+  - Sources/ProductBasics.swift
   - Sources/DiagnosticsUI.swift
   - Sources/ResourceCareRuntime.swift
   source:

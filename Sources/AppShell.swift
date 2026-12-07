@@ -5,7 +5,7 @@ import AppKit
 /// the app menu after 关于; this builds everything around them. Actions with a nil target go down the responder chain,
 /// so 拷贝 / 全选 / 关闭 act on whatever window is in front.
 enum MainMenu {
-    static func install(quit: Selector, diagnose: Selector, refresh: Selector, target: AnyObject) {
+    static func install(quit: Selector, diagnose: Selector, target: AnyObject) {
         let root = NSMenu()
         let appMenu = NSMenu(title: String(localized: "轻仪"))
         appMenu.addItem(withTitle: String(localized: "关于轻仪"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
@@ -33,11 +33,7 @@ enum MainMenu {
         edit.addItem(withTitle: String(localized: "全选"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         root.addItem(submenu: edit)
 
-        let view = NSMenu(title: String(localized: "显示"))
-        let refreshItem = NSMenuItem(title: String(localized: "立即刷新"), action: refresh, keyEquivalent: "r")
-        refreshItem.target = target; view.addItem(refreshItem)
-        root.addItem(submenu: view)
-
+        // 立即刷新 (⌘R) is added by the shared AppShortcuts as its own 操作 menu, with a switchable shortcut.
         let window = NSMenu(title: String(localized: "窗口"))
         window.addItem(withTitle: String(localized: "最小化"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         window.addItem(withTitle: String(localized: "关闭"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")

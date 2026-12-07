@@ -500,7 +500,7 @@ check(["\n  config status   READ-LINE\n  update check   UPDATE-LINE\n", "\n  con
       && ["\"sync_status\": {\"text\", \"at\", \"from\", \"live\"}", "\"download_url\", \"command\"}", "\"installed\"", "\"would_install\": {\"from\", \"to\"}", "\"old_app_cleanup\"",
           "manual_install", "needs_product_installer", "upgrade_failed", "app_busy", "replace_failed", "cleanup_failed"].allSatisfy(CLI.helpText.contains),
       "the shared layer's help lines are spliced in at line start, and the top-level help carries the config / update shapes and error codes")
-check(CLI.windowOnly.count == 3 && CLI.windowOnly.allSatisfy { CLI.helpText.contains("\n  \($0.name)（\($0.note)）") }, "each window-only item has its own help line")
+check(CLI.windowOnly.count == 5 && CLI.windowOnly.allSatisfy { CLI.helpText.contains("\n  \($0.name)（\($0.note)）") }, "each window-only item has its own help line")
 // The registration (project.yaml, sop.agent_cli) and the help name the same window-only items. Skipped outside the checkout.
 if let registration = try? String(contentsOfFile: "project.yaml", encoding: .utf8), registration.contains("agent_cli:") {
     let lines = registration.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }

@@ -2198,6 +2198,22 @@
         }
       }
     },
+    "占用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "占用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage"
+          }
+        }
+      }
+    },
     "占用构成": {
       "localizations": {
         "zh-Hans": {
@@ -2850,6 +2866,22 @@
         }
       }
     },
+    "在「操作」菜单里，只在轻仪的窗口在前时生效。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「操作」菜单里，只在轻仪的窗口在前时生效。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the Actions menu; works while a LiteGauge window is in front."
+          }
+        }
+      }
+    },
     "在程序坞显示": {
       "localizations": {
         "zh-Hans": {
@@ -3315,6 +3347,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Off: handled only when you click “Handle as Suggested”."
+          }
+        }
+      }
+    },
+    "已关闭：菜单项照常可点，只是没有快捷键。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭：菜单项照常可点，只是没有快捷键。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off: the menu item still works, it just has no shortcut."
           }
         }
       }
@@ -4251,6 +4299,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "No idle system background processes qualify right now."
+          }
+        }
+      }
+    },
+    "快捷键": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts"
           }
         }
       }
@@ -5631,6 +5695,22 @@
         }
       }
     },
+    "没改成：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没改成："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not changed: "
+          }
+        }
+      }
+    },
     "没有关掉：": {
       "localizations": {
         "zh-Hans": {
@@ -6141,6 +6221,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Refresh Now (⌘R)"
+          }
+        }
+      }
+    },
+    "立即刷新：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即刷新："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh now: "
           }
         }
       }

@@ -112,7 +112,7 @@ let command: CLICommand
 /// they are not LiteGauge's own and are left out before parsing.
 let cliArguments = CLI.withoutSystemArguments(Array(CommandLine.arguments.dropFirst()))
 /// Offscreen self-tests and snapshots check Chinese wording: without an explicit language they run again in Chinese.
-if let mode = cliArguments.first, ["--ui-self-test", "--snapshot", "--lifecycle-self-test"].contains(mode),
+if let mode = cliArguments.first, ["--ui-self-test", "--snapshot", "--lifecycle-self-test", "--product-basics-self-test"].contains(mode),
    !CommandLine.arguments.contains("-AppleLanguages"), let exe = CommandLine.arguments.first {
     let argv = ([exe] + Array(CommandLine.arguments.dropFirst()) + ["-AppleLanguages", "(zh-Hans)"]).map { strdup($0) } + [nil]
     execv(Bundle.main.executablePath ?? exe, argv)
@@ -146,6 +146,8 @@ case .status(let json):
         if !snapshot.ok { CLIOutput.write(snapshot.errors.joined(separator: "\n") + "\n", to: .standardError) }
     }
     exit(snapshot.ok ? 0 : 1)
+case .shortcuts(let action, let value, let json):
+    exit(ShortcutCommand.run(action: action, value: value, json: json))
 case .data(let action, let json):
     let outcomes = action == "refresh" ? HotData.refresh() : []
     let files = HotData.status()
@@ -456,6 +458,9 @@ case .lifecycle(let arguments):
 case .snapshot(let path):
     NSApplication.shared.setActivationPolicy(.prohibited)
     try renderSnapshot(to: path)
+case .productBasicsSelfTest(let dir):
+    _ = NSApplication.shared
+    exit(ProductBasicsSelfTest.run(outDir: URL(fileURLWithPath: dir ?? NSTemporaryDirectory(), isDirectory: true)))
 case .lifecycleSelfTest(let dir):
     NSApplication.shared.setActivationPolicy(.prohibited)
     let out = URL(fileURLWithPath: dir ?? NSTemporaryDirectory(), isDirectory: true)
