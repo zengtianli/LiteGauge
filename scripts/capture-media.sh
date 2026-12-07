@@ -1,12 +1,47 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != '--diagnosis-only' ]; }; then
-  echo 'Usage: bash scripts/capture-media.sh [--diagnosis-only]' >&2
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != '--diagnosis-only' ] && [ "$1" != '--panel-only' ]; }; then
+  echo 'Usage: bash scripts/capture-media.sh [--diagnosis-only|--panel-only]' >&2
   exit 2
 fi
 mkdir -p build/media docs/media
-xcrun swiftc -swift-version 5 -O -sdk "$(xcrun --sdk macosx --show-sdk-path)" Sources/Metrics.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift scripts/capture/main.swift -o build/media/capture
+JOBS="${SOP_BUILD_JOBS:-$(sysctl -n hw.ncpu)}"
+xcrun swiftc -j "$JOBS" -num-threads "$JOBS" -whole-module-optimization -swift-version 5 -O -sdk "$(xcrun --sdk macosx --show-sdk-path)" Sources/Metrics.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift scripts/capture/main.swift -o build/media/capture
+if [ "${1:-}" = '--panel-only' ]; then
+  build/media/capture build/media --panel-only
+  cp build/media/panel.png docs/media/panel.png
+  cp build/media/menubar.png docs/media/menubar.png
+  python3 - <<'PY'
+import datetime, hashlib, json, pathlib, plistlib
+root = pathlib.Path('.')
+path = root/'docs/media/manifest.json'
+manifest = json.loads(path.read_text())
+manifest['metadata_scope'] = 'Top-level version/time and video coverage describe the retained video; panel and menubar below record the current screenshots independently.'
+manifest['panel'] = {
+    'version': plistlib.loads((root/'Info.plist').read_bytes())['CFBundleShortVersionString'],
+    'recorded_at': datetime.datetime.now().astimezone().isoformat(),
+    'method': 'Complete production GaugePanelView rendered offscreen in a never-ordered AppKit window.',
+    'coverage': 'Production dual-Mac resource and AI panel, three direct/EasyTier/VPS routes with latency and independently coloured incoming/outgoing rates, budget switch and original actions; explicitly labelled example values.',
+    'route_examples': {'response_milliseconds': [83, 180, 1570], 'total_bytes_per_second': [4200000, 320000, 4200], 'scope': 'Independent illustrative quality levels, not live measurements or simultaneous three-route traffic.'},
+    'not_covered': ['Physical clicks', 'System popover presentation', 'Actual app opening or quit'],
+    'sources_sha256': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in
+        [root/'Sources/PanelUI.swift', root/'Sources/PairLink.swift', root/'Sources/Metrics.swift', root/'Sources/SessionSummaryUI.swift', root/'Sources/SessionSummary.swift', root/'Sources/MiniResources.swift', root/'Sources/App.swift', root/'scripts/capture/main.swift']},
+    'image_sha256': hashlib.sha256((root/'docs/media/panel.png').read_bytes()).hexdigest()
+}
+manifest['menubar'] = {
+    'version': manifest['panel']['version'], 'recorded_at': manifest['panel']['recorded_at'],
+    'method': 'Production StatusRenderer rendered offscreen with the same explicit example model as panel.',
+    'width_points': 204, 'resource_width_points': 116,
+    'coverage': 'Original Air/Mini resource layout and load colours, plus compact direct/EasyTier/VPS latency and throughput; green/yellow/red quality values with a separate neutral route marker.',
+    'sources_sha256': {key: value for key, value in manifest['panel']['sources_sha256'].items() if key in ['Sources/App.swift', 'Sources/PairLink.swift', 'Sources/Metrics.swift', 'scripts/capture/main.swift']},
+    'image_sha256': hashlib.sha256((root/'docs/media/menubar.png').read_bytes()).hexdigest()
+}
+path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')
+PY
+  echo 'Complete offscreen production panel: docs/media/panel.png; existing video retained.'
+  exit 0
+fi
 if [ "${1:-}" = '--diagnosis-only' ]; then
   build/media/capture build/media --diagnosis-only
   cp build/media/diagnosis.png docs/media/diagnosis.png
@@ -39,7 +74,7 @@ media = root / 'docs/media'
 (media / 'demo.zh.vtt').write_text('''WEBVTT
 
 00:00.000 --> 00:08.000
-左侧 CPU 百分比，右侧两条依次表示内存、磁盘已用比例。
+Air、Mini 各自显示 CPU、内存、磁盘与 AI；直连、ET、VPS 各列显示延迟和速度。
 
 00:08.000 --> 00:16.000
 详情同时显示内存压力和交换空间，占用高不一定代表内存不足。
@@ -47,12 +82,12 @@ media = root / 'docs/media'
 00:16.000 --> 00:24.000
 磁盘详情显示剩余空间；日常点击菜单或按 ⌘R 可立即刷新。
 ''')
-sources = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [root/'Sources/App.swift', root/'Sources/Metrics.swift', root/'Sources/Diagnostics.swift', root/'Sources/DiagnosticsUI.swift', root/'Sources/ResourceActions.swift', root/'Sources/ResourceCare.swift', root/'Sources/ResourceCareRuntime.swift', root/'Sources/BrowserRecovery.swift']}
+sources = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [root/'Sources/App.swift', root/'Sources/Metrics.swift', root/'Sources/PairLink.swift', root/'Sources/PanelUI.swift', root/'Sources/Diagnostics.swift', root/'Sources/DiagnosticsUI.swift', root/'Sources/ResourceActions.swift', root/'Sources/ResourceCare.swift', root/'Sources/ResourceCareRuntime.swift', root/'Sources/BrowserRecovery.swift', root/'scripts/capture/main.swift']}
 version = plistlib.loads((root / 'Info.plist').read_bytes())['CFBundleShortVersionString']
 manifest = {'version': version, 'recorded_at': datetime.datetime.now().astimezone().isoformat(),
     'method': 'Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.',
-    'screenshots': 'Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free. Same production renderer.',
-    'coverage': ['Compact 56-point status indicator', 'CPU updates at 2-second cadence', 'Memory pressure and swap', 'Disk remaining capacity', 'Operation advice and enabled automatic-care screenshot with deterministic example values'],
+    'screenshots': 'Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.',
+    'coverage': ['204-point Air/Mini status indicator preserving the 116-point resource block and adding compact direct/EasyTier/VPS quality columns', 'Latency and independent throughput green/yellow/red levels', 'CPU updates at 2-second cadence', 'Memory pressure and swap', 'Disk remaining capacity', 'Operation advice and enabled automatic-care screenshot with deterministic example values'],
     'not_covered': ['Finder installation', 'Actual menu clicks and keyboard actions', 'Actual sleep/wake cycle', 'Actual automated restarts and their outcomes'],
     'sources_sha256': sources, 'raw': 'build/media/frames/', 'samples': 'build/media/samples.json',
     'clips': [{'start':0,'end':8,'topic':'CPU and status item'}, {'start':8,'end':16,'topic':'Memory pressure'}, {'start':16,'end':24,'topic':'Disk remaining capacity'}]}

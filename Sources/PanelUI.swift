@@ -48,10 +48,15 @@ final class PanelBudgetSwitch: NSSwitch {
 
 /// The whole production popover content: one material, one view tree, all original operations.
 final class GaugePanelView: NSVisualEffectView {
-    static let size = NSSize(width: 360, height: 650)
+    static let size = NSSize(width: 360, height: 876)
     let resources = SummaryView(frame: NSRect(x: 20, y: 250, width: 320, height: 145))
     let sessions = SessionSummaryRow(frame: NSRect(x: 20, y: 60, width: 320, height: 166))
-    let budgetSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 454, width: 36, height: 22))
+    let budgetSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 620, width: 36, height: 22))
+    let links = PairLinkView(frame: NSRect(x: 20, y: 438, width: 320, height: 134))
+    let linkSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 412, width: 36, height: 22))
+    /// Menu-bar display switches (2026-10-26), the same policy as the menu items, settings window and `menubar`.
+    let clockSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 415, width: 36, height: 22))
+    let airSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 443, width: 36, height: 22))
     private let careStatus = NSTextField(wrappingLabelWithString: "超预算自动处理已关闭")
     private(set) var buttons: [String: PanelActionButton] = [:]
     var dismiss: (() -> Void)?
@@ -69,29 +74,39 @@ final class GaugePanelView: NSVisualEffectView {
             ?? NSImage(systemSymbolName: "chart.bar.fill", accessibilityDescription: nil)
         icon.imageScaling = .scaleProportionallyDown; icon.contentTintColor = .controlAccentColor
         addSubview(icon)
-        label("轻仪", frame: NSRect(x: 60, y: 14, width: 200, height: 20), size: 15, weight: .semibold)
-        label("LiteGauge", frame: NSRect(x: 60, y: 34, width: 200, height: 15), size: 10, color: .secondaryLabelColor)
+        label("LiteGauge · 轻仪", frame: NSRect(x: 60, y: 14, width: 200, height: 20), size: 15, weight: .semibold)
+        label("Air ↔ Mini", frame: NSRect(x: 60, y: 34, width: 200, height: 15), size: 10, color: .secondaryLabelColor)
         let refresh = action("立即刷新", y: 15, frame: NSRect(x: 308, y: 15, width: 32, height: 30))
         refresh.image = NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: "立即刷新")
         refresh.imagePosition = .imageOnly; refresh.toolTip = "立即刷新（⌘R）"
         addSubview(sessions)
         separator(238); addSubview(resources); separator(407)
-        action("资源建议与自动处理…", y: 420)
-        label("内存超预算时自动处理", frame: NSRect(x: 20, y: 455, width: 270, height: 20), size: 12)
+        label(ConnectionWords.load()["header"] ?? "两机连接", frame: NSRect(x: 20, y: 413, width: 270, height: 20), size: 12, weight: .semibold)
+        linkSwitch.setAccessibilityLabel("两机速度监测"); addSubview(linkSwitch); addSubview(links)
+        separator(573)
+        action("资源建议与自动处理…", y: 586)
+        label("内存超预算时自动处理", frame: NSRect(x: 20, y: 621, width: 270, height: 20), size: 12)
         budgetSwitch.setAccessibilityLabel("内存超预算时自动处理")
         addSubview(budgetSwitch)
-        careStatus.frame = NSRect(x: 20, y: 478, width: 320, height: 26)
+        careStatus.frame = NSRect(x: 20, y: 644, width: 320, height: 26)
         careStatus.font = .systemFont(ofSize: 10); careStatus.textColor = .secondaryLabelColor
         careStatus.maximumNumberOfLines = 2; addSubview(careStatus)
-        action("打开活动监视器…", y: 508)
-        action("设置…", y: 536)
-        action("检查更新…", y: 564)
-        separator(598)
-        let footer = action("刷新", y: 612, frame: NSRect(x: 20, y: 612, width: 160, height: 24))
+        action("打开活动监视器…", y: 674)
+        action("设置…", y: 702)
+        action("检查更新…", y: 730)
+        separator(764)
+        let footer = action("刷新", y: 778, frame: NSRect(x: 20, y: 778, width: 160, height: 24))
         footer.title = "⌘R 刷新"; footer.font = .systemFont(ofSize: 11); footer.contentTintColor = .secondaryLabelColor
-        let quit = action("退出轻仪", y: 612, frame: NSRect(x: 226, y: 612, width: 114, height: 24))
+        let quit = action("退出轻仪", y: 778, frame: NSRect(x: 226, y: 778, width: 114, height: 24))
         quit.title = "退出轻仪  ⌘Q"; quit.alignment = .right; quit.font = .systemFont(ofSize: 11)
         quit.contentTintColor = .secondaryLabelColor
+        // Make room under the resources for the two menu-bar switches; everything from 两机连接 down moves 60 pt.
+        for view in subviews where view.frame.minY >= 405 { view.frame.origin.y += 60 }
+        separator(407)
+        label("菜单栏显示东八区时间", frame: NSRect(x: 20, y: 416, width: 270, height: 20), size: 12)
+        clockSwitch.setAccessibilityLabel("菜单栏显示东八区时间"); addSubview(clockSwitch)
+        label("菜单栏显示 Air", frame: NSRect(x: 20, y: 444, width: 270, height: 20), size: 12)
+        airSwitch.setAccessibilityLabel("菜单栏显示 Air"); addSubview(airSwitch)
         rebuildKeyLoop()
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -125,10 +140,20 @@ final class GaugePanelView: NSVisualEffectView {
             budgetSwitch.target = automatic.target; budgetSwitch.action = automatic.action
             setCare(text: careText, enabled: automatic.state == .on)
         }
+        if let item = items.first(where: { $0.title == "菜单栏显示东八区时间" }) {
+            clockSwitch.target = item.target; clockSwitch.action = item.action
+        }
+        if let item = items.first(where: { $0.title == "菜单栏显示 Air" }) {
+            airSwitch.target = item.target; airSwitch.action = item.action
+        }
+        if let item = items.first(where: { $0.title == "两机速度监测" }) {
+            linkSwitch.target = item.target; linkSwitch.action = item.action
+            setLinkEnabled(item.state == .on)
+        }
         rebuildKeyLoop()
     }
     var keyControls: [NSView] {
-        let controls: [NSView?] = [buttons["立即刷新"], sessions.button, buttons["资源建议与自动处理…"], budgetSwitch,
+        let controls: [NSView?] = [buttons["立即刷新"], sessions.button, clockSwitch, airSwitch, linkSwitch, buttons["资源建议与自动处理…"], budgetSwitch,
          buttons["打开活动监视器…"], buttons["设置…"], buttons["检查更新…"], buttons["刷新"], buttons["退出轻仪"]]
         return controls.compactMap { $0 }
     }
@@ -138,14 +163,55 @@ final class GaugePanelView: NSVisualEffectView {
     }
     func update(_ snapshot: MetricsSnapshot) {
         resources.update(snapshot)
+        resources.updateMini(MiniResources.read(host: MacRole.peer))
+        links.update(snapshot.link ?? PairLinkReading())
         setAccessibilityLabel("轻仪资源与会话摘要")
     }
     func updateSessions() { sessions.update(SessionSummary.read()) }
+    func setLinkEnabled(_ enabled: Bool) { linkSwitch.state = enabled ? .on : .off }
+    func setMenuBar(clock: Bool, air: Bool) { clockSwitch.state = clock ? .on : .off; airSwitch.state = air ? .on : .off }
     func setCare(text: String, enabled: Bool) {
         careStatus.stringValue = text; careStatus.toolTip = text
         budgetSwitch.state = enabled ? .on : .off
     }
     override func cancelOperation(_ sender: Any?) { dismiss?() }
+}
+
+final class PairLinkView: NSView {
+    private(set) var value = PairLinkReading()
+    override var isFlipped: Bool { true }
+    func update(_ value: PairLinkReading) {
+        self.value = value; needsDisplay = true
+        setAccessibilityElement(true); setAccessibilityRole(.staticText)
+        setAccessibilityLabel(value.lines.joined(separator: "，"))
+    }
+    override func draw(_ dirtyRect: NSRect) {
+        let words = ConnectionWords.load()
+        let dark = StatusRenderer.isDark(effectiveAppearance)
+        func text(_ string: String, x: CGFloat, y: CGFloat, width: CGFloat = 74, size: CGFloat = 10, color: NSColor = .labelColor) {
+            (string as NSString).draw(in: NSRect(x: x, y: y, width: width, height: 18), withAttributes: [
+                .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .medium), .foregroundColor: color])
+        }
+        for (title, x) in [("线路", CGFloat(8)), (words["latency"] ?? "响应延迟", CGFloat(92)), ("↓ 接收", CGFloat(166)), ("↑ 发送", CGFloat(246))] {
+            text(title, x: x, y: 0, size: 9, color: .secondaryLabelColor)
+        }
+        for (index, row) in value.routes.enumerated() {
+            let y = CGFloat(19 + index * 27)
+            let selected = value.selectedRoute == row.id
+            (selected ? NSColor.controlAccentColor.withAlphaComponent(0.10) : NSColor.labelColor.withAlphaComponent(0.035)).setFill()
+            NSBezierPath(roundedRect: NSRect(x: 0, y: y, width: 320, height: 25), xRadius: 6, yRadius: 6).fill()
+            text(words[row.id] ?? row.id, x: 8, y: y + 5, width: 82, size: 11, color: selected ? .controlAccentColor : .labelColor)
+            text(row.latencyText(words: words), x: 92, y: y + 5, size: 10,
+                 color: StatusRenderer.color(row.latencyLevel, dark: dark))
+            text(PairLinkReading.format(row.lane.incomingBytesPerSecond), x: 166, y: y + 5, width: 79,
+                 color: StatusRenderer.color(row.lane.incomingSpeedLevel, dark: dark))
+            text(PairLinkReading.format(row.lane.outgoingBytesPerSecond), x: 246, y: y + 5,
+                 color: StatusRenderer.color(row.lane.outgoingSpeedLevel, dark: dark))
+        }
+        text(value.routeSummary(words: words), x: 0, y: 103, width: 320, size: 10)
+        text(value.routeState == "fresh" ? words["note"] ?? "" : "路线状态" + (words[value.routeState] ?? "暂不可用"),
+             x: 0, y: 119, width: 320, size: 9, color: .secondaryLabelColor)
+    }
 }
 
 enum PanelSnapshotRenderer {

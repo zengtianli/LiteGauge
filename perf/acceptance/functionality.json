@@ -5,11 +5,11 @@
   "command": "bash scripts/accept/functionality.sh",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-01T10:38:25.685548+08:00",
-  "finished_at": "2026-10-01T10:39:12.247579+08:00",
-  "input_sha256": "805da561764e5001a31f438131ffee93fcb036fa32157d5f57d4cf726478eb08",
-  "log": "perf/acceptance/functionality.log",
-  "log_sha256": "05c7b7d7e1d591b4907e01f339094606edd9d622e751adf86c9e83b343db0ee0",
+  "started_at": "2026-10-09T17:41:04.247805+08:00",
+  "finished_at": "2026-10-09T17:41:54.800147+08:00",
+  "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
+  "log": "perf/acceptance/run-9tkksaf3/functionality.log",
+  "log_sha256": "a187babe9662675e4d4e99de3769312d8540febdfc22a98085926e60a8cfbdf6",
   "summary": "当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过",
   "detail": {
     "summary": "当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过",
@@ -30,86 +30,98 @@
       "short_name_prints_usage_only": true
     },
     "status": {
-      "cpuPercent": 89.26441351888667,
+      "cpuLevel": "normal",
+      "cpuPercent": 36.61971830985916,
       "disk": {
-        "availableBytes": 619517423616,
+        "availableBytes": 1514005082112,
+        "criticalAtPercent": 97,
         "level": "normal",
         "mountPoint": "/System/Volumes/Data",
-        "sampledAt": "2026-10-01T02:39:08Z",
-        "totalBytes": 1995186708480,
-        "usedPercent": 68.94940102683577,
+        "sampledAt": "2026-10-09T09:41:47Z",
+        "totalBytes": 1995165736960,
+        "usedPercent": 24.116325071877796,
         "volume": "启动磁盘",
         "warnAbovePercent": 90
       },
       "errorCodes": [],
       "errors": [],
       "memory": {
-        "compressedBytes": 5786419200,
-        "level": "warning",
-        "percent": 79.95071411132812,
-        "pressure": "偏高",
-        "pressureLevel": "elevated",
-        "swapUsedBytes": 11295064064,
+        "compressedBytes": 4235624448,
+        "displayLevel": "normal",
+        "level": "normal",
+        "percent": 70.86715698242188,
+        "pressure": "正常",
+        "pressureLevel": "normal",
+        "swapUsedBytes": 1440350208,
         "totalBytes": 17179869184,
-        "usedBytes": 13735428096
+        "usedBytes": 12174884864,
+        "wiredBytes": 2386378752
       },
       "ok": true,
-      "sampledAt": "2026-10-01T02:39:09Z"
+      "sampledAt": "2026-10-09T09:41:49Z"
     },
     "watch": [
       {
-        "cpuPercent": 89.8507462686567,
+        "cpuLevel": "normal",
+        "cpuPercent": 30.849358974358974,
         "disk": {
-          "availableBytes": 619550216192,
+          "availableBytes": 1514005078016,
+          "criticalAtPercent": 97,
           "level": "normal",
           "mountPoint": "/System/Volumes/Data",
-          "sampledAt": "2026-10-01T02:39:09Z",
-          "totalBytes": 1995186708480,
-          "usedPercent": 68.94775744251052,
+          "sampledAt": "2026-10-09T09:41:49Z",
+          "totalBytes": 1995165736960,
+          "usedPercent": 24.116325277174035,
           "volume": "启动磁盘",
           "warnAbovePercent": 90
         },
         "errorCodes": [],
         "errors": [],
         "memory": {
-          "compressedBytes": 5761613824,
-          "level": "warning",
-          "percent": 79.84552383422852,
-          "pressure": "偏高",
-          "pressureLevel": "elevated",
-          "swapUsedBytes": 11295064064,
+          "compressedBytes": 4235296768,
+          "displayLevel": "normal",
+          "level": "normal",
+          "percent": 70.91064453125,
+          "pressure": "正常",
+          "pressureLevel": "normal",
+          "swapUsedBytes": 1440350208,
           "totalBytes": 17179869184,
-          "usedBytes": 13717356544
+          "usedBytes": 12182355968,
+          "wiredBytes": 2386427904
         },
         "ok": true,
-        "sampledAt": "2026-10-01T02:39:10Z"
+        "sampledAt": "2026-10-09T09:41:50Z"
       },
       {
-        "cpuPercent": 90,
+        "cpuLevel": "normal",
+        "cpuPercent": 26.705012325390303,
         "disk": {
-          "availableBytes": 619550216192,
+          "availableBytes": 1514005078016,
+          "criticalAtPercent": 97,
           "level": "normal",
           "mountPoint": "/System/Volumes/Data",
-          "sampledAt": "2026-10-01T02:39:09Z",
-          "totalBytes": 1995186708480,
-          "usedPercent": 68.94775744251052,
+          "sampledAt": "2026-10-09T09:41:49Z",
+          "totalBytes": 1995165736960,
+          "usedPercent": 24.116325277174035,
           "volume": "启动磁盘",
           "warnAbovePercent": 90
         },
         "errorCodes": [],
         "errors": [],
         "memory": {
-          "compressedBytes": 5858721792,
-          "level": "warning",
-          "percent": 79.94518280029297,
-          "pressure": "偏高",
-          "pressureLevel": "elevated",
-          "swapUsedBytes": 11295064064,
+          "compressedBytes": 4234739712,
+          "displayLevel": "normal",
+          "level": "normal",
+          "percent": 70.9263801574707,
+          "pressure": "正常",
+          "pressureLevel": "normal",
+          "swapUsedBytes": 1440350208,
           "totalBytes": 17179869184,
-          "usedBytes": 13734477824
+          "usedBytes": 12185059328,
+          "wiredBytes": 2386690048
         },
         "ok": true,
-        "sampledAt": "2026-10-01T02:39:11Z"
+        "sampledAt": "2026-10-09T09:41:51Z"
       }
     ],
     "app_status": {
@@ -119,17 +131,23 @@
     "reference": {
       "df_k": [
         "/dev/disk3s5",
-        "1948424520",
-        "1304906204",
-        "605029604",
-        "69%",
-        "8966504",
-        "6050296040",
+        "1948404040",
+        "420855820",
+        "1478520584",
+        "23%",
+        "4211917",
+        "14785205840",
         "0%",
         "/System/Volumes/Data"
       ],
       "hw_memsize": 17179869184,
-      "pressure_level": 2
+      "pressure_level": 1
     }
-  }
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/functionality/20261009T174104246974+0800-vs348cul",
+    "manifest_sha256": "6fb81b03ec0b5476accb83be995be0263cf6c4bb66c27ce6d14fed7c0030a8a6"
+  },
+  "run_id": "run-9tkksaf3",
+  "evidence_file": "perf/acceptance/run-9tkksaf3/functionality.json"
 }

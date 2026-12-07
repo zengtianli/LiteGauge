@@ -19,7 +19,7 @@ SDK="$(xcrun --sdk macosx --show-sdk-path)"
 mkdir -p build
 BUILD_JOBS="${SOP_BUILD_JOBS:-$(sysctl -n hw.ncpu)}"
 COMPILER=(xcrun swiftc -j "$BUILD_JOBS" -num-threads "$BUILD_JOBS" -swift-version 5 -O -whole-module-optimization -target arm64-apple-macos14.0 -sdk "$SDK")
-"${COMPILER[@]}" Sources/Metrics.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/CLI.swift Tests/main.swift -o build/tests
+"${COMPILER[@]}" Sources/Metrics.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/CLI.swift Tests/SessionSummaryTests.swift Tests/MiniResourcesTests.swift Tests/PairLinkTests.swift Tests/main.swift -o build/tests
 build/tests
 if [ "${1:-}" = '--test-only' ]; then exit 0; fi
 LIFECYCLE_VENDOR="${APP_LIFECYCLE_VENDOR:-$HOME/Dev/tools/dev/lib/tools/macapp/swift-shared/vendor-lifecycle.py}"
@@ -28,7 +28,9 @@ APP=build/LiteGauge.app
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
 if [ -f icon/AppIcon.icns ]; then cp icon/AppIcon.icns "$APP/Contents/Resources/"; fi
-"${COMPILER[@]}" -Xlinker -dead_strip Sources/Metrics.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/main.swift -o "$APP/Contents/MacOS/LiteGauge"
+cp Resources/session-summary-words.json "$APP/Contents/Resources/"
+cp Resources/connection-words.json "$APP/Contents/Resources/"
+"${COMPILER[@]}" -Xlinker -dead_strip Sources/Metrics.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/main.swift -o "$APP/Contents/MacOS/LiteGauge"
 if [ -n "${CODE_SIGN_IDENTITY:-}" ]; then
   codesign --force --options runtime --timestamp --sign "$CODE_SIGN_IDENTITY" "$APP"
 else

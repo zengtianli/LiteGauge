@@ -1,0 +1,14 @@
+{
+  "direct": "直连",
+  "easytier": "EasyTier",
+  "vps": "VPS",
+  "unknown": "未知",
+  "unavailable": "离线",
+  "stale": "过期",
+  "skipped": "VPS承载",
+  "automatic": "自动",
+  "sync": "同步",
+  "header": "两机连接",
+  "latency": "响应延迟",
+  "note": "延迟为 SSH 响应耗时 · 未使用路线速度为 —"
+}

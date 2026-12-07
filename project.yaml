@@ -4,7 +4,7 @@ name_zh: 轻仪
 display_name: LiteGauge · 轻仪
 family: litegauge
 form: mac
-lifecycle: active
+lifecycle: frozen
 bundle_id: cyou.tianli.litegauge
 origin: own
 description: 极简菜单栏 CPU、内存、启动磁盘监控，具体资源建议与已允许后台应用自动处理；原生 AppKit，共享 CLI。
@@ -60,6 +60,18 @@ sop:
       command: litegauge status
     - name: 详情面板（CPU、内存已用与总量、压力、交换、启动磁盘剩余与总容量、读取错误）
       command: litegauge status
+    - name: Air 与 Mini 各自资源（CPU、内存压力、磁盘、原采样时间与独立离线未知）
+      command: litegauge resources status
+    - name: Air 与 Mini 各自 AI 摘要（主会话、子 agent、状态与独立过期未知，不显示合计）
+      command: litegauge sessions status
+    - name: 点击 AI 会话进入 Cadence 会话页
+      command: litegauge sessions open
+    - name: Air 与 Mini 直连 / EasyTier / VPS 响应延迟、收发速率、自动选路与同步实际路线
+      command: litegauge link status
+    - name: 两机速度监测开关（菜单、详情、设置同源）
+      command: litegauge link on|off
+    - name: 菜单栏显示开关：东八区时间、Air（菜单、设置同源）
+      command: litegauge menubar clock|air on|off
     - name: 读数每 2 秒自动更新
       command: litegauge watch
     - name: 立即刷新（⌘R）
@@ -156,4 +168,14 @@ sop:
     distribution: public
     source_visibility: public
     source_url: https://github.com/zengtianli/LiteGauge
-    rationale: 56 点菜单栏，随时查看 CPU、内存与磁盘。 面向外部使用者提供现有公开产品与源码入口，持续维护获取、教程和版本证据。
+    rationale: Air 与 Mini 每组 56 点菜单栏，各自查看 CPU、内存、磁盘和 AI；两组含分隔共 116 点。 面向外部使用者提供现有公开产品与源码入口，持续维护获取、教程和版本证据。
+    role: application
+    product_id: litegauge
+    primary: true
+    public_summary: 在菜单栏查看 CPU、内存、磁盘与 AI 工作会话，并核对本机和 Mini 的资源状态。
+    public_features:
+    - title: 资源概况
+      text: 查看当前 CPU、内存压力和启动磁盘容量，未知数据如实显示。
+    - title: 双机对照
+      text: 从原缓存查看 Mini 资源及采样时间，不另起采集器。
+    public_icon: /Users/tianli/Apps/litegauge/icon/AppIcon.png

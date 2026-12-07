@@ -22,22 +22,22 @@
       "alt": ""
     },
     {
-      "src": "https://litegauge.tianli.cyou/media/menubar.png",
-      "complete": true,
-      "natural_width": 112,
-      "natural_height": 36,
-      "rendered_width": 112,
-      "rendered_height": 36,
-      "alt": "轻仪菜单栏：CPU 标签与百分比上下排列，右侧依次为内存和磁盘竖条"
-    },
-    {
       "src": "https://litegauge.tianli.cyou/media/panel.png",
       "complete": true,
-      "natural_width": 304,
-      "natural_height": 276,
-      "rendered_width": 302,
-      "rendered_height": 274,
+      "natural_width": 360,
+      "natural_height": 736,
+      "rendered_width": 262,
+      "rendered_height": 536,
       "alt": "轻仪详情面板，显示 CPU、内存已用与总量、内存压力、交换空间和启动磁盘剩余容量"
+    },
+    {
+      "src": "https://litegauge.tianli.cyou/media/diagnosis.png",
+      "complete": true,
+      "natural_width": 740,
+      "natural_height": 740,
+      "rendered_width": 676,
+      "rendered_height": 676,
+      "alt": "具体资源建议、自动处理状态与可核对的进程明细"
     },
     {
       "src": "https://litegauge.tianli.cyou/assets/AppIcon.png",
@@ -64,14 +64,15 @@
     }
   ],
   "failed_requests": [],
+  "retried_requests": [],
   "requests": 8,
   "screenshot": "perf/acceptance/homepage_desktop.png",
-  "screenshot_sha256": "daea3bec2d3286d5da11cca99cad30be1f243c5bf231dc0b826c7532f2eefe6b",
-  "screenshot_check": "极差 255，标准差 32.0",
+  "screenshot_sha256": "9741661f6b5c289e11cbed4de03849c6e193a550171569b8e2aafb6648e2b183",
+  "screenshot_check": "极差 255，标准差 33.3",
   "browser": {
-    "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-    "kind": "headless_shell",
-    "version": "Google Chrome for Testing 151.0.7922.34"
+    "binary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "kind": "chrome_headless",
+    "version": "Google Chrome 155.0.8059.40"
   },
   "probe_timed_out": false,
   "method": "隔离无界面浏览器（临时配置、无调试端口、不操作桌面）经本地透传代理加载线上页面，探针读取布局与资源状态",

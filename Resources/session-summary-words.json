@@ -1,0 +1,16 @@
+{
+  "title": "AI 会话 · 主会话 {main}  ›",
+  "unknown": "未知",
+  "states": "工作 {working} · 等待 {waiting} · 空闲 {idle} · 未知 {unknown}",
+  "children": "子 agent {subagents}",
+  "partial": "已核 {knownMain} 个主会话 · 部分来源待核",
+  "missing": "尚无 Cadence 摘要 · 状态未知",
+  "unreadable": "摘要暂不可读 · 状态未知",
+  "invalid": "摘要格式有误 · 状态未知",
+  "stale": "Cadence 摘要已过期 · 状态未知",
+  "cadenceMissing": "未安装 Cadence，无法打开 AI 会话页",
+  "routeMissing": "Cadence 尚未提供 AI 会话跳转入口",
+  "openFailed": "Cadence 未接受跳转请求",
+  "requested": "已请求 Cadence 打开 AI 会话页",
+  "preview": "将请求 Cadence 打开 AI 会话页"
+}

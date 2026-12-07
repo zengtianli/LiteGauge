@@ -1,0 +1,118 @@
+<div id="litegauge-dual-mac-preview">
+  <style>
+    #litegauge-dual-mac-preview { display:grid; gap:18px; }
+    #litegauge-dual-mac-preview .lg-preview { --lg-zoom:2.4; --lg-ink:light-dark(#23262b,#eef1f5); --lg-muted:light-dark(#707782,#a0a8b3); --lg-surface:light-dark(#e9eaec,#26292e); --lg-rule:light-dark(#c5c8cc,#565b63); --lg-track:light-dark(#cbd0d4,#49515a); --lg-normal:light-dark(#0b7541,#54d995); --lg-warning:light-dark(#906009,#f1c451); --lg-critical:light-dark(#bc3934,#ff7a70); display:grid; place-items:center; gap:20px; padding:30px 8px; color:var(--lg-ink); }
+    #litegauge-dual-mac-preview .lg-menubar { display:flex; align-items:center; padding:calc(5px * var(--lg-zoom)) calc(4px * var(--lg-zoom)); background:var(--lg-surface); border-radius:calc(3px * var(--lg-zoom)); box-shadow:0 1px 0 var(--lg-rule); }
+    #litegauge-dual-mac-preview .lg-device { position:relative; display:grid; align-items:center; grid-template-columns:calc(21px * var(--lg-zoom)) calc(6px * var(--lg-zoom)) calc(6px * var(--lg-zoom)) calc(18px * var(--lg-zoom)); column-gap:calc(1.6667px * var(--lg-zoom)); width:calc(56px * var(--lg-zoom)); height:calc(18px * var(--lg-zoom)); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif; }
+    #litegauge-dual-mac-preview .lg-number { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:space-between; font-variant-numeric:tabular-nums; font-weight:500; white-space:nowrap; }
+    #litegauge-dual-mac-preview .lg-name { font-size:calc(5.5px * var(--lg-zoom)); line-height:1; }
+    #litegauge-dual-mac-preview .lg-value { font-size:calc(9px * var(--lg-zoom)); line-height:1; letter-spacing:-.03em; }
+    #litegauge-dual-mac-preview .lg-separator { width:calc(4px * var(--lg-zoom)); height:calc(14px * var(--lg-zoom)); display:flex; justify-content:center; }
+    #litegauge-dual-mac-preview .lg-separator::before { content:""; width:1px; height:100%; background:var(--lg-rule); }
+    #litegauge-dual-mac-preview .lg-meter { position:relative; align-self:center; justify-self:center; overflow:hidden; width:calc(5px * var(--lg-zoom)); height:calc(15px * var(--lg-zoom)); background:var(--lg-track); border-radius:calc(1.1px * var(--lg-zoom)); }
+    #litegauge-dual-mac-preview .lg-fill { position:absolute; inset:auto 0 0; height:var(--lg-fill); background:currentColor; transition:height .22s ease; }
+    #litegauge-dual-mac-preview .lg-meter[data-unavailable="true"]::after { content:""; position:absolute; top:50%; left:16%; width:68%; height:calc(.8px * var(--lg-zoom)); background:var(--lg-muted); }
+    #litegauge-dual-mac-preview [data-tone="normal"] { color:var(--lg-normal); }
+    #litegauge-dual-mac-preview [data-tone="warning"] { color:var(--lg-warning); }
+    #litegauge-dual-mac-preview [data-tone="critical"] { color:var(--lg-critical); }
+    #litegauge-dual-mac-preview [data-tone="unknown"] { color:var(--lg-muted); }
+    #litegauge-dual-mac-preview .lg-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:8px 18px; color:var(--lg-muted); font:400 12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif; }
+    #litegauge-dual-mac-preview .lg-device-labels { display:flex; justify-content:space-around; width:calc(116px * var(--lg-zoom)); color:var(--lg-muted); font:400 12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif; }
+    #litegauge-dual-mac-preview .lg-readback { display:grid; grid-template-columns:1fr 1fr; gap:24px; width:100%; max-width:470px; font:400 13px/1.7 -apple-system,BlinkMacSystemFont,sans-serif; }
+    #litegauge-dual-mac-preview .lg-readback strong { font-weight:500; color:var(--lg-ink); }
+    #litegauge-dual-mac-preview .lg-readback div { color:var(--lg-muted); }
+    #litegauge-dual-mac-preview .lg-readback span { font-variant-numeric:tabular-nums; color:var(--lg-ink); }
+    @media (min-width:420px) { #litegauge-dual-mac-preview .lg-preview { --lg-zoom:3; } }
+    @media (prefers-reduced-motion:reduce) { #litegauge-dual-mac-preview .lg-fill { transition:none; } }
+  </style>
+  <div class="viz-row">
+    <strong style="font-weight:500">LiteGauge · 双机菜单栏</strong>
+    <span class="text-small text-muted">示例读数</span>
+  </div>
+  <div class="viz-controls" role="group" aria-label="选择示例状态">
+    <button class="btn" type="button" data-scenario="normal" aria-pressed="true">两台正常</button>
+    <button class="btn" type="button" data-scenario="busy" aria-pressed="false">Mini 高负载</button>
+    <button class="btn" type="button" data-scenario="partial" aria-pressed="false">Mini AI 部分覆盖</button>
+    <button class="btn" type="button" data-scenario="offline" aria-pressed="false">Mini 离线</button>
+  </div>
+  <div class="lg-preview viz-dotted-background">
+    <div class="lg-menubar" aria-label="放大的菜单栏预览">
+      <div class="lg-device" data-host="air" role="img" aria-label="Air，CPU 18%，内存已用 71%，磁盘已用 72%，AI 工作 1 个，共 5 个主会话">
+        <div class="lg-number"><span class="lg-name">Air</span><span class="lg-value" data-reading="cpu" data-tone="normal">18%</span></div>
+        <div class="lg-meter" data-reading="memory" data-tone="normal" data-unavailable="false"><div class="lg-fill" style="--lg-fill:71%"></div></div>
+        <div class="lg-meter" data-reading="disk" data-tone="normal" data-unavailable="false"><div class="lg-fill" style="--lg-fill:72%"></div></div>
+        <div class="lg-number"><span class="lg-name">AI</span><span class="lg-value" data-reading="ai">1/5</span></div>
+      </div>
+      <div class="lg-separator" aria-hidden="true"></div>
+      <div class="lg-device" data-host="mini" role="img" aria-label="Mini，CPU 4%，内存已用 55%，磁盘已用 19%，AI 工作 3 个，共 7 个主会话">
+        <div class="lg-number"><span class="lg-name">Mini</span><span class="lg-value" data-reading="cpu" data-tone="normal">4%</span></div>
+        <div class="lg-meter" data-reading="memory" data-tone="normal" data-unavailable="false"><div class="lg-fill" style="--lg-fill:55%"></div></div>
+        <div class="lg-meter" data-reading="disk" data-tone="normal" data-unavailable="false"><div class="lg-fill" style="--lg-fill:19%"></div></div>
+        <div class="lg-number"><span class="lg-name">AI</span><span class="lg-value" data-reading="ai">3/7</span></div>
+      </div>
+    </div>
+    <div class="lg-device-labels" aria-hidden="true"><span>Air 自己的状态</span><span>Mini 自己的状态</span></div>
+    <div class="lg-legend"><span>数字：CPU</span><span>第一条：内存</span><span>第二条：磁盘</span><span>AI：工作 / 主会话总数</span></div>
+    <div class="lg-readback" aria-live="polite">
+      <div><strong>Air</strong><div>CPU <span data-detail="air-cpu">18%</span></div><div>内存 <span data-detail="air-memory">71% · 压力正常</span></div><div>磁盘已用 <span data-detail="air-disk">72%</span></div><div>AI <span data-detail="air-ai">1 个工作 / 5 个主会话</span></div></div>
+      <div><strong>Mini</strong><div>CPU <span data-detail="mini-cpu">4%</span></div><div>内存 <span data-detail="mini-memory">55% · 压力正常</span></div><div>磁盘已用 <span data-detail="mini-disk">19%</span></div><div>AI <span data-detail="mini-ai">3 个工作 / 7 个主会话</span></div></div>
+    </div>
+  </div>
+  <div class="viz-row text-small text-muted"><span>放大预览</span><span>每台 56 pt</span><span>两组含分隔约 116 pt</span><span>AI 保持中性色</span></div>
+  <script>
+    (() => {
+      const root = document.getElementById('litegauge-dual-mac-preview');
+      const air = {cpu:18,memory:71,disk:72,pressure:'正常',working:1,total:5};
+      const examples = {
+        normal:{cpu:4,memory:55,disk:19,pressure:'正常',working:3,total:7},
+        busy:{cpu:96,memory:92,disk:98,pressure:'紧张',working:5,total:7},
+        partial:{cpu:4,memory:55,disk:19,pressure:'正常',working:2,total:null},
+        offline:{cpu:null,memory:null,disk:null,pressure:'未知',working:null,total:null}
+      };
+      let scenario = 'normal';
+      function tone(value,kind,pressure) {
+        if(value === null) return 'unknown';
+        if(kind === 'memory') return pressure === '紧张' ? 'critical' : pressure === '偏高' ? 'warning' : 'normal';
+        if(kind === 'cpu') return value >= 90 ? 'critical' : value >= 60 ? 'warning' : 'normal';
+        return value >= 97 ? 'critical' : value > 90 ? 'warning' : 'normal';
+      }
+      function renderHost(host,sample) {
+        const group = root.querySelector('[data-host="'+host+'"]');
+        const cpu = sample.cpu === null ? '—' : sample.cpu+'%';
+        const ratio = sample.working === null ? '—' : sample.working+'/'+(sample.total === null ? '?' : sample.total);
+        const cpuElement = group.querySelector('[data-reading="cpu"]');
+        cpuElement.textContent = cpu;
+        cpuElement.dataset.tone = tone(sample.cpu,'cpu',sample.pressure);
+        group.querySelector('[data-reading="ai"]').textContent = ratio;
+        for(const key of ['memory','disk']) {
+          const meter = group.querySelector('[data-reading="'+key+'"]');
+          meter.dataset.tone = tone(sample[key],key,sample.pressure);
+          meter.dataset.unavailable = String(sample[key] === null);
+          meter.querySelector('.lg-fill').style.setProperty('--lg-fill',(sample[key] === null ? 0 : sample[key])+'%');
+        }
+        const memory = sample.memory === null ? '— · 未知' : sample.memory+'% · 压力'+sample.pressure;
+        const disk = sample.disk === null ? '—' : sample.disk+'%';
+        const ai = sample.working === null ? '— · 未知' : sample.working+' 个工作 / '+(sample.total === null ? '总数未知' : sample.total+' 个主会话');
+        for(const [key,value] of Object.entries({cpu,memory,disk,ai})) root.querySelector('[data-detail="'+host+'-'+key+'"]').textContent = value;
+        group.setAttribute('aria-label',(host === 'air' ? 'Air' : 'Mini')+'，CPU '+cpu+'，内存 '+memory+'，磁盘已用 '+disk+'，AI '+ai);
+      }
+      function render() {
+        renderHost('air',air);
+        renderHost('mini',examples[scenario]);
+        root.querySelectorAll('[data-scenario]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.scenario === scenario)));
+      }
+      function restore(saved) {
+        const choice = saved?.modelContent?.scenario;
+        if(Object.hasOwn(examples,choice)) { scenario=choice; render(); }
+      }
+      root.querySelectorAll('[data-scenario]').forEach(button=>button.addEventListener('click',()=>{
+        scenario=button.dataset.scenario;
+        render();
+        if(window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{scenario,layout:'air-and-mini-own-cpu-memory-disk-ai',logicalWidth:116},privateContent:null}).catch(()=>{});
+      }));
+      render();
+      restore(window.openai?.widgetState);
+      window.addEventListener('openai:set_globals',event=>restore(event.detail?.globals?.widgetState));
+    })();
+  </script>
+</div>

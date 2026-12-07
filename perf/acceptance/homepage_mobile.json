@@ -5,14 +5,14 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport mobile",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-01T14:13:54.871686+08:00",
-  "finished_at": "2026-10-01T14:13:59.076456+08:00",
-  "input_sha256": "f7f833f10cd4e1a2e77348180a32a82ba54a822eadcab3cddf0fb03cf7ce47d2",
-  "log": "perf/acceptance/homepage_mobile.log",
-  "log_sha256": "6949337eb0d66146099b7baeae921e0c5f1b4f2817f891c7c8ee7128fadb7bbe",
-  "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，4 张图片全部加载",
+  "started_at": "2026-10-09T20:34:08.401564+08:00",
+  "finished_at": "2026-10-09T20:34:12.786037+08:00",
+  "input_sha256": "5aba859d1b401c2e2cb1acf67edc1febb0b3a846262bb7120d5fc959c11ea0bb",
+  "log": "perf/acceptance/run-w4s3h4q0/homepage_mobile.log",
+  "log_sha256": "3cc6304dce1b63282e57e34813f7a217c13ea21e903aced6d7b215a94bd506cc",
+  "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，5 张图片全部加载",
   "detail": {
-    "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，4 张图片全部加载",
+    "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，5 张图片全部加载",
     "passed": true,
     "url": "https://litegauge.tianli.cyou/",
     "viewport": [
@@ -53,6 +53,15 @@
         "alt": "轻仪详情面板，显示 CPU、内存已用与总量、内存压力、交换空间和启动磁盘剩余容量"
       },
       {
+        "src": "https://litegauge.tianli.cyou/media/diagnosis.png",
+        "complete": true,
+        "natural_width": 740,
+        "natural_height": 740,
+        "rendered_width": 350,
+        "rendered_height": 350,
+        "alt": "具体资源建议、自动处理状态与可核对的进程明细"
+      },
+      {
         "src": "https://litegauge.tianli.cyou/assets/AppIcon.png",
         "complete": true,
         "natural_width": 1024,
@@ -77,14 +86,15 @@
       }
     ],
     "failed_requests": [],
-    "requests": 8,
+    "retried_requests": [],
+    "requests": 9,
     "screenshot": "perf/acceptance/homepage_mobile.png",
-    "screenshot_sha256": "06613bc83f29c672414e4eaefe8fce354fa32213b57783d14694a2d868c48e89",
-    "screenshot_check": "极差 255，标准差 49.2",
+    "screenshot_sha256": "3403c606a460939677a431fa5b595b3ff59fbdb508688ffef44fb2a0cfb8e088",
+    "screenshot_check": "极差 255，标准差 49.5",
     "browser": {
-      "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-      "kind": "headless_shell",
-      "version": "Google Chrome for Testing 151.0.7922.34"
+      "binary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "kind": "chrome_headless",
+      "version": "Google Chrome 155.0.8059.40"
     },
     "probe_timed_out": false,
     "method": "隔离无界面浏览器（临时配置、无调试端口、不操作桌面）经本地透传代理加载线上页面，探针读取布局与资源状态",
@@ -92,5 +102,11 @@
       "响应式视口，不等于真机",
       "机器判定布局与资源；视觉美观未做人工审阅"
     ]
-  }
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/homepage_mobile/20261009T203408400492+0800-ikj8vf0l",
+    "manifest_sha256": "26bc90d2937d783332425413caa30c8df1a3b2127c8b0731c3dec4f857b479bb"
+  },
+  "run_id": "run-w4s3h4q0",
+  "evidence_file": "perf/acceptance/run-w4s3h4q0/homepage_mobile.json"
 }

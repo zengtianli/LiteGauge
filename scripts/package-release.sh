@@ -23,10 +23,22 @@ if [ "${1:-}" != '--skip-notarize' ]; then
   fi
 fi
 
-bash build.sh
-APP="$PWD/build/LiteGauge.app"
+# A qualified Mini build may be signed on Air without recompiling or writing its shared project.
+# The fixed executable hash binds the already-tested input; all original signing/notary checks still run.
+if [ -n "${LITEGAUGE_PREBUILT_APP:-}" ]; then
+  : "${LITEGAUGE_PREBUILT_SHA256:?Set the tested executable SHA256 for a prebuilt package.}"
+  APP="$LITEGAUGE_PREBUILT_APP"
+  [ -x "$APP/Contents/MacOS/LiteGauge" ]
+  codesign --verify --deep --strict "$APP"
+  [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Contents/Info.plist")" = cyou.tianli.litegauge ]
+  [ "$(shasum -a 256 "$APP/Contents/MacOS/LiteGauge" | awk '{print $1}')" = "$LITEGAUGE_PREBUILT_SHA256" ]
+  codesign --force --options runtime --timestamp --sign "$CODE_SIGN_IDENTITY" "$APP"
+else
+  bash build.sh
+  APP="$PWD/build/LiteGauge.app"
+fi
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")
-OUT="$PWD/build/release"
+OUT="${LITEGAUGE_RELEASE_OUT:-$PWD/build/release}"
 mkdir -p "$OUT"
 FILENAME="LiteGauge-${VERSION}-arm64.zip"
 DMG_FILENAME="LiteGauge-${VERSION}-arm64.dmg"

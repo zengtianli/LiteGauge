@@ -1,9 +1,11 @@
 // Shared macOS settings migration and version UI. Edit the shared source, then vendor.
 #if os(macOS)
 import AppKit
+import Carbon.HIToolbox
 import CryptoKit
 
 final class AppLifecycleUI: NSObject {
+    private final class Document:NSView { override var isFlipped:Bool { true } }
     static let shared = AppLifecycleUI()
     static let formWidth: CGFloat = 520
     /// A product's own settings groups (built with `group` and `row`), shown above the update group. Set before the
@@ -17,21 +19,44 @@ final class AppLifecycleUI: NSObject {
     private var status = AppLifecycleUI.detailLabel()
     private var syncStatus = AppLifecycleUI.detailLabel()
     private var cloudToggle = NSSwitch()
-    private var updateButton = NSButton(title: "检查更新", target: nil, action: nil)
-    private var installButton = NSButton(title: "升级到新版…", target: nil, action: nil)
+    private var updateButton = NSButton(title: LifecycleText.pick("Check for Updates", "检查更新"), target: nil, action: nil)
+    private var installButton = NSButton(title: LifecycleText.pick("Update to New Version…", "升级到新版…"), target: nil, action: nil)
     private var spinner = NSProgressIndicator()
     private var release: AppRelease?
     private var observers: [NSObjectProtocol] = []
     private var working = false
+    var canInstallUpdate: (() -> Bool)?
+    private var automaticTimer: Timer?
+    private var automaticDisabled = false
+    private var transfer: AppUpgradeInstaller.Transfer?
+    private var transferAutomatic = false
+    private var prepared: AppUpgradeInstaller.Prepared?
+    private var effectiveSourceDescription:String?
+    private var preparedKey: String?
+    private let checkToggle = NSSwitch()
+    private let downloadToggle = NSSwitch()
+    private let installToggle = NSSwitch()
+    private let intervalPopup = NSPopUpButton()
+    private let channelPopup = NSPopUpButton()
+    private let updateDetails = AppLifecycleUI.detailLabel()
+    private let languagePopup = NSPopUpButton()
+    private let languageNote = AppLifecycleUI.detailLabel()
+    private let reopenButton = NSButton(title: LifecycleText.pick("Reopen Now", "立即重新打开"), target: nil, action: nil)
+    private let cancelButton = NSButton(title:LifecycleText.pick("Cancel Download/Verification", "取消下载/验证"),target:nil,action:nil)
+    private let notesButton = NSButton(title:LifecycleText.pick("What's New…", "更新内容…"),target:nil,action:nil)
+    private let skipButton = NSButton(title:LifecycleText.pick("Skip Version", "跳过此版"),target:nil,action:nil)
+    private let remindButton = NSButton(title:LifecycleText.pick("Remind Tomorrow", "明天提醒"),target:nil,action:nil)
+    private var bundleID:String { Bundle.main.bundleIdentifier ?? "" }
     private var currentVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0" }
     private var currentBuild: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0" }
 
-    static func install(name: String, configuration: AppConfiguration?, updateSource: AppUpdateSource) {
+    static func install(name: String, configuration: AppConfiguration?, updateSource: AppUpdateSource, startConfiguration: Bool = true) {
         let instance = shared
         instance.productName = name
         instance.configuration = configuration
         instance.source = updateSource
-        configuration?.start()
+        instance.automaticDisabled = !startConfiguration || ProcessInfo.processInfo.environment["APP_LIFECYCLE_SUPPORT_DIR"] != nil || NSApp.activationPolicy() == .prohibited
+        if startConfiguration { configuration?.start() }
         if instance.observers.isEmpty {
             instance.observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main) { _ in
                 DispatchQueue.main.async { shared.attachMenu() }
@@ -40,20 +65,27 @@ final class AppLifecycleUI: NSObject {
             instance.observers.append(NotificationCenter.default.addObserver(forName: NSNotification.Name("AppConfigurationStatusChanged"), object: configuration, queue: .main) { _ in shared.refreshConfiguration() })
         }
         instance.attachMenu()
+        instance.scheduleAutomaticChecks()
+        if instance.observers.count < 4 {
+            instance.observers.append(DistributedNotificationCenter.default().addObserver(forName:Notification.Name("cyou.tianli.update-options." + instance.bundleID),object:nil,queue:.main) { _ in shared.refreshUpdateOptions();shared.scheduleAutomaticChecks() })
+        }
     }
 
     static func menuItems() -> [NSMenuItem] {
-        let settings = NSMenuItem(title: "配置与更新…", action: #selector(openSettings), keyEquivalent: "")
+        let settings = NSMenuItem(title: LifecycleText.pick("Settings & Updates…", "配置与更新…"), action: #selector(openSettings), keyEquivalent: "")
         settings.target = shared
-        let update = NSMenuItem(title: "检查更新…", action: #selector(checkUpdates), keyEquivalent: "")
+        let update = NSMenuItem(title: LifecycleText.pick("Check for Updates…", "检查更新…"), action: #selector(checkUpdates), keyEquivalent: "")
         update.target = shared
         return [settings, update]
     }
 
     private func attachMenu() {
         guard let appMenu = NSApp.mainMenu?.items.first?.submenu,
-              !appMenu.items.contains(where: { ($0.target === self && $0.action == #selector(openSettings)) || $0.title == "配置与更新…" }) else { return }
+              !appMenu.items.contains(where: { ($0.target === self && $0.action == #selector(openSettings)) || ["配置与更新…", "Settings & Updates…"].contains($0.title) }) else { return }
         let items = Self.menuItems()
+        // Standard ⌘, opens settings, unless the app already binds ⌘, to its own settings item.
+        let taken = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).contains { $0.keyEquivalent == "," && $0.keyEquivalentModifierMask.intersection([.command, .shift, .option, .control]) == .command } ?? false
+        if !taken { items[0].keyEquivalent = ","; items[0].keyEquivalentModifierMask = .command }
         let index = min(1, appMenu.numberOfItems)
         for (offset, item) in items.enumerated() { appMenu.insertItem(item, at: index + offset) }
         appMenu.insertItem(.separator(), at: index + items.count)
@@ -66,6 +98,7 @@ final class AppLifecycleUI: NSObject {
         makeWindow()
         refreshConfiguration()
         willShow?()
+        refreshUpdateOptions()
         // A menu-bar (accessory) app is not active after its status menu closes; without this the window opens behind.
         if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
         controller?.showWindow(nil)
@@ -142,70 +175,209 @@ final class AppLifecycleUI: NSObject {
         return outer
     }
 
-    func checkForUpdates() {
-        show()
+    func checkForUpdates(present:Bool = true) {
+        if present { show() } else { makeWindow() }
         guard !working else { return }
         working = true
         release = nil
         installButton.isHidden = true
         updateButton.isEnabled = false
         spinner.startAnimation(nil)
-        status.stringValue = "正在检查发行版本…"
-        AppUpdateChecker.check(source: source, bundleID: Bundle.main.bundleIdentifier ?? "", version: currentVersion, build: currentBuild) { [weak self] result in
+        status.stringValue = LifecycleText.pick("Checking for releases…", "正在检查发行版本…")
+        let requestedSource = AppUpdatePreferences.describe(AppUpdatePreferences.source(source,bundleID))
+        AppUpdateChecker.check(source: source, bundleID: bundleID, version: currentVersion, build: currentBuild) { [weak self] result in
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.working = false
                 self.updateButton.isEnabled = true
                 self.spinner.stopAnimation(nil)
+                self.refreshUpdateOptions()
+                guard requestedSource == AppUpdatePreferences.describe(AppUpdatePreferences.source(self.source,self.bundleID)) else { self.status.stringValue = LifecycleText.pick("The channel changed; check the selected channel.", "渠道已改变，请检查所选渠道。");return }
                 switch result {
-                case .failure(let error): self.status.stringValue = "检查未完成：" + error.localizedDescription
+                case .failure(let error): self.status.stringValue = LifecycleText.pick("Check did not finish: ", "检查未完成：") + LifecycleText.display(error.localizedDescription)
                 case .success(let release):
                     self.release = release
+                    self.notesButton.isEnabled = true
+                    self.skipButton.isEnabled = release.isNewer(than:self.currentVersion,build:self.currentBuild)
                     if release.isNewer(than: self.currentVersion, build: self.currentBuild) {
-                        self.status.stringValue = "有新版 \(release.version) (\(release.build))，当前 \(self.currentVersion) (\(self.currentBuild))。升级会保留本机配置。"
+                        self.status.stringValue = LifecycleText.pick("Version \(release.version) (\(release.build)) is available; you have \(self.currentVersion) (\(self.currentBuild)). Updating keeps this Mac's settings.", "有新版 \(release.version) (\(release.build))，当前 \(self.currentVersion) (\(self.currentBuild))。升级会保留本机配置。")
                         self.installButton.isHidden = release.downloadURL == nil
-                        self.installButton.title = AppUpgradeInstaller.supportsReplacement(release: release, currentBundle: Bundle.main.bundleURL) ? "升级到新版…" : "下载新版…"
-                    } else if AppVersion.compare(self.currentVersion, release.version) == .orderedDescending {
-                        self.status.stringValue = "当前 \(self.currentVersion) (\(self.currentBuild))；此渠道正式发行版本为 \(release.version) (\(release.build))。"
-                    } else { self.status.stringValue = "当前已是此渠道最新版：\(self.currentVersion) (\(self.currentBuild))。" }
+                        self.installButton.title = AppUpgradeInstaller.supportsReplacement(release: release, currentBundle: Bundle.main.bundleURL) ? LifecycleText.pick("Update to New Version…", "升级到新版…") : LifecycleText.pick("Download New Version…", "下载新版…")
+                    } else if AppVersion.compare(self.currentVersion, release.version) == .orderedDescending || (AppVersion.compare(self.currentVersion,release.version) == .orderedSame && AppVersion.compare(self.currentBuild,release.build) == .orderedDescending) {
+                        self.status.stringValue = LifecycleText.pick("You have \(self.currentVersion) (\(self.currentBuild)); this channel's release is \(release.version) (\(release.build)).", "当前 \(self.currentVersion) (\(self.currentBuild))；此渠道正式发行版本为 \(release.version) (\(release.build))。")
+                    } else { self.status.stringValue = LifecycleText.pick("You have the latest version on this channel: \(self.currentVersion) (\(self.currentBuild)).", "当前已是此渠道最新版：\(self.currentVersion) (\(self.currentBuild))。") }
+                    if !present,release.isNewer(than:self.currentVersion,build:self.currentBuild) {
+                        let options = AppUpdatePreferences.options(self.bundleID)
+                        if options.skippedBuild != self.releaseKey(release) {
+                            NSApp.dockTile.badgeLabel = "↑"
+                            if options.automaticDownload { self.prepareRelease(release,automatic:true) }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private func releaseKey(_ release:AppRelease) -> String { release.version + "/" + release.build }
+    private func cacheKey(_ release:AppRelease) -> String { releaseKey(release) + "/" + (release.sha256 ?? "") }
+    private func scheduleAutomaticChecks() {
+        automaticTimer?.invalidate();automaticTimer = nil
+        guard !automaticDisabled,AppUpdatePreferences.options(bundleID).automaticCheck else {
+            if transferAutomatic { transfer?.cancel() };return
+        }
+        let timer = Timer(timeInterval:60,repeats:true) { [weak self] _ in self?.automaticTick() };timer.tolerance = 10
+        RunLoop.main.add(timer,forMode:.common);automaticTimer = timer
+        DispatchQueue.main.asyncAfter(deadline:.now()+15) { [weak self] in self?.automaticTick() }
+    }
+    private func automaticTick() {
+        guard !automaticDisabled,!working else { return }
+        let options = AppUpdatePreferences.options(bundleID)
+        guard options.automaticCheck else { return }
+        if let release,let prepared,preparedKey == cacheKey(release),options.automaticInstall,
+           options.skippedBuild != releaseKey(release),(options.remindAfter ?? 0) <= Date().timeIntervalSince1970,
+           !NSApp.isActive,canInstallUpdate?() ?? true { replacePrepared(prepared);return }
+        if AppUpdatePreferences.due(bundleID) { checkForUpdates(present:false) }
+    }
+    private func refreshUpdateOptions() {
+        let options = AppUpdatePreferences.options(bundleID)
+        let currentSource = AppUpdatePreferences.describe(AppUpdatePreferences.source(source,bundleID))
+        if let old = effectiveSourceDescription,old != currentSource {
+            transfer?.cancel();release = nil;installButton.isHidden = true;notesButton.isEnabled = false;skipButton.isEnabled = false;NSApp.dockTile.badgeLabel = nil
+            if let prepared { try? FileManager.default.removeItem(at:prepared.directory);self.prepared = nil;preparedKey = nil }
+        }
+        effectiveSourceDescription = currentSource
+        if transferAutomatic && (!options.automaticCheck || !options.automaticDownload) { transfer?.cancel() }
+        checkToggle.state = options.automaticCheck ? .on : .off;downloadToggle.state = options.automaticDownload ? .on : .off;installToggle.state = options.automaticInstall ? .on : .off
+        downloadToggle.isEnabled = options.automaticCheck && !options.automaticInstall;installToggle.isEnabled = options.automaticCheck
+        intervalPopup.removeAllItems();for hours in Set([1,6,24,168,720,options.intervalHours]).sorted() { intervalPopup.addItem(withTitle:LifecycleText.pick(hours == 1 ? "1 hour" : "\(hours) hours", "\(hours) 小时"));intervalPopup.lastItem?.representedObject = hours };intervalPopup.selectItem(at:intervalPopup.itemArray.firstIndex(where:{$0.representedObject as? Int == options.intervalHours}) ?? 0)
+        channelPopup.removeAllItems()
+        if case .privateCloud(let base) = source {
+            var channels:Set<String> = [base,options.channel ?? base]
+            if let directory = try? AppUpdateChecker.privateDirectory(bundleID:bundleID,channel:base).deletingLastPathComponent(),
+               let entries = try? FileManager.default.contentsOfDirectory(at:directory,includingPropertiesForKeys:nil) { entries.filter{AppUpdatePreferences.validChannel($0.lastPathComponent)}.forEach{channels.insert($0.lastPathComponent)} }
+            channelPopup.addItems(withTitles:channels.sorted());channelPopup.selectItem(withTitle:options.channel ?? base);channelPopup.isEnabled = true
+        } else { channelPopup.addItem(withTitle:LifecycleText.pick("Set by release source", "由发行源决定"));channelPopup.isEnabled = false }
+        let state = AppUpdatePreferences.defaults(bundleID).dictionary(forKey:"appUpdateState") ?? [:]
+        let time = (state["last_success_at"] as? Double).map{DateFormatter.localizedString(from:Date(timeIntervalSince1970:$0),dateStyle:.short,timeStyle:.short)} ?? LifecycleText.pick("No successful check yet", "尚未成功检查")
+        updateDetails.stringValue = LifecycleText.display(AppUpdatePreferences.describe(AppUpdatePreferences.source(source,bundleID))) + LifecycleText.pick(" · Last success: ", " · 上次成功：") + time + ((state["last_error"] as? String).flatMap{$0.isEmpty ? nil : " · " + LifecycleText.display($0)} ?? "")
+        if let release { skipButton.title = options.skippedBuild == releaseKey(release) ? LifecycleText.pick("Stop Skipping", "不再跳过") : LifecycleText.pick("Skip Version", "跳过此版") }
+    }
+    @objc private func changedUpdateOption(_ sender:NSControl) {
+        var options = AppUpdatePreferences.options(bundleID)
+        switch sender {
+        case checkToggle:options.automaticCheck = checkToggle.state == .on
+        case downloadToggle:options.automaticDownload = downloadToggle.state == .on
+        case installToggle:options.automaticInstall = installToggle.state == .on;if options.automaticInstall { options.automaticDownload = true }
+        case intervalPopup:options.intervalHours = intervalPopup.selectedItem?.representedObject as? Int ?? 24
+        case channelPopup:options.channel = channelPopup.titleOfSelectedItem;release = nil;installButton.isHidden = true
+        default:return
+        }
+        do { try AppUpdatePreferences.save(options,bundleID);status.stringValue = LifecycleText.pick("Update options saved.", "更新选项已保存。") } catch { status.stringValue = LifecycleText.display(error.localizedDescription) }
+        refreshUpdateOptions();scheduleAutomaticChecks()
+    }
+    @objc private func skipRelease() {
+        guard let release else { return };var options = AppUpdatePreferences.options(bundleID)
+        options.skippedBuild = options.skippedBuild == releaseKey(release) ? nil : releaseKey(release)
+        do { try AppUpdatePreferences.save(options,bundleID);status.stringValue = options.skippedBuild == nil ? LifecycleText.pick("Reminders for this version are back on.", "已恢复此版本提醒。") : LifecycleText.pick("Automatic reminders skip this version; you can still update manually.", "已跳过此版自动提醒，手动升级仍可用。") } catch { status.stringValue = LifecycleText.display(error.localizedDescription) };refreshUpdateOptions()
+    }
+    @objc private func remindLater() { var options = AppUpdatePreferences.options(bundleID);options.remindAfter = Date().timeIntervalSince1970 + 86400;do { try AppUpdatePreferences.save(options,bundleID);status.stringValue = LifecycleText.pick("You'll be reminded tomorrow.", "已延后到明天提醒。") } catch { status.stringValue = LifecycleText.display(error.localizedDescription) } }
+    @objc private func showReleaseNotes() {
+        guard let release else { return };let alert = NSAlert();alert.messageText = "\(productName) \(release.version) (\(release.build))";alert.informativeText = LifecycleText.pick("Published: ", "发布：") + (release.publishedAt ?? LifecycleText.pick("No date from this channel", "此渠道未提供日期"))
+        let view = NSTextView();view.isEditable = false;view.isRichText = false;view.font = .systemFont(ofSize:12);view.string = release.notes ?? LifecycleText.pick("This channel provided no release notes.", "此渠道没有提供更新内容。")
+        let scroll = NSScrollView(frame:NSRect(x:0,y:0,width:440,height:220));scroll.hasVerticalScroller = true;scroll.documentView = view;view.autoresizingMask = [.width];view.textContainer?.widthTracksTextView = true;alert.accessoryView = scroll
+        if let window = controller?.window { alert.beginSheetModal(for:window,completionHandler:nil) }
+    }
+    @objc private func cancelUpgrade() { transfer?.cancel();cancelButton.isEnabled = false;status.stringValue = LifecycleText.pick("Canceling; the current app is kept…", "正在取消，当前 App 保留…") }
+    private func prepareRelease(_ release:AppRelease,automatic:Bool) {
+        guard !working else { return }
+        if preparedKey == cacheKey(release),let prepared {
+            if !automatic || AppUpdatePreferences.options(bundleID).automaticInstall && !NSApp.isActive && (canInstallUpdate?() ?? true) { replacePrepared(prepared) };return
+        }
+        if let prepared { try? FileManager.default.removeItem(at:prepared.directory);self.prepared = nil;preparedKey = nil }
+        working = true;transferAutomatic = automatic;updateButton.isEnabled = false;installButton.isEnabled = false;cancelButton.isHidden = false;cancelButton.isEnabled = true;spinner.startAnimation(nil)
+        let transfer = AppUpgradeInstaller.Transfer();self.transfer = transfer
+        transfer.progress = { [weak self,weak transfer] stage,done,total in DispatchQueue.main.async { guard let self,let transfer,self.transfer === transfer else { return };self.status.stringValue = total > 0 ? "\(LifecycleText.display(stage)) · \(Int(Double(done)/Double(total)*100))% (\(done)/\(total) " + LifecycleText.pick("bytes)", "字节)") : LifecycleText.display(stage) } }
+        let cache = configuration?.updateDownloadDirectory
+        AppUpgradeInstaller.prepare(release:release,currentBundle:Bundle.main.bundleURL,transfer:transfer,cacheRoot:cache) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self,self.transfer === transfer else { return }
+                self.working = false;self.transfer = nil;self.cancelButton.isHidden = true;self.updateButton.isEnabled = true;self.installButton.isEnabled = true;self.spinner.stopAnimation(nil)
+                switch result {
+                case .failure(let error):self.status.stringValue = LifecycleText.pick("Update did not finish; the current app is kept: ", "升级未完成，当前 App 保留：") + LifecycleText.display(error.localizedDescription)
+                case .success(let prepared):
+                    if transfer.canceled { try? FileManager.default.removeItem(at:prepared.directory);self.status.stringValue = LifecycleText.pick("Canceled; the current app is kept.", "已取消，当前 App 保留。");return }
+                    self.prepared = prepared;self.preparedKey = self.cacheKey(release);self.status.stringValue = LifecycleText.pick("The new version is downloaded and verified; settings and the current app are kept.", "新版已下载并验证；配置和当前 App 保留。")
+                    if !automatic || AppUpdatePreferences.options(self.bundleID).automaticInstall && !NSApp.isActive && (self.canInstallUpdate?() ?? true) { self.replacePrepared(prepared) }
+                }
+            }
+        }
+    }
+    private func replacePrepared(_ prepared:AppUpgradeInstaller.Prepared) {
+        guard canInstallUpdate?() ?? true else { status.stringValue = LifecycleText.pick("A task is in progress, so installing is postponed; the current app is kept.", "正在处理任务，安装已延后；当前 App 保留。");return }
+        do { working = true;cancelButton.isHidden = true;status.stringValue = LifecycleText.pick("Replacing and reopening…", "正在替换并重新打开…");try AppUpgradeInstaller.launchReplacement(prepared,currentBundle:Bundle.main.bundleURL,pid:ProcessInfo.processInfo.processIdentifier);NSApp.terminate(nil) }
+        catch { working = false;status.stringValue = LifecycleText.pick("Replacement did not finish; the current app is kept: ", "替换未完成，当前 App 保留：") + LifecycleText.display(error.localizedDescription) }
     }
 
     private func makeWindow() {
         guard controller == nil else { return }
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Self.formWidth + 40, height: 240),
                               styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: true)
-        window.title = "\(productName) 设置"
+        window.title = LifecycleText.pick("\(productName) Settings", "\(productName) 设置")
         window.isReleasedWhenClosed = false
         let icon = NSImageView(image: NSApp.applicationIconImage)
         icon.imageScaling = .scaleProportionallyUpOrDown
         let name = NSTextField(labelWithString: productName)
         name.font = .systemFont(ofSize: 17, weight: .semibold)
-        let version = NSTextField(labelWithString: "版本 \(currentVersion) (\(currentBuild))")
+        let version = NSTextField(labelWithString: LifecycleText.pick("Version ", "版本 ") + "\(currentVersion) (\(currentBuild))")
         version.font = .systemFont(ofSize: 12); version.textColor = .secondaryLabelColor
         let titles = NSStackView(views: [name, version])
         titles.orientation = .vertical; titles.alignment = .leading; titles.spacing = 2
         let header = NSStackView(views: [icon, titles])
         header.spacing = 12; header.alignment = .centerY; header.edgeInsets = NSEdgeInsets(top: 0, left: 4, bottom: 2, right: 0)
-        status.stringValue = "按需检查新版，不在后台轮询。"
+        status.stringValue = LifecycleText.pick("Check when you like, or turn on automatic checks below. Automatic actions are off by default.", "按需检查，或在下方开启自动检查。自动行为默认关闭。")
         updateButton.target = self; updateButton.action = #selector(checkUpdates)
         installButton.target = self; installButton.action = #selector(upgrade)
         installButton.isHidden = true; installButton.keyEquivalent = "\r"
         spinner.style = .spinning; spinner.controlSize = .small; spinner.isDisplayedWhenStopped = false
-        var groups: [NSView] = productGroups?() ?? []
+        for control in [checkToggle,downloadToggle,installToggle,intervalPopup,channelPopup] as [NSControl] { control.target = self;control.action = #selector(changedUpdateOption(_:)) }
+        cancelButton.target = self;cancelButton.action = #selector(cancelUpgrade);cancelButton.isHidden = true
+        notesButton.target = self;notesButton.action = #selector(showReleaseNotes);notesButton.isEnabled = false
+        skipButton.target = self;skipButton.action = #selector(skipRelease);skipButton.isEnabled = false
+        remindButton.target = self;remindButton.action = #selector(remindLater)
+        languagePopup.removeAllItems()
+        languagePopup.addItems(withTitles: LifecycleLanguage.allCases.map(\.title))
+        languagePopup.target = self; languagePopup.action = #selector(changedLanguage)
+        reopenButton.target = self; reopenButton.action = #selector(reopenForLanguage)
+        let languageControls = NSStackView(views: [languagePopup, reopenButton]); languageControls.spacing = 8
+        refreshLanguage()
+        // Every app lets the user pick its language here (本人 2026-10-18: a basic requirement for all apps).
+        var groups: [NSView] = [Self.group(LifecycleText.pick("Language", "语言"), rows: [
+            Self.row(LifecycleText.pick("App language", "界面语言"), detail: languageNote, accessory: languageControls)])]
+        if let hotKey = MenuBarHotKey.shared {
+            groups.append(Self.group(LifecycleText.pick("Menu Bar", "菜单栏"), rows: [
+                Self.row(LifecycleText.pick("Open the menu bar panel", "弹出菜单栏面板"), detail: hotKey.statusLabel, accessory: hotKey.recorder)]))
+        }
+        groups += productGroups?() ?? []
         if configuration?.hasSettings == true {
             cloudToggle.target = self; cloudToggle.action = #selector(toggleCloud)
-            let export = NSButton(title: "导出配置…", target: self, action: #selector(exportConfiguration))
-            let `import` = NSButton(title: "导入配置…", target: self, action: #selector(importConfiguration))
+            let export = NSButton(title: LifecycleText.pick("Export Settings…", "导出配置…"), target: self, action: #selector(exportConfiguration))
+            let `import` = NSButton(title: LifecycleText.pick("Import Settings…", "导入配置…"), target: self, action: #selector(importConfiguration))
             let transfers = NSStackView(views: [export, `import`]); transfers.spacing = 8
-            groups.append(Self.group("配置", rows: [
-                Self.row("使用 iCloud 记住配置", detail: Self.detailLabel("沿用系统 Apple ID；开启后自动记住设置，换机时恢复。权限和凭证保留在本机。"), accessory: cloudToggle),
-                Self.row("导入与导出", detail: syncStatus, accessory: transfers)]))
+            groups.append(Self.group(LifecycleText.pick("Settings", "配置"), rows: [
+                Self.row(LifecycleText.pick("Remember settings with iCloud", "使用 iCloud 记住配置"), detail: Self.detailLabel(LifecycleText.pick("Uses the system Apple ID. When on, settings are remembered and restored on a new Mac. Permissions and credentials stay on this Mac.", "沿用系统 Apple ID；开启后自动记住设置，换机时恢复。权限和凭证保留在本机。")), accessory: cloudToggle),
+                Self.row(LifecycleText.pick("Import and Export", "导入与导出"), detail: syncStatus, accessory: transfers)]))
         }
         let actions = NSStackView(views: [spinner, updateButton, installButton]); actions.spacing = 8
-        groups.append(Self.group("软件更新", rows: [Self.row("当前版本 \(currentVersion) (\(currentBuild))", detail: status, accessory: actions)]))
+        let extras = NSStackView(views:[notesButton,skipButton,remindButton]);extras.spacing = 6
+        groups.append(Self.group(LifecycleText.pick("Software Update", "软件更新"), rows: [
+            Self.row(LifecycleText.pick("Current version ", "当前版本 ") + "\(currentVersion) (\(currentBuild))", detail: status, accessory: actions),
+            Self.row(LifecycleText.pick("Release source and check history", "发行来源与检查记录"),detail:updateDetails,accessory:channelPopup),
+            Self.row(LifecycleText.pick("Check for updates automatically", "自动检查更新"),detail:Self.detailLabel(LifecycleText.pick("Off means no polling; on reads this release source at the chosen interval.", "关闭时不轮询；开启后按所选间隔读取此发行源。")),accessory:checkToggle),
+            Self.row(LifecycleText.pick("Check interval", "检查间隔"),accessory:intervalPopup),
+            Self.row(LifecycleText.pick("Download new versions automatically", "自动下载新版"),detail:Self.detailLabel(LifecycleText.pick("Only downloads and verifies, never replaces on its own; verified downloads stay on this Mac.", "只下载并验证，不自行替换；已验证的下载留在本机。")),accessory:downloadToggle),
+            Self.row(LifecycleText.pick("Install automatically when idle", "空闲时自动安装"),detail:Self.detailLabel(LifecycleText.pick("Also downloads when on; waits while you are using the app or it is busy. Turning off automatic checks pauses these and keeps your choices.", "开启后也会下载；你正在使用 App 或产品任务忙时延后。关闭自动检查会暂停这些自动行为，保留原选择。")),accessory:installToggle),
+            Self.row(LifecycleText.pick("Options", "版本选项"),accessory:extras),Self.row(LifecycleText.pick("Download and verification", "下载与验证"),accessory:cancelButton)
+        ]))
         let stack = NSStackView(views: [header] + groups)
         stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 18
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -220,27 +392,45 @@ final class AppLifecycleUI: NSObject {
             icon.widthAnchor.constraint(equalToConstant: 48), icon.heightAnchor.constraint(equalToConstant: 48)
         ] + groups.map { $0.widthAnchor.constraint(equalTo: stack.widthAnchor) })
         content.layoutSubtreeIfNeeded()
-        window.setContentSize(content.fittingSize)
+        let natural = content.fittingSize
+        let maximum = min(CGFloat(740),max(CGFloat(480),(NSScreen.main?.visibleFrame.height ?? 840)-100))
+        if natural.height > maximum {
+            stack.removeFromSuperview()
+            let scroll = NSScrollView();scroll.translatesAutoresizingMaskIntoConstraints = false;scroll.hasVerticalScroller = true;scroll.scrollerStyle = .overlay;scroll.autohidesScrollers = true;scroll.drawsBackground = false
+            let document = Document(frame:NSRect(x:0,y:0,width:Self.formWidth,height:natural.height-40))
+            document.addSubview(stack);content.addSubview(scroll);scroll.documentView = document
+            NSLayoutConstraint.activate([scroll.leadingAnchor.constraint(equalTo:content.leadingAnchor,constant:20),scroll.trailingAnchor.constraint(equalTo:content.trailingAnchor,constant:-20),scroll.topAnchor.constraint(equalTo:content.topAnchor,constant:20),scroll.bottomAnchor.constraint(equalTo:content.bottomAnchor,constant:-20),scroll.widthAnchor.constraint(equalToConstant:Self.formWidth),scroll.heightAnchor.constraint(equalToConstant:maximum-40),stack.leadingAnchor.constraint(equalTo:document.leadingAnchor),stack.topAnchor.constraint(equalTo:document.topAnchor),stack.bottomAnchor.constraint(equalTo:document.bottomAnchor)])
+            window.setContentSize(NSSize(width:natural.width,height:maximum))
+            content.layoutSubtreeIfNeeded()
+            scroll.contentView.scroll(to:.zero)
+        } else { window.setContentSize(natural) }
         window.center()
         controller = NSWindowController(window: window)
         refreshConfiguration()
+        refreshUpdateOptions()
     }
 
     private func refreshConfiguration() {
         cloudToggle.state = configuration?.enabled == true ? .on : .off
-        syncStatus.stringValue = configuration?.status ?? ""
+        syncStatus.stringValue = LifecycleText.display(configuration?.status ?? "")
     }
 
     /// Same window construction as the user-facing action; never orders a window in.
-    func offscreenSnapshot(to url: URL, appearance: NSAppearance.Name = .aqua) throws -> [String: Bool] {
+    func offscreenSnapshot(to url: URL, appearance: NSAppearance.Name = .aqua, showingUpdateOptions:Bool = false) throws -> [String: Bool] {
         guard NSApp.activationPolicy() == .prohibited else { throw AppUpdateError("离屏验收必须禁止显示窗口和 Dock 图标。") }
         makeWindow()
         willShow?()
         guard let window = controller?.window, let view = window.contentView else { throw AppUpdateError("窗口构造失败。") }
         window.appearance = NSAppearance(named: appearance)
         view.layoutSubtreeIfNeeded()
-        window.setContentSize(view.fittingSize)
+        window.setContentSize(NSSize(width:Self.formWidth + 40,height:max(480,view.bounds.height)))
         view.layoutSubtreeIfNeeded()
+        willShow?();view.layoutSubtreeIfNeeded()
+        if let scroll = view.subviews.compactMap({$0 as? NSScrollView}).first,let document = scroll.documentView {
+            let bottom = max(0,document.bounds.height-scroll.contentView.bounds.height)
+            scroll.contentView.scroll(to:NSPoint(x:0,y:(showingUpdateOptions == document.isFlipped) ? bottom : 0));scroll.reflectScrolledClipView(scroll.contentView)
+        }
+        view.needsDisplay = true;view.displayIfNeeded()
         // Retina-sized, on the window background the real window has (the content view itself draws none).
         guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 2), pixelsHigh: Int(view.bounds.height * 2),
                                             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -258,6 +448,17 @@ final class AppLifecycleUI: NSObject {
                 "upgrade_actual_button_target": updateButton.target === self && updateButton.action == #selector(checkUpdates),
                 "upgrade_image_rendered": data.count > 1_000 && bitmap.pixelsWide >= 400]
     }
+    private func refreshLanguage() {
+        languagePopup.selectItem(at: LifecycleLanguage.allCases.firstIndex(of: LifecycleLanguage.current) ?? 0)
+        let pending = LifecycleLanguage.needsRelaunch
+        languageNote.stringValue = pending ? LifecycleText.pick("Takes effect after the app reopens.", "重新打开 App 后生效。")
+            : LifecycleText.pick("Menus, windows and system panels switch together.", "菜单、窗口和系统面板一起切换。")
+        reopenButton.isHidden = !pending
+    }
+    @objc private func changedLanguage() {
+        LifecycleLanguage.set(LifecycleLanguage.allCases[max(0, languagePopup.indexOfSelectedItem)]); refreshLanguage()
+    }
+    @objc private func reopenForLanguage() { LifecycleLanguage.relaunch() }
     @objc private func toggleCloud() {
         configuration?.setEnabled(cloudToggle.state == .on)
         refreshConfiguration()
@@ -268,8 +469,8 @@ final class AppLifecycleUI: NSObject {
         panel.nameFieldStringValue = productName + "-config.json"
         panel.beginSheetModal(for: controller!.window!) { response in
             guard response == .OK, let url = panel.url else { return }
-            do { try configuration.exportData().write(to: url, options: .atomic); self.syncStatus.stringValue = "配置已导出。" }
-            catch { self.syncStatus.stringValue = "导出未完成：" + error.localizedDescription }
+            do { try configuration.exportData().write(to: url, options: .atomic); self.syncStatus.stringValue = LifecycleText.pick("Settings exported.", "配置已导出。") }
+            catch { self.syncStatus.stringValue = LifecycleText.pick("Export did not finish: ", "导出未完成：") + LifecycleText.display(error.localizedDescription) }
         }
     }
     @objc private func importConfiguration() {
@@ -277,52 +478,51 @@ final class AppLifecycleUI: NSObject {
         let panel = NSOpenPanel(); panel.allowsMultipleSelection = false; panel.canChooseDirectories = false
         panel.beginSheetModal(for: controller!.window!) { response in
             guard response == .OK, let url = panel.url else { return }
-            do { try configuration.importData(Data(contentsOf: url)); self.syncStatus.stringValue = "已导入；原配置已备份。" }
-            catch { self.syncStatus.stringValue = "导入未完成：" + error.localizedDescription }
+            do { try configuration.importData(Data(contentsOf: url)); self.syncStatus.stringValue = LifecycleText.pick("Imported; the previous settings were backed up.", "已导入；原配置已备份。") }
+            catch { self.syncStatus.stringValue = LifecycleText.pick("Import did not finish: ", "导入未完成：") + LifecycleText.display(error.localizedDescription) }
         }
     }
 
     @objc private func upgrade() {
-        guard !working, let release, let url = release.downloadURL else { return }
-        if !AppUpgradeInstaller.supportsReplacement(release: release, currentBundle: Bundle.main.bundleURL) {
-            NSWorkspace.shared.open(url)
-            status.stringValue = "已打开正式安装包下载；安装新版会保留支持目录中的配置。"
-            return
+        guard !working,let release,let url = release.downloadURL,release.isNewer(than:currentVersion,build:currentBuild) else { return }
+        if !AppUpgradeInstaller.supportsReplacement(release:release,currentBundle:Bundle.main.bundleURL) {
+            NSWorkspace.shared.open(url);status.stringValue = LifecycleText.pick("Opened the official package download; settings are kept.", "已打开正式安装包下载；配置保留。");return
         }
-        let alert = NSAlert()
-        alert.messageText = "升级 \(productName) 到 \(release.version)？"
-        alert.informativeText = "将验证发行包和 App 签名，然后替换当前 App 并重新打开。配置保留；替换失败可回滚。"
-        alert.addButton(withTitle: "升级"); alert.addButton(withTitle: "取消")
-        alert.beginSheetModal(for: controller!.window!) { answer in
-            guard answer == .alertFirstButtonReturn else { return }
-            self.working = true; self.updateButton.isEnabled = false; self.installButton.isEnabled = false
-            self.spinner.startAnimation(nil)
-            self.status.stringValue = "正在下载并验证新版…"
-            AppUpgradeInstaller.prepare(release: release, currentBundle: Bundle.main.bundleURL) { result in
-                DispatchQueue.main.async {
-                    switch result {
-                    case .failure(let error):
-                        self.working = false; self.updateButton.isEnabled = true; self.installButton.isEnabled = true
-                        self.spinner.stopAnimation(nil)
-                        self.status.stringValue = "升级未完成，当前 App 已保留：" + error.localizedDescription
-                    case .success(let prepared):
-                        do {
-                            try AppUpgradeInstaller.launchReplacement(prepared, currentBundle: Bundle.main.bundleURL,
-                                                                       pid: ProcessInfo.processInfo.processIdentifier)
-                            NSApp.terminate(nil)
-                        } catch {
-                            self.working = false; self.updateButton.isEnabled = true; self.installButton.isEnabled = true
-                            self.spinner.stopAnimation(nil)
-                            self.status.stringValue = "无法替换 App，当前 App 已保留：" + error.localizedDescription
-                        }
-                    }
-                }
-            }
-        }
+        let alert = NSAlert();alert.messageText = LifecycleText.pick("Update \(productName) to \(release.version) (\(release.build))?", "升级 \(productName) 到 \(release.version) (\(release.build))？")
+        alert.informativeText = LifecycleText.pick("The package and signature are verified, then the app is replaced and reopened. Settings are kept and a failure rolls back. You can cancel while downloading and verifying.", "验证发行包与签名后替换并重新打开；配置保留，失败回滚。下载和验证阶段可以取消。")
+        alert.addButton(withTitle:LifecycleText.pick("Update", "升级"));alert.addButton(withTitle:LifecycleText.pick("Cancel", "取消"))
+        alert.beginSheetModal(for:controller!.window!) { [weak self] result in if result == .alertFirstButtonReturn { self?.prepareRelease(release,automatic:false) } }
     }
 }
 
 enum AppUpgradeInstaller {
+    final class Transfer {
+        private let lock = NSLock()
+        private var stopped = false
+        var progress: ((String,Int64,Int64) -> Void)?
+        #if !APP_LIFECYCLE_LOCAL_ONLY
+        private var task: URLSessionTask?
+        private var observation: NSKeyValueObservation?
+        func attach(_ task:URLSessionTask) {
+            lock.lock();self.task = task;let stopped = self.stopped;lock.unlock()
+            observation = task.progress.observe(\.fractionCompleted,options:[.new]) { [weak self] progress,_ in self?.report("正在下载",progress.completedUnitCount,progress.totalUnitCount) }
+            if stopped { task.cancel() }
+        }
+        #endif
+        var canceled:Bool { lock.lock();defer{lock.unlock()};return stopped }
+        func cancel() {
+            lock.lock();stopped = true
+            #if !APP_LIFECYCLE_LOCAL_ONLY
+            let task = self.task
+            #endif
+            lock.unlock()
+            #if !APP_LIFECYCLE_LOCAL_ONLY
+            task?.cancel()
+            #endif
+        }
+        func report(_ stage:String,_ done:Int64 = 0,_ total:Int64 = 0) { progress?(stage,done,total) }
+        func check() throws { if canceled { throw AppUpdateError("升级已取消，当前 App 保留") } }
+    }
     struct Prepared { let app: URL; let directory: URL; let installation: String? }
 
     static func supportsReplacement(release: AppRelease, currentBundle: URL) -> Bool {
@@ -333,7 +533,11 @@ enum AppUpgradeInstaller {
         return url.isFileURL || (try? signingTeam(currentBundle)) != nil
     }
 
-    static func prepare(release: AppRelease, currentBundle: URL, completion: @escaping (Result<Prepared, Error>) -> Void) {
+    static func prepare(release: AppRelease, currentBundle: URL, expectedTeam: String? = nil,
+                        allowFirstInstall: Bool = false, strictBundle: Bool = false,
+                        stagingRoot: URL? = nil,
+                        transfer: Transfer? = nil,
+                        cacheRoot: URL? = nil, completion: @escaping (Result<Prepared, Error>) -> Void) {
         guard let url = release.downloadURL, let expectedHash = release.sha256,
               expectedHash.count == 64, expectedHash.allSatisfy(\.isHexDigit) else {
             completion(.failure(AppUpdateError("发行包缺少完整性校验。"))); return
@@ -341,15 +545,18 @@ enum AppUpgradeInstaller {
         func verify(_ archive: URL, directory: URL) {
             DispatchQueue.global(qos: .utility).async {
                 do {
+                    try transfer?.check();transfer?.report("正在验证校验和")
                     let attributes = try FileManager.default.attributesOfItem(atPath: archive.path)
                     let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
                     guard size > 0, size <= 1_500_000_000, release.size == nil || release.size == size else { throw AppUpdateError("发行包大小不匹配。") }
                     let file = try FileHandle(forReadingFrom: archive); defer { try? file.close() }
                     var hasher = SHA256()
-                    while let data = try file.read(upToCount: 1_048_576), !data.isEmpty { hasher.update(data: data) }
+                    var checked:Int64 = 0
+                    while let data = try file.read(upToCount: 1_048_576), !data.isEmpty { try transfer?.check();hasher.update(data:data);checked += Int64(data.count);transfer?.report("正在验证校验和",checked,size) }
                     let hash = hasher.finalize().map { String(format: "%02x", $0) }.joined()
                     guard hash == expectedHash.lowercased() else { throw AppUpdateError("发行包 SHA256 校验失败。") }
                     let extracted = directory.appendingPathComponent("payload", isDirectory: true)
+                    try transfer?.check();transfer?.report("正在解包与验证签名")
                     try FileManager.default.createDirectory(at: extracted, withIntermediateDirectories: true)
                     if url.pathExtension.lowercased() == "zip" {
                         _ = try command("/usr/bin/ditto", ["-x", "-k", archive.path, extracted.path])
@@ -363,40 +570,106 @@ enum AppUpgradeInstaller {
                         _ = try command("/usr/bin/ditto", [apps[0].path, extracted.appendingPathComponent(apps[0].lastPathComponent).path])
                     } else { throw AppUpdateError("不支持此安装包格式。") }
                     let apps = try FileManager.default.contentsOfDirectory(at: extracted, includingPropertiesForKeys: nil).filter { $0.pathExtension == "app" }
-                    guard apps.count == 1, let bundle = Bundle(url: apps[0]), let old = Bundle(url: currentBundle),
-                          bundle.bundleIdentifier == old.bundleIdentifier,
+                    let exists = FileManager.default.fileExists(atPath: currentBundle.path)
+                    let old = exists ? Bundle(url: currentBundle) : nil
+                    guard apps.count == 1, let bundle = Bundle(url: apps[0]),
+                          (old != nil || allowFirstInstall),
+                          bundle.bundleIdentifier == (old?.bundleIdentifier ?? release.bundleID),
                           bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == release.version,
                           release.build == "0" || bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String == release.build else {
                         throw AppUpdateError("安装包 App 身份或版本不匹配。")
                     }
                     _ = try command("/usr/bin/codesign", ["--verify", "--deep", "--strict", apps[0].path])
-                    let oldTeam = try signingTeam(currentBundle), newTeam = try signingTeam(apps[0])
-                    if !url.isFileURL && oldTeam == nil { throw AppUpdateError("当前 App 无开发者身份，请使用正式下载渠道手动安装。") }
-                    guard oldTeam == newTeam else { throw AppUpdateError("新版的签名开发者与当前 App 不同。") }
-                    if !url.isFileURL { _ = try command("/usr/sbin/spctl", ["--assess", "--type", "execute", apps[0].path]) }
+                    let oldTeam = exists ? try signingTeam(currentBundle) : nil
+                    let newTeam = try signingTeam(apps[0])
+                    if !url.isFileURL && exists && oldTeam == nil { throw AppUpdateError("当前 App 无开发者身份，请使用正式下载渠道手动安装。") }
+                    guard !exists || oldTeam == newTeam else { throw AppUpdateError("新版的签名开发者与当前 App 不同。") }
+                    if let expectedTeam {
+                        guard newTeam == expectedTeam else { throw AppUpdateError("发行包 Team 不匹配。") }
+                    }
+                    if strictBundle {
+                        guard release.build != "0", release.bundleID == bundle.bundleIdentifier,
+                              let executable = bundle.executableURL,
+                              bundle.object(forInfoDictionaryKey: "LSMinimumSystemVersion") as? String != nil else {
+                            throw AppUpdateError("同步安装缺少完整身份、build 或最低系统版本。")
+                        }
+                        if let oldVersion = old?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+                           let oldBuild = old?.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+                           !release.isNewer(than: oldVersion, build: oldBuild) {
+                            throw AppUpdateError("同步安装拒绝相同版本和降级。")
+                        }
+                        #if arch(arm64)
+                        let architecture = "arm64"
+                        #else
+                        let architecture = "x86_64"
+                        #endif
+                        let archs = try command("/usr/bin/lipo", ["-archs", executable.path])
+                        guard archs.split(whereSeparator: { $0.isWhitespace }).contains(Substring(architecture)) else {
+                            throw AppUpdateError("安装包架构不匹配。")
+                        }
+                    }
+                    if !url.isFileURL || strictBundle || !exists {
+                        #if APP_UPGRADE_ISOLATED_TEST
+                        guard let root = ProcessInfo.processInfo.environment["APP_LIFECYCLE_SUPPORT_DIR"],
+                              currentBundle.path.hasPrefix(URL(fileURLWithPath: root).resolvingSymlinksInPath().path + "/") else {
+                            throw AppUpdateError("测试构建仅允许隔离目录。")
+                        }
+                        #else
+                        let signed = try command("/usr/bin/codesign", ["-dv", "--verbose=4", apps[0].path])
+                        guard signed.contains("Authority=Developer ID Application:") else { throw AppUpdateError("需要正式 Developer ID 签名。") }
+                        let assessment = try command("/usr/sbin/spctl", ["--assess", "--type", "execute", "--verbose=4", apps[0].path])
+                        guard assessment.contains("source=Notarized Developer ID") else { throw AppUpdateError("需要正式公证。") }
+                        #endif
+                    }
                     if let minimum = bundle.object(forInfoDictionaryKey: "LSMinimumSystemVersion") as? String {
                         let system = ProcessInfo.processInfo.operatingSystemVersion
                         let current = "\(system.majorVersion).\(system.minorVersion).\(system.patchVersion)"
                         guard AppVersion.compare(minimum, current) != .orderedDescending else { throw AppUpdateError("新版需要 macOS " + minimum + " 或更新系统。") }
                     }
+                    try transfer?.check();transfer?.report("发行包验证完成",size,size)
+                    if let cacheRoot {
+                        try FileManager.default.createDirectory(at:cacheRoot,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
+                        let cached = cacheRoot.appendingPathComponent(expectedHash.lowercased() + "." + url.pathExtension)
+                        if !FileManager.default.fileExists(atPath:cached.path) {
+                            let temp = cacheRoot.appendingPathComponent(UUID().uuidString + ".tmp")
+                            do { try FileManager.default.copyItem(at:archive,to:temp);try FileManager.default.moveItem(at:temp,to:cached) }
+                            catch { try? FileManager.default.removeItem(at:temp);throw error }
+                        }
+                        for old in (try? FileManager.default.contentsOfDirectory(at:cacheRoot,includingPropertiesForKeys:nil)) ?? [] where old != cached { try? FileManager.default.removeItem(at:old) }
+                    }
                     completion(.success(Prepared(app: apps[0], directory: directory, installation: release.installation)))
                 } catch {
+                    if let cacheRoot { try? FileManager.default.removeItem(at:cacheRoot.appendingPathComponent(expectedHash.lowercased() + "." + url.pathExtension)) }
                     try? FileManager.default.removeItem(at: directory)
                     completion(.failure(error))
                 }
             }
         }
         do {
-            let directory = FileManager.default.temporaryDirectory.appendingPathComponent("app-upgrade-" + UUID().uuidString, isDirectory: true)
+            let directory = (stagingRoot ?? FileManager.default.temporaryDirectory).resolvingSymlinksInPath()
+                .appendingPathComponent("app-upgrade-" + UUID().uuidString, isDirectory: true)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             let archive = directory.appendingPathComponent("archive." + url.pathExtension)
+            if let cacheRoot {
+                let cached = cacheRoot.appendingPathComponent(expectedHash.lowercased() + "." + url.pathExtension)
+                if FileManager.default.fileExists(atPath:cached.path) { try FileManager.default.copyItem(at:cached,to:archive);verify(archive,directory:directory);return }
+            }
             if url.isFileURL {
                 DispatchQueue.global(qos: .utility).async {
                     do {
+                        try transfer?.check()
                         if FileManager.default.isUbiquitousItem(at: url) { try FileManager.default.startDownloadingUbiquitousItem(at: url) }
                         var error: NSError?, copyError: Error?
                         NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &error) { coordinated in
-                            do { try FileManager.default.copyItem(at: coordinated, to: archive) } catch { copyError = error }
+                            do {
+                                let input = try FileHandle(forReadingFrom:coordinated);defer{try? input.close()}
+                                let total = ((try FileManager.default.attributesOfItem(atPath:coordinated.path))[.size] as? NSNumber)?.int64Value ?? 0
+                                FileManager.default.createFile(atPath:archive.path,contents:Data())
+                                let output = try FileHandle(forWritingTo:archive);defer{try? output.close()}
+                                var copied:Int64 = 0
+                                while let data = try input.read(upToCount:1_048_576),!data.isEmpty { try transfer?.check();try output.write(contentsOf:data);copied += Int64(data.count);transfer?.report("正在读取私有发行包",copied,total) }
+                                try output.synchronize()
+                            } catch { copyError = error }
                         }
                         if let error { throw error }; if let copyError { throw copyError }
                         verify(archive, directory: directory)
@@ -410,15 +683,17 @@ enum AppUpgradeInstaller {
                 let configuration = URLSessionConfiguration.ephemeral; configuration.timeoutIntervalForResource = 300
                 let session = URLSession(configuration: configuration)
                 var request = URLRequest(url: url); request.setValue("TianliApp-Update/1.0", forHTTPHeaderField: "User-Agent")
-                session.downloadTask(with: request) { temporary, response, error in
+                let task = session.downloadTask(with: request) { temporary, response, error in
                     defer { session.finishTasksAndInvalidate() }
                     do {
                         if let error { throw error }
+                        try transfer?.check()
                         guard let temporary, let http = response as? HTTPURLResponse, http.statusCode == 200, http.url?.scheme == "https" else { throw AppUpdateError("下载未完成。") }
                         try FileManager.default.moveItem(at: temporary, to: archive)
                         verify(archive, directory: directory)
                     } catch { try? FileManager.default.removeItem(at: directory); completion(.failure(error)) }
-                }.resume()
+                }
+                transfer?.attach(task);task.resume()
                 #endif
             }
         } catch { completion(.failure(error)) }
@@ -430,7 +705,10 @@ enum AppUpgradeInstaller {
     /// `backup` is the temporary rollback location (removed to Trash after verification; retained on failure).
     /// `reopens` is whether the helper was told to open the app again (never in an isolated run).
     @discardableResult
-    static func launchReplacement(_ prepared: Prepared, currentBundle: URL, pid: Int32, relaunch: Bool = true) throws -> (process: Process, backup: URL?, reopens: Bool) {
+    static func launchReplacement(_ prepared: Prepared, currentBundle: URL, pid: Int32, relaunch: Bool = true,
+                                  allowFirstInstall: Bool = false, requireIdle: Bool = false,
+                                  verificationTool: URL? = nil, expectedContentHash: String? = nil) throws -> (process: Process, backup: URL?, reopens: Bool) {
+        guard (verificationTool == nil) == (expectedContentHash == nil) else { throw AppUpdateError("完整性回读参数不完整。") }
         guard FileManager.default.isWritableFile(atPath: currentBundle.deletingLastPathComponent().path),
               currentBundle.pathExtension == "app" else { throw AppUpdateError("当前安装目录不可写，请把 App 安装在用户可写的位置。") }
         if prepared.installation == "notifhub-collector" {
@@ -452,8 +730,10 @@ enum AppUpgradeInstaller {
               let identifier = info["CFBundleIdentifier"] as? String,
               let version = info["CFBundleShortVersionString"] as? String,
               let build = info["CFBundleVersion"] as? String,
-              identifier == Bundle(url: currentBundle)?.bundleIdentifier,
-              !((try? currentBundle.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) ?? true) else {
+              (identifier == Bundle(url: currentBundle)?.bundleIdentifier ||
+               (allowFirstInstall && !FileManager.default.fileExists(atPath: currentBundle.path))),
+              ((!FileManager.default.fileExists(atPath: currentBundle.path) && allowFirstInstall) ||
+               !((try? currentBundle.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) ?? true)) else {
             throw AppUpdateError("替换前 App 身份或路径不匹配。")
         }
         // No user input, permissions, defaults or support directories are touched by this helper.
@@ -463,6 +743,8 @@ enum AppUpgradeInstaller {
         set -euo pipefail
         app_pid="$1"; source_app="$2"; target_app="$3"; task_dir="$4"; backup_app="$5"; relaunch="$6"
         expected_id="$7"; expected_version="$8"; expected_build="$9"; trash_dir="${10}"
+        first_install="${11}"; require_idle="${12}"
+        verification_tool="${13}"; expected_content="${14}"
         same_product() {
           [ ! -L "$1" ] && [ -d "$1" ] &&
             [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$1/Contents/Info.plist")" = "$expected_id" ]
@@ -471,7 +753,8 @@ enum AppUpgradeInstaller {
           same_product "$target_app" &&
             /usr/bin/codesign --verify --deep --strict "$target_app" &&
             [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$target_app/Contents/Info.plist")" = "$expected_version" ] &&
-            [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$target_app/Contents/Info.plist")" = "$expected_build" ]
+            [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$target_app/Contents/Info.plist")" = "$expected_build" ] &&
+            { [ -z "$verification_tool" ] || "$verification_tool" verify "$target_app" "$expected_id" "$expected_version" "$expected_build" "$expected_content"; }
         }
         retire_old() {
           local old="$1" name="$2"
@@ -487,17 +770,35 @@ enum AppUpgradeInstaller {
           done
           if kill -0 "$app_pid" 2>/dev/null; then exit 1; fi
         fi
-        next_app="${target_app%.app}.upgrade-$app_pid.app"
+        if [ "$require_idle" = 1 ]; then
+          while IFS= read -r running; do
+            case "$running" in "$target_app"/*) exit 75;; esac
+          done < <(/bin/ps -axo comm=)
+        fi
+        next_app="${target_app%.app}.upgrade-${task_dir##*/}.app"
+        [ ! -e "$next_app" ] && [ ! -L "$next_app" ]
         /bin/mkdir -p "$(/usr/bin/dirname "$backup_app")"
         /usr/bin/ditto "$source_app" "$next_app"
         /usr/bin/codesign --verify --deep --strict "$next_app"
-        same_product "$target_app"
+        if [ "$first_install" = 1 ]; then
+          [ ! -e "$target_app" ] && [ ! -L "$target_app" ]
+        else
+          same_product "$target_app"
+        fi
         if [ -e "$backup_app" ] || [ -L "$backup_app" ]; then
           same_product "$backup_app"
           /bin/mv "$backup_app" "$task_dir/previous-backup.app"
         fi
-        /bin/mv "$target_app" "$backup_app"
-        if ! /bin/mv "$next_app" "$target_app"; then /bin/mv "$backup_app" "$target_app"; exit 1; fi
+        if [ "$require_idle" = 1 ]; then
+          while IFS= read -r running; do
+            case "$running" in "$target_app"/*) exit 75;; esac
+          done < <(/bin/ps -axo comm=)
+        fi
+        if [ "$first_install" != 1 ]; then /bin/mv "$target_app" "$backup_app"; fi
+        if ! /bin/mv "$next_app" "$target_app"; then
+          if [ "$first_install" != 1 ]; then /bin/mv "$backup_app" "$target_app"; fi
+          exit 1
+        fi
         started=1
         if ! verified_new; then started=0; fi
         if [ "$started" = 1 ] && [ "$relaunch" = 1 ]; then
@@ -514,11 +815,11 @@ enum AppUpgradeInstaller {
         fi
         if [ "$started" != 1 ]; then
           /bin/mv "$target_app" "$task_dir/failed-new.app"
-          /bin/mv "$backup_app" "$target_app"
+          if [ "$first_install" != 1 ]; then /bin/mv "$backup_app" "$target_app"; fi
           if [ "$relaunch" = 1 ]; then /usr/bin/open -g -j "$target_app"; fi
           exit 1
         fi
-        if ! retire_old "$backup_app" "${target_app##*/}"; then
+        if [ "$first_install" != 1 ] && ! retire_old "$backup_app" "${target_app##*/}"; then
           echo "cleanup_failed: installed app verified; old app retained at $backup_app" >&2
           exit 2
         fi
@@ -542,7 +843,9 @@ enum AppUpgradeInstaller {
             .appendingPathComponent(prepared.directory.lastPathComponent, isDirectory: true)
         let reopens = relaunch && !noRelaunch
         process.arguments = [script.path, String(pid), prepared.app.path, currentBundle.path, prepared.directory.path,
-                             backup.path, reopens ? "1" : "0", identifier, version, build, trash.path]
+                             backup.path, reopens ? "1" : "0", identifier, version, build, trash.path,
+                             allowFirstInstall && !FileManager.default.fileExists(atPath: currentBundle.path) ? "1" : "0", requireIdle ? "1" : "0",
+                             verificationTool?.path ?? "", expectedContentHash ?? ""]
         let log = prepared.directory.appendingPathComponent("install.log")
         FileManager.default.createFile(atPath: log.path, contents: nil)
         let handle = try FileHandle(forWritingTo: log); process.standardOutput = handle; process.standardError = handle
@@ -562,6 +865,402 @@ enum AppUpgradeInstaller {
         let output = pipe.fileHandleForReading.readDataToEndOfFile(); process.waitUntilExit()
         guard process.terminationStatus == 0 else { throw AppUpdateError("安装包验证失败：" + String(decoding: output.prefix(4096), as: UTF8.self)) }
         return String(decoding: output, as: UTF8.self)
+    }
+}
+/// 常驻菜单栏 (本人 2026-10-20, like Raycast): closing the main window only hides it, the app keeps running in the
+/// menu bar. While a main window (or the settings window) is open the app is in ⌘Tab and the Dock; once the last one
+/// closes it leaves both. ⌘Q only closes the windows; the real quit is 退出 in the menu bar drop-down, which calls
+/// `NSApp.terminate` directly, as do logout and `<app> app quit`. A product calls `MenuBarResident.install()` once at
+/// launch; instances run with `.prohibited` (self-tests, quiet lanes) are left alone. The product's app delegate must also
+/// return false from `applicationShouldTerminateAfterLastWindowClosed`: SwiftUI does not count `MenuBarExtra(isInserted:)`
+/// as keeping the app alive, so closing the last window would otherwise quit it.
+final class MenuBarResident: NSObject {
+    private(set) static var shared: MenuBarResident?
+    private var observers: [NSObjectProtocol] = []
+    private var keyMonitor: Any?
+
+    static func install() {
+        guard shared == nil else { return }
+        let resident = MenuBarResident()
+        shared = resident
+        resident.start()
+    }
+
+    /// A window that makes the app a regular one: titled, open or minimized; not a panel, the menu bar drop-down or a
+    /// status bar window.
+    static func isMainWindow(_ window: NSWindow) -> Bool {
+        let name = String(describing: type(of: window))
+        return (window.isVisible || window.isMiniaturized) && window.styleMask.contains(.titled) && !(window is NSPanel)
+            && !name.contains("MenuBarExtra") && !name.contains("StatusBar")
+    }
+    static var hasMainWindow: Bool { NSApp.windows.contains(where: isMainWindow) }
+
+    /// ⌘Q: close the main windows instead of quitting.
+    static func closeMainWindows() {
+        for window in NSApp.windows where isMainWindow(window) { window.performClose(nil) }
+    }
+
+    private func start() {
+        for name in [NSWindow.didBecomeKeyNotification, NSWindow.didChangeOcclusionStateNotification, NSWindow.willCloseNotification,
+                     NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification] {
+            // After the run loop turn, so a closing window is already gone from the count.
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                DispatchQueue.main.async { self?.update() }
+            })
+        }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+                  event.charactersIgnoringModifiers?.lowercased() == "q" else { return event }
+            Self.closeMainWindows()
+            return nil
+        }
+        // A normal launch opens the main window a moment after this runs; decide once it had the chance.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.update() }
+    }
+
+    func update() {
+        let current = NSApp.activationPolicy()
+        guard current != .prohibited else { return }
+        let wanted: NSApplication.ActivationPolicy = Self.hasMainWindow ? .regular : .accessory
+        guard current != wanted else { return }
+        NSApp.setActivationPolicy(wanted)
+        // Leaving .accessory drops the app behind the others; the window that just opened should be in front.
+        if wanted == .regular { NSApp.activate(ignoringOtherApps: true) }
+    }
+}
+/// One global shortcut that opens this app's menu bar drop-down from anywhere, like Itsycal (本人 2026-10-20: the
+/// drop-down had no shortcut; the main window is called up by Initials, not by this). Carbon `RegisterEventHotKey`, so no Accessibility permission. A product
+/// calls `MenuBarHotKey.install(default:)` once at launch; the shared settings window then shows a "Menu Bar" row
+/// where the shortcut is recorded again or cleared. Without `action` the app's own status item is clicked, which works
+/// for an `NSStatusItem` (menu or popover) and for SwiftUI `MenuBarExtra` alike. Main thread only, like the settings window.
+final class MenuBarHotKey: NSObject {
+    struct Chord: Equatable {
+        var code: UInt32
+        var modifiers: UInt32
+        static let allowed = UInt32(cmdKey | controlKey | optionKey | shiftKey)
+        /// "⌃⌥T", "⌘⇧Space" or "ctrl+opt+t"; nil when a key or modifier is not known.
+        init?(_ text: String) {
+            var rest = Substring(text.trimmingCharacters(in: .whitespaces)), mods = 0
+            let names: [String: Int] = ["⌘": cmdKey, "cmd": cmdKey, "command": cmdKey, "⌃": controlKey, "ctrl": controlKey, "control": controlKey,
+                                        "⌥": optionKey, "opt": optionKey, "option": optionKey, "alt": optionKey, "⇧": shiftKey, "shift": shiftKey]
+            while let first = rest.first, let flag = names[String(first)] { mods |= flag; rest = rest.dropFirst() }
+            var parts = rest.split(separator: "+").map { String($0) }
+            guard let last = parts.popLast() else { return nil }
+            for part in parts { guard let flag = names[part.lowercased()] else { return nil }; mods |= flag }
+            guard let code = Self.keys.first(where: { $0.value.uppercased() == last.uppercased() })?.key else { return nil }
+            self.code = code; self.modifiers = UInt32(mods)
+        }
+        init(code: UInt32, modifiers: UInt32) { self.code = code; self.modifiers = modifiers & Self.allowed }
+        init(_ event: NSEvent) {
+            var mods = 0
+            if event.modifierFlags.contains(.command) { mods |= cmdKey }
+            if event.modifierFlags.contains(.control) { mods |= controlKey }
+            if event.modifierFlags.contains(.option) { mods |= optionKey }
+            if event.modifierFlags.contains(.shift) { mods |= shiftKey }
+            self.init(code: UInt32(event.keyCode), modifiers: UInt32(mods))
+        }
+        var label: String {
+            [(controlKey, "⌃"), (optionKey, "⌥"), (shiftKey, "⇧"), (cmdKey, "⌘")].filter { modifiers & UInt32($0.0) != 0 }.map(\.1).joined()
+                + (Self.keys[code] ?? "?")
+        }
+        /// The chord as an NSMenuItem key equivalent (US-layout characters, matching `keys`).
+        var keyEquivalent: String? {
+            guard let name = Self.keys[code] else { return nil }
+            func scalar(_ value: Int) -> String { String(Character(UnicodeScalar(UInt16(value))!)) }
+            switch name {
+            case "Space": return " "
+            case "Return": return "\r"
+            case "←": return scalar(NSLeftArrowFunctionKey)
+            case "→": return scalar(NSRightArrowFunctionKey)
+            case "↓": return scalar(NSDownArrowFunctionKey)
+            case "↑": return scalar(NSUpArrowFunctionKey)
+            default:
+                if name.count > 1, name.hasPrefix("F"), let n = Int(name.dropFirst()) { return scalar(NSF1FunctionKey + n - 1) }
+                return name.lowercased()
+            }
+        }
+        var modifierFlags: NSEvent.ModifierFlags {
+            var flags: NSEvent.ModifierFlags = []
+            if modifiers & UInt32(cmdKey) != 0 { flags.insert(.command) }
+            if modifiers & UInt32(controlKey) != 0 { flags.insert(.control) }
+            if modifiers & UInt32(optionKey) != 0 { flags.insert(.option) }
+            if modifiers & UInt32(shiftKey) != 0 { flags.insert(.shift) }
+            return flags
+        }
+        /// Needs ⌘, ⌃ or ⌥ so plain typing is never taken, and a key this table can name.
+        var isUsable: Bool { Self.keys[code] != nil && modifiers & UInt32(cmdKey | controlKey | optionKey) != 0 }
+        /// Key codes are positions on the US layout.
+        static let keys: [UInt32: String] = [
+            0: "A", 1: "S", 2: "D", 3: "F", 4: "H", 5: "G", 6: "Z", 7: "X", 8: "C", 9: "V", 11: "B", 12: "Q", 13: "W", 14: "E", 15: "R",
+            16: "Y", 17: "T", 18: "1", 19: "2", 20: "3", 21: "4", 22: "6", 23: "5", 24: "=", 25: "9", 26: "7", 27: "-", 28: "8", 29: "0",
+            30: "]", 31: "O", 32: "U", 33: "[", 34: "I", 35: "P", 37: "L", 38: "J", 39: "'", 40: "K", 41: ";", 42: "\\", 43: ",", 44: "/",
+            45: "N", 46: "M", 47: ".", 50: "`", 49: "Space", 36: "Return", 123: "←", 124: "→", 125: "↓", 126: "↑",
+            122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6", 98: "F7", 100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12"]
+    }
+
+    static let bindingKey = "menuBarHotKey.binding"
+    static let portableKeys = [bindingKey]
+    private(set) static var shared: MenuBarHotKey?
+    let defaults: UserDefaults
+    let fallback: Chord?
+    private let action: () -> Void
+    private var ref: EventHotKeyRef?
+    private var handler: EventHandlerRef?
+    private var monitor: Any?
+    private var trackedMenu: NSMenu?
+    private var closeItem: NSMenuItem?
+    private var menuObservers: [NSObjectProtocol] = []
+    private var windowObservers: [NSObjectProtocol] = []
+    private var retries = 0
+    private(set) var error: String?
+    lazy var recorder: NSButton = {
+        let button = NSButton(title: "", target: self, action: #selector(startRecording))
+        button.bezelStyle = .rounded; button.widthAnchor.constraint(greaterThanOrEqualToConstant: 96).isActive = true
+        return button
+    }()
+    let statusLabel = AppLifecycleUI.detailLabel()
+
+    /// The stored chord; "" in defaults means the owner cleared it. Missing means the product default.
+    var chord: Chord? {
+        guard let text = defaults.string(forKey: Self.bindingKey) else { return fallback }
+        return text.isEmpty ? nil : Chord(text)
+    }
+
+    /// Registers the shortcut now and adds its row to the settings window. `default` is a label such as "⌃⌥T".
+    @discardableResult
+    static func install(default label: String?, defaults: UserDefaults = .standard, action: (() -> Void)? = nil) -> MenuBarHotKey {
+        if let shared { return shared }
+        let hotKey = MenuBarHotKey(fallback: label.flatMap(Chord.init), defaults: defaults, action: action ?? { Self.openStatusItem() })
+        shared = hotKey
+        hotKey.register()
+        hotKey.watchStatusMenu()
+        return hotKey
+    }
+
+    private init(fallback: Chord?, defaults: UserDefaults, action: @escaping () -> Void) {
+        self.fallback = fallback; self.defaults = defaults; self.action = action
+        super.init()
+    }
+
+    /// Saves a new chord (nil clears it) and registers it; returns the reason when the system refused it.
+    @discardableResult
+    func set(_ chord: Chord?) -> String? {
+        defaults.set(chord?.label ?? "", forKey: Self.bindingKey)
+        retries = 0
+        register()
+        return error
+    }
+
+    func register() {
+        unregister()
+        error = nil
+        if let chord = chord {
+            if !chord.isUsable {
+                error = LifecycleText.pick("Use ⌘, ⌃ or ⌥ with a letter, digit or F-key.", "请用 ⌘、⌃ 或 ⌥ 加字母、数字或 F 键。")
+            } else {
+                installHandler()
+                var hotKey: EventHotKeyRef?
+                // Exclusive: an app already holding this chord makes registration fail, so the conflict is shown here.
+                let rc = RegisterEventHotKey(chord.code, chord.modifiers, EventHotKeyID(signature: Self.signature, id: 1),
+                                             GetApplicationEventTarget(), OptionBits(kEventHotKeyExclusive), &hotKey)
+                if rc == noErr { ref = hotKey; retries = 0 } else if rc == OSStatus(eventHotKeyExistsErr), retries < 15 {
+                    // Usually this app's previous instance, still quitting after a relaunch or install: try again shortly.
+                    retries += 1
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in if self?.ref == nil, self?.monitor == nil { self?.register() } }
+                    error = LifecycleText.pick("\(chord.label) is taken by another app or the system; record another.",
+                                               "\(chord.label) 已被别的 App 或系统占用，请换一个组合。")
+                } else {
+                    error = LifecycleText.pick("\(chord.label) is taken by another app or the system; record another.",
+                                               "\(chord.label) 已被别的 App 或系统占用，请换一个组合。")
+                }
+            }
+        }
+        refreshRow()
+    }
+
+    private func unregister() {
+        if let ref { UnregisterEventHotKey(ref); self.ref = nil }
+    }
+
+    private static let signature: OSType = 0x4D42_484B // "MBHK"
+
+    private func installHandler() {
+        guard handler == nil else { return }
+        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: OSType(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { _, event, context in
+            guard let event, let context else { return OSStatus(eventNotHandledErr) }
+            var key = EventHotKeyID()
+            let rc = GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
+                                       MemoryLayout<EventHotKeyID>.size, nil, &key)
+            guard rc == noErr, key.signature == MenuBarHotKey.signature else { return OSStatus(eventNotHandledErr) }
+            let hotKey = Unmanaged<MenuBarHotKey>.fromOpaque(context).takeUnretainedValue()
+            // After the Carbon dispatch returns: a menu click blocks for the whole menu session, and the begin-tracking
+            // observer releases this very hot key.
+            if hotKey.monitor == nil { DispatchQueue.main.async { hotKey.action() } }
+            return noErr
+        }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), &handler)
+    }
+
+    /// This app's own status item (each display has a replica window; only the real one owns the button).
+    static func ownStatusItem() -> NSStatusItem? {
+        let key = NSSelectorFromString("statusItem")
+        for window in NSApp.windows where String(describing: type(of: window)).contains("StatusBarWindow") && window.responds(to: key) {
+            guard let item = window.value(forKey: "statusItem") as? NSStatusItem, let button = item.button, button.window === window else { continue }
+            return item
+        }
+        return nil
+    }
+
+    /// Opens this app's own menu bar drop-down the way a click on its icon does; a second press closes it. macOS 27 drives
+    /// SwiftUI `MenuBarExtra(.window)` through the status item's expanded-interface session (its button has no
+    /// target/action, so a simulated click does nothing). An `NSStatusItem` menu takes the button click, which tracks the
+    /// menu modally; while it is open the chord is handled by `watchStatusMenu()`, since Carbon hot keys wait until the
+    /// menu closes. The app is not activated, matching a real click.
+    @discardableResult
+    static func openStatusItem() -> Bool {
+        guard let item = ownStatusItem(), let button = item.button, item.isVisible else { return false }
+        if #available(macOS 27.0, *), item.expandedInterfaceDelegate != nil {
+            if let session = item.expandedInterfaceSession {
+                _ = (session as AnyObject).perform(NSSelectorFromString("cancel"))
+                return true
+            }
+            let request = NSSelectorFromString("_requestExpandedInterfaceSession")
+            guard item.responds(to: request) else { return false }
+            _ = item.perform(request)
+            return true
+        }
+        button.performClick(nil)
+        return true
+    }
+
+    /// While this app's NSMenu drop-down is open, the chord is released (the window server would otherwise hold the press
+    /// until the menu closes and then reopen it) and a hidden item with the same key equivalent closes the menu; the
+    /// registration comes back when tracking ends. Covers a drop-down opened by mouse as well.
+    private func watchStatusMenu() {
+        guard menuObservers.isEmpty else { return }
+        let center = NotificationCenter.default
+        menuObservers.append(center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { [weak self] note in
+            guard let self, self.ref != nil, self.monitor == nil, let chord = self.chord, let menu = note.object as? NSMenu,
+                  menu === Self.ownStatusItem()?.menu, let equivalent = chord.keyEquivalent else { return }
+            self.trackedMenu = menu
+            self.unregister()
+            let item = NSMenuItem(title: "", action: #selector(self.closeFromMenu(_:)), keyEquivalent: equivalent)
+            item.keyEquivalentModifierMask = chord.modifierFlags
+            item.target = self; item.isHidden = true; item.allowsKeyEquivalentWhenHidden = true
+            self.closeItem = item
+            self.ensureCloseItem()
+        })
+        // A product that rebuilds its menu as it opens (menuNeedsUpdate / menuWillOpen) drops the item; put it back.
+        for name in [NSMenu.didRemoveItemNotification, NSMenu.didAddItemNotification] {
+            menuObservers.append(center.addObserver(forName: name, object: nil, queue: nil) { [weak self] note in
+                guard let self, let menu = note.object as? NSMenu, menu === self.trackedMenu else { return }
+                RunLoop.main.perform(inModes: [.common]) { [weak self] in self?.ensureCloseItem() }
+            })
+        }
+        menuObservers.append(center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: nil) { [weak self] note in
+            guard let self, let menu = note.object as? NSMenu, menu === self.trackedMenu else { return }
+            if let item = self.closeItem, item.menu === menu { menu.removeItem(item) }
+            self.closeItem = nil; self.trackedMenu = nil
+            if self.monitor == nil { self.register() }
+        })
+    }
+
+    private func ensureCloseItem() {
+        guard let menu = trackedMenu, let item = closeItem, item.menu == nil else { return }
+        menu.addItem(item)
+    }
+
+    /// Choosing the hidden item is what closes the menu; nothing else to do.
+    @objc private func closeFromMenu(_ sender: Any?) {}
+
+    private func refreshRow() {
+        if monitor != nil {
+            recorder.title = LifecycleText.pick("Press keys…", "请按组合键…")
+            statusLabel.stringValue = LifecycleText.pick("Esc cancels, Delete clears.", "Esc 取消，Delete 清除。")
+            return
+        }
+        recorder.title = chord?.label ?? LifecycleText.pick("Record", "录制")
+        if let error { statusLabel.stringValue = error; statusLabel.textColor = .systemRed; return }
+        statusLabel.textColor = .secondaryLabelColor
+        statusLabel.stringValue = chord == nil
+            ? LifecycleText.pick("Off. Click to record a shortcut.", "未设置。点按钮录制一个组合。")
+            : LifecycleText.pick("Works from any app; press again to close. Click to change.", "在任何 App 里都能按；再按一次收起。点按钮可改。")
+    }
+
+    @objc private func startRecording() {
+        guard monitor == nil else { return }
+        unregister()
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, event.window === self.recorder.window else { return event }
+            switch event.keyCode {
+            case 53: self.stopRecording(nil, keep: true)
+            case 51, 117: self.stopRecording(nil, keep: false)
+            default:
+                let chord = Chord(event)
+                guard chord.isUsable else { NSSound.beep(); return nil }
+                self.stopRecording(chord, keep: false)
+            }
+            return nil
+        }
+        if let window = recorder.window {
+            windowObservers = [NSWindow.willCloseNotification, NSWindow.didResignKeyNotification].map {
+                NotificationCenter.default.addObserver(forName: $0, object: window, queue: .main) { [weak self] _ in self?.stopRecording(nil, keep: true) }
+            }
+        }
+        refreshRow()
+    }
+
+    private func stopRecording(_ chord: Chord?, keep: Bool) {
+        guard monitor != nil else { return }
+        windowObservers.forEach(NotificationCenter.default.removeObserver); windowObservers = []
+        if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
+        if keep { register() } else { set(chord) }
+    }
+}
+/// The app's own language choice: Follow System, 简体中文 or English. Stored as this app's `AppleLanguages`
+/// override, which macOS applies at the next launch (the same mechanism as System Settings → Language & Region
+/// → Applications), so menus, windows and system panels switch together. Follow System removes the override.
+enum LifecycleLanguage: String, CaseIterable {
+    case system, chinese = "zh-Hans", english = "en"
+    static let key = "AppleLanguages"
+    /// The defaults domain holding the override; tests point it at an isolated domain.
+    static var domain = Bundle.main.bundleIdentifier ?? ""
+    /// Each option is shown in its own language, so it can be found from either interface.
+    var title: String {
+        switch self {
+        case .system: return LifecycleText.pick("Follow System", "跟随系统")
+        case .chinese: return "简体中文"
+        case .english: return "English"
+        }
+    }
+    /// Only this app's own domain counts; the global list is the system language, not a choice.
+    static var current: LifecycleLanguage {
+        guard !domain.isEmpty, let code = (UserDefaults.standard.persistentDomain(forName: domain)?[key] as? [String])?.first?.lowercased()
+        else { return .system }
+        return code.hasPrefix("zh") ? .chinese : (code.hasPrefix("en") ? .english : .system)
+    }
+    static func set(_ choice: LifecycleLanguage) {
+        guard !domain.isEmpty else { return }
+        var values = UserDefaults.standard.persistentDomain(forName: domain) ?? [:]
+        values[key] = choice == .system ? nil : [choice.rawValue]
+        UserDefaults.standard.setPersistentDomain(values, forName: domain)
+    }
+    /// The interface language the saved choice resolves to at the next launch.
+    static var resolved: LifecycleText.Language {
+        switch current {
+        case .system: return LifecycleText.resolve(UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?[key] as? [String] ?? Locale.preferredLanguages)
+        case .chinese: return .chinese
+        case .english: return .english
+        }
+    }
+    static var needsRelaunch: Bool { resolved != LifecycleText.language }
+    /// Opens a fresh instance of this app, then quits this one.
+    static func relaunch() {
+        let config = NSWorkspace.OpenConfiguration()
+        config.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { _, error in
+            DispatchQueue.main.async { if error == nil { NSApp.terminate(nil) } }
+        }
     }
 }
 #endif

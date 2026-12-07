@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiteGauge · 紧凑菜单栏与状态配色</title>
+<style>
+:root{color-scheme:light;--ink:#202329;--muted:#737984;--line:#e4e7ec;--accent:#5264b8;--soft:#eef0fb;--zoom:4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:var(--ink)}button,select,input{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #8899e5;outline-offset:3px}main{padding:38px 36px 70px;max-width:1800px;margin:auto}.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);letter-spacing:.08em}.brand{width:25px;height:25px;border-radius:7px;background:#202329;color:white;display:grid;place-items:center;font-size:13px;letter-spacing:0}h1{margin:18px 0 10px;font-weight:650;font-size:32px;letter-spacing:-.03em}.intro{margin:0;line-height:1.7;color:#626875;font-size:14px}.toolbar{margin:26px 0 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:15px 18px;border:1px solid var(--line);border-radius:14px;background:white}.control{display:flex;align-items:center;gap:10px;font-size:12px;color:#626875}.control select{font-size:12px;border:1px solid #d8dce4;background:#f8f9fb;border-radius:7px;padding:6px 26px 6px 10px;color:var(--ink)}input[type=range]{accent-color:var(--accent);width:94px}.toolbar .explain{margin-left:auto;font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .15s}.card.selected{border-color:#7989cc;box-shadow:0 0 0 1px #7989cc}.card-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px 0;gap:10px}h2{font-size:17px;margin:0;font-weight:620;letter-spacing:-.02em}.letter{color:#89909d;font-size:12px;margin-right:10px}.badge{font-size:11px;padding:4px 8px;border-radius:5px;background:var(--soft);color:#5264a1}.desc{font-size:13px;color:var(--muted);line-height:1.65;padding:0 24px;margin:10px 0 20px;min-height:42px}.figure{margin:0;padding:0 24px}.caption{font-size:10px;color:#89909d;display:flex;align-items:center;justify-content:space-between;margin:0 0 9px;letter-spacing:.02em}.macbar{display:flex;align-items:center;gap:12px;height:32px;padding:0 12px;background:#e9edf2;border:1px solid #dde2e9;border-radius:7px;color:#15181e;font-size:11px;overflow:hidden;white-space:nowrap}.macbar.dark{background:#28303a;color:#f4f6f9;border-color:#39434f}.macbar .app-name{font-size:11px;font-weight:600;margin-right:auto;overflow:hidden;text-overflow:ellipsis}.macbar .clock{font-size:10px;font-weight:500}.native{border:0;background:transparent;padding:0;display:block;width:56px;height:18px;flex-shrink:0;color:inherit;border-radius:3px}.native:hover,.native:focus-visible{background:#0000000c}.dark .native:hover,.dark .native:focus-visible{background:#ffffff1c}.native svg{display:block;width:56px;height:18px}.sys-icons{width:40px;height:14px;flex-shrink:0;opacity:.82}.zoom-area{height:142px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#f5f6f8;margin:12px 0 0;color:#181b21;position:relative}.zoom-area.dark{background:#1e252e;color:#f5f6f9}.zoom-render{width:calc(56px * var(--zoom));height:calc(18px * var(--zoom));max-width:100%;display:flex;align-items:center;justify-content:center}.zoom-render svg{display:block;width:100%;height:100%}.zoom-label{position:absolute;bottom:10px;left:12px;color:#9299a4;font-size:10px;letter-spacing:.02em}.legend{display:flex;align-items:center;justify-content:center;gap:16px;margin:13px 0 18px;color:#8a919b;font-size:10px}.legend i{display:inline-block;width:4px;height:10px;border:1px solid currentColor;border-radius:1px;vertical-align:-1px;margin-right:4px}.card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 24px 21px;padding-top:14px;border-top:1px solid #eef0f4}.tradeoff{font-size:11px;color:#787f8a;line-height:1.55}.choose{border:1px solid #d9dfe9;padding:7px 11px;border-radius:7px;background:white;color:#535b69;white-space:nowrap;font-size:12px}.choose[aria-pressed=true]{background:var(--soft);border-color:#cfd6f3;color:#4f60a6}.details{display:grid;grid-template-columns:1fr 340px;gap:30px;align-items:center;background:#eaf0f7;border:1px solid #dde5ef;border-radius:18px;padding:26px 28px;margin-top:24px}.details h3{margin:0 0 10px;font-size:17px;font-weight:620}.details p{font-size:13px;color:#687482;line-height:1.8;margin:0;max-width:620px}.selection-line{color:#536692!important;font-weight:600;margin-top:12px!important}.popover-demo{border:1px solid #d3dbe5;border-radius:12px;background:#f7f9fccc;padding:18px;box-shadow:0 9px 25px #334a6d0d}.popover-demo h4{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin:0 0 14px;font-weight:600}.pop-ratio{font-size:20px;font-weight:630;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.status-line{display:flex;gap:10px;font-size:11px;color:#75808f;margin:0 0 12px}.status-line b{color:#354960;font-weight:600}.mini-resource{display:flex;justify-content:space-between;border-top:1px solid #e2e7ee;padding:9px 0 0;margin:8px 0 0;font-size:11px;color:#687383}.mini-resource strong{color:#424b58;font-weight:500;font-variant-numeric:tabular-nums}.pop-link{font-size:11px;color:#5a70a8;margin-top:14px}.foot{font-size:11px;color:#949aa4;margin:18px 2px;line-height:1.8}.dialog-backdrop{position:fixed;inset:0;background:#1726382e;backdrop-filter:blur(3px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}.dialog-backdrop.open{display:flex}.dialog{width:340px;max-width:100%;background:#f8fafc;border-radius:15px;box-shadow:0 15px 70px #0b1d3940;padding:22px;border:1px solid #e2e7ef}.dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.dialog-head span{font-size:12px;color:#768290}.close{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:#e9edf3;color:#657183;font-size:18px}.dialog .popover-demo{box-shadow:none;border:0;padding:0;background:transparent}
+@media(min-width:1450px){main{padding-left:64px;padding-right:64px}.figure{padding-left:30px;padding-right:30px}.zoom-area{height:160px}}
+@media(max-width:700px){main{padding:26px 18px 65px}h1{font-size:27px}.grid{grid-template-columns:1fr;gap:16px}.card-head{padding:20px 20px 0}.desc{padding:0 20px}.figure{padding:0 20px}.card-bottom{margin-left:20px;margin-right:20px}.toolbar{gap:14px;padding:13px}.toolbar .explain{width:100%;margin:0}.details{grid-template-columns:1fr;padding:22px;gap:22px}.sys-icons{width:32px}.macbar{padding:0 9px;gap:9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.color-key{display:flex;flex-wrap:wrap;gap:10px 24px;margin:-6px 2px 22px;color:#77808b;font-size:11px}.color-key span{display:flex;align-items:center;gap:7px}.color-key i{display:inline-block;width:7px;height:7px;border-radius:50%}.color-key .green{background:#199859}.color-key .yellow{background:#ba8510}.color-key .red{background:#d74640}.color-key .gray{background:#8b939e}.mini-resource strong[data-tone],.pop-ratio[data-tone]{font-weight:600}.status-line b[data-working]{color:#199859}.status-line b[data-waiting]{color:#ba8510}.status-line b[data-idle]{color:#8b939e}
+</style>
+<meta name="cc-session" content="01a11563-00d7-7992-9efd-65705f0f500b">
+<meta name="cc-generated" content="2026-10-07T16:39:46+08:00">
+<meta name="cc-cwd" content="/Users/tianli/Apps/litegauge">
+<style>
+  #cc-session-badge{position:fixed;top:0;right:0;background:var(--panel,#161b22);color:var(--dim,#8b949e);border-left:1px solid var(--border,#30363d);border-bottom:1px solid var(--border,#30363d);padding:4px 10px;font:11px "SF Mono",Monaco,monospace;z-index:9998;border-radius:0 0 0 6px}
+  #cc-session-badge a{color:var(--link,#58a6ff);text-decoration:none}
+  #cc-session-badge a:hover{text-decoration:underline}
+  #cc-session-badge .copy-sid{cursor:pointer;color:var(--green,#3fb950);margin-left:6px;user-select:none}
+  #cc-session-footer{margin-top:40px;padding:16px 20px;background:var(--panel,#161b22);border:1px solid var(--border,#30363d);border-top:2px solid var(--green,#3fb950);border-radius:6px;font:12px "SF Mono",Monaco,monospace;color:var(--dim,#8b949e)}
+  #cc-session-footer .row{margin:3px 0}
+  #cc-session-footer .label{color:var(--purple,#bc8cff);display:inline-block;min-width:90px}
+  #cc-session-footer code{background:var(--panel2,#21262d);padding:1px 6px;border-radius:3px;color:var(--fg,#c9d1d9);font-size:11px}
+  #cc-quote-tip{position:fixed;z-index:9999;background:var(--panel,#161b22);border:1px solid var(--green,#3fb950);border-radius:6px;padding:6px 12px;font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--green,#3fb950);cursor:pointer;display:none;box-shadow:0 4px 12px rgba(0,0,0,.5);user-select:none;font-weight:600}
+  #cc-quote-tip:hover{background:var(--green,#3fb950);color:var(--bg,#0d1117)}
+  #cc-quote-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green,#3fb950);color:var(--bg,#0d1117);padding:10px 24px;border-radius:6px;font:14px -apple-system,sans-serif;font-weight:600;display:none;z-index:10000;box-shadow:0 4px 16px rgba(0,0,0,.6)}
+  @media print{#cc-session-badge,#cc-quote-tip,#cc-quote-toast{display:none!important}}
+</style>
+</head>
+<body>
+<div id="cc-session-badge">
+  CC session
+  <a href="#cc-session-footer" title="点击跳到溯源 footer">01a11563</a>
+  <span class="copy-sid" data-sid="01a11563-00d7-7992-9efd-65705f0f500b" title="复制完整 UUID">⧉</span>
+</div>
+
+<main>
+<header>
+<div class="eyebrow"><span class="brand" aria-hidden="true">L</span> LITEGAUGE · 轻仪 / 布局提案</div>
+<h1 data-html-editable data-feedback-block="page-title">紧凑，也能一眼看懂状态。</h1>
+<p class="intro" data-html-editable data-feedback-block="intro">已选 D：同样的 56 pt，CPU、内存、磁盘各自随负载变色。AI 3/6 保持中性色，表示 6 个会话里有 3 个正在工作。</p>
+</header>
+<div class="toolbar" data-feedback-ignore>
+<label class="control">AI 状态 <select id="scenario" aria-label="切换 agent 状态"><option value="normal">3/6 · 正常工作</option><option value="all">6/6 · 全部工作</option><option value="waiting">0/6 · 正在等你</option><option value="idle">0/6 · 全部空闲</option><option value="many">12/16 · 两位数</option><option value="partial">3/? · 总数未知</option><option value="missing">— · 暂无数据</option></select></label>
+<label class="control">资源状态 <select id="resources" aria-label="切换资源状态"><option value="mixed">混合状态 · 三色对照</option><option value="normal">正常 · 绿色</option><option value="warning">需要留意 · 黄色</option><option value="critical">吃紧 · 红色</option><option value="missing">不可用 · 灰色</option></select></label>
+<label class="control">菜单栏 <select id="appearance" aria-label="切换菜单栏外观"><option value="light">浅色</option><option value="dark">深色</option></select></label>
+<label class="control">放大 <input id="zoom" type="range" min="2" max="5" value="4" step="1" aria-label="预览放大倍率"><output id="zoom-value">4×</output></label>
+<span class="explain">上方实寸 · 下方放大 · 点击菜单栏可看面板</span>
+</div>
+<div class="color-key" aria-label="资源负载颜色含义" data-feedback-object data-feedback-block="color-key"><span><i class="green"></i>资源正常</span><span><i class="yellow"></i>资源偏高</span><span><i class="red"></i>资源吃紧</span><span><i class="gray"></i>资源不可用</span></div>
+<section class="grid" aria-label="四种紧凑布局">
+<article class="card" data-design="a">
+<div class="card-head"><h2><span class="letter">A</span><span data-html-editable data-feedback-block="a-title">沿用现在的布局</span></h2><span class="badge">原提案</span></div>
+<p class="desc" data-html-editable data-feedback-block="a-description">上排放 AI 3/6，下排仍是 CPU 百分比。内存、磁盘保持两根竖条。</p>
+<figure class="figure" data-feedback-object data-feedback-block="layout-a" aria-label="方案 A，AI 数字替换上排 CPU 标签，56 pt">
+<div class="caption"><span>菜单栏实寸</span><span>56 × 18 pt</span></div><div class="macbar"><span class="app-name">LiteGauge</span><button class="native" data-design="a" aria-label="预览方案 A 的点击面板"></button><svg class="sys-icons" viewBox="0 0 40 14" aria-hidden="true"><path d="M1 4Q8-2 15 4M3.5 7Q8 3 12.5 7M6 10Q8 8 10 10" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="currentColor"/><rect x="22" y="3" width="15" height="8" rx="2" stroke="currentColor" fill="none"/><rect x="24" y="5" width="10" height="4" rx=".5" fill="currentColor"/><path d="M39 5v4" stroke="currentColor"/></svg><span class="clock">17:26</span></div>
+<div class="zoom-area"><div class="zoom-render" data-design="a"></div><span class="zoom-label">放大预览 · 4×</span></div><figcaption class="legend"><span>上：AI 工作／总数</span><span>下：CPU</span><span><i></i>内存 / 磁盘</span></figcaption></figure>
+<div class="card-bottom"><span class="tradeoff" data-html-editable data-feedback-block="a-tradeoff">布局最熟悉，AI 数字相对小。</span><button class="choose" data-design="a" aria-pressed="false">选 A</button></div>
+</article>
+<article class="card" data-design="b">
+<div class="card-head"><h2><span class="letter">B</span><span data-html-editable data-feedback-block="b-title">CPU 与 AI 并排</span></h2><span class="badge">更均衡</span></div>
+<p class="desc" data-html-editable data-feedback-block="b-description">CPU 和 AI 各占一列，标签在上，数字在下。内存、磁盘竖条变细。</p>
+<figure class="figure" data-feedback-object data-feedback-block="layout-b" aria-label="方案 B，CPU 与 AI 并排，56 pt">
+<div class="caption"><span>菜单栏实寸</span><span>56 × 18 pt</span></div><div class="macbar"><span class="app-name">LiteGauge</span><button class="native" data-design="b" aria-label="预览方案 B 的点击面板"></button><svg class="sys-icons" viewBox="0 0 40 14" aria-hidden="true"><path d="M1 4Q8-2 15 4M3.5 7Q8 3 12.5 7M6 10Q8 8 10 10" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="currentColor"/><rect x="22" y="3" width="15" height="8" rx="2" stroke="currentColor" fill="none"/><rect x="24" y="5" width="10" height="4" rx=".5" fill="currentColor"/><path d="M39 5v4" stroke="currentColor"/></svg><span class="clock">17:26</span></div>
+<div class="zoom-area"><div class="zoom-render" data-design="b"></div><span class="zoom-label">放大预览 · 4×</span></div><figcaption class="legend"><span>左：CPU</span><span>中：AI 工作／总数</span><span><i></i>内存 / 磁盘</span></figcaption></figure>
+<div class="card-bottom"><span class="tradeoff" data-html-editable data-feedback-block="b-tradeoff">两类数字一样醒目，竖条更窄。</span><button class="choose" data-design="b" aria-pressed="false">选 B</button></div>
+</article>
+<article class="card" data-design="c">
+<div class="card-head"><h2><span class="letter">C</span><span data-html-editable data-feedback-block="c-title">让 agent 数字更醒目</span></h2><span class="badge">AI 优先</span></div>
+<p class="desc" data-html-editable data-feedback-block="c-description">上排用大字显示 3/6，下排用小字显示 CPU。内存、磁盘仍是两根竖条。</p>
+<figure class="figure" data-feedback-object data-feedback-block="layout-c" aria-label="方案 C，大字显示 AI 数字，下排显示 CPU，56 pt">
+<div class="caption"><span>菜单栏实寸</span><span>56 × 18 pt</span></div><div class="macbar"><span class="app-name">LiteGauge</span><button class="native" data-design="c" aria-label="预览方案 C 的点击面板"></button><svg class="sys-icons" viewBox="0 0 40 14" aria-hidden="true"><path d="M1 4Q8-2 15 4M3.5 7Q8 3 12.5 7M6 10Q8 8 10 10" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="currentColor"/><rect x="22" y="3" width="15" height="8" rx="2" stroke="currentColor" fill="none"/><rect x="24" y="5" width="10" height="4" rx=".5" fill="currentColor"/><path d="M39 5v4" stroke="currentColor"/></svg><span class="clock">17:26</span></div>
+<div class="zoom-area"><div class="zoom-render" data-design="c"></div><span class="zoom-label">放大预览 · 4×</span></div><figcaption class="legend"><span>上：AI 工作／总数</span><span>下：CPU</span><span><i></i>内存 / 磁盘</span></figcaption></figure>
+<div class="card-bottom"><span class="tradeoff" data-html-editable data-feedback-block="c-tradeoff">AI 最好读，CPU 数字相对小。</span><button class="choose" data-design="c" aria-pressed="false">选 C</button></div>
+</article>
+<article class="card selected" data-design="d">
+<div class="card-head"><h2><span class="letter">D</span><span data-html-editable data-feedback-block="d-title">资源在左，AI 在右</span></h2><span class="badge">已选定</span></div>
+<p class="desc" data-html-editable data-feedback-block="d-description">CPU、内存、磁盘排在左边，AI 数字独立放右边。四项仍压在同样的宽度里。</p>
+<figure class="figure" data-feedback-object data-feedback-block="layout-d" aria-label="方案 D，资源在左 AI 在右，56 pt">
+<div class="caption"><span>菜单栏实寸</span><span>56 × 18 pt</span></div><div class="macbar"><span class="app-name">LiteGauge</span><button class="native" data-design="d" aria-label="预览方案 D 的点击面板"></button><svg class="sys-icons" viewBox="0 0 40 14" aria-hidden="true"><path d="M1 4Q8-2 15 4M3.5 7Q8 3 12.5 7M6 10Q8 8 10 10" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="currentColor"/><rect x="22" y="3" width="15" height="8" rx="2" stroke="currentColor" fill="none"/><rect x="24" y="5" width="10" height="4" rx=".5" fill="currentColor"/><path d="M39 5v4" stroke="currentColor"/></svg><span class="clock">17:26</span></div>
+<div class="zoom-area"><div class="zoom-render" data-design="d"></div><span class="zoom-label">放大预览 · 4×</span></div><figcaption class="legend"><span>左：CPU</span><span><i></i>内存 / 磁盘</span><span>右：AI 工作／总数</span></figcaption></figure>
+<div class="card-bottom"><span class="tradeoff" data-html-editable data-feedback-block="d-tradeoff">资源各自变色，AI 工作数保持中性。</span><button class="choose" data-design="d" aria-pressed="true">已选 D</button></div>
+</article>
+</section>
+<section class="details" aria-label="点击后的摘要面板">
+<div><h3 data-html-editable data-feedback-block="detail-title">细节留在点击面板里。</h3><p data-html-editable data-feedback-block="detail-description">菜单栏只放当下的工作数字。点开看工作、等待、空闲状态，以及资源的准确数值；完整会话列表继续沿现有入口查看。</p><p class="selection-line" id="selection" aria-live="polite" data-computed>当前选择：D · 资源在左，AI 在右</p></div>
+<div class="popover-demo" data-feedback-object data-feedback-block="popover-example" aria-label="示意点击面板"><h4><span>AI 会话</span><span class="pop-ratio" data-ratio data-tone>3/6</span></h4><div class="status-line"><span>工作 <b data-working>3</b></span><span>等待 <b data-waiting>0</b></span><span>空闲 <b data-idle>3</b></span></div><div class="mini-resource"><span>CPU</span><strong data-cpu data-tone>18%</strong></div><div class="mini-resource"><span>内存</span><strong data-memory data-tone>94% · 压力紧张</strong></div><div class="mini-resource"><span>启动磁盘</span><strong data-disk data-tone>92% · 空间偏少</strong></div><div class="pop-link">查看全部会话 ›</div></div>
+</section>
+<p class="foot" data-html-editable data-feedback-block="scope-note">设计示例，所有数值为模拟数据。CPU 60% 黄、90% 红；内存按系统压力；磁盘超过 90% 黄、97% 起红；AI 保持中性色。实寸以 100% 浏览器缩放、1 CSS px ≈ 1 逻辑 pt 展示。</p>
+<noscript><p>请启用 JavaScript 查看四种菜单栏图形及切换状态。方案说明仍可阅读。</p></noscript>
+</main>
+<div class="dialog-backdrop" id="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="dialog"><div class="dialog-head"><span id="dialog-title">A · 点击面板示意</span><button class="close" id="close-dialog" aria-label="关闭面板">×</button></div><div id="dialog-content"></div></div></div>
+<script>
+(function(){
+  'use strict';
+  var scenarios={normal:{ratio:'3/6',working:3,waiting:0,idle:3,tone:'normal'},all:{ratio:'6/6',working:6,waiting:0,idle:0,tone:'normal'},waiting:{ratio:'0/6',working:0,waiting:3,idle:3,tone:'warning'},idle:{ratio:'0/6',working:0,waiting:0,idle:6,tone:'unknown'},many:{ratio:'12/16',working:12,waiting:0,idle:4,tone:'normal'},partial:{ratio:'3/?',working:3,waiting:0,idle:'?',tone:'warning'},missing:{ratio:'—',working:'—',waiting:'—',idle:'—',tone:'unknown'}};
+  var resourceStates={mixed:{cpu:18,cpuTone:'normal',memory:94,memoryTone:'critical',memoryNote:'压力紧张',disk:92,diskTone:'warning',diskNote:'空间偏少'},normal:{cpu:18,cpuTone:'normal',memory:62,memoryTone:'normal',memoryNote:'压力正常',disk:74,diskTone:'normal',diskNote:'空间充足'},warning:{cpu:72,cpuTone:'warning',memory:88,memoryTone:'warning',memoryNote:'压力升高',disk:92,diskTone:'warning',diskNote:'空间偏少'},critical:{cpu:96,cpuTone:'critical',memory:94,memoryTone:'critical',memoryNote:'压力紧张',disk:99,diskTone:'critical',diskNote:'空间紧张'},missing:{cpu:null,cpuTone:'unknown',memory:null,memoryTone:'unknown',memoryNote:'不可用',disk:null,diskTone:'unknown',diskNote:'不可用'}};
+  var palettes={light:{normal:'#0b7541',warning:'#906009',critical:'#bc3934',unknown:'#626d7b'},dark:{normal:'#54d995',warning:'#f1c451',critical:'#ff7a70',unknown:'#a1abb9'}};
+  var barPalettes={light:{normal:'#22af6c',warning:'#d6a328',critical:'#e05249',unknown:'#8b939e'},dark:palettes.dark};
+  var names={a:'沿用现在的布局',b:'CPU 与 AI 并排',c:'让 agent 数字更醒目',d:'资源在左，AI 在右'};
+  var selected='d',focusBeforeDialog=null;
+  var scenario=document.getElementById('scenario'),resources=document.getElementById('resources'),appearance=document.getElementById('appearance'),zoom=document.getElementById('zoom'),dialog=document.getElementById('preview-dialog');
+  function text(t,x,y,size,width,weight,color){return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+(weight||500)+'" fill="'+(color||'currentColor')+'"'+(width?' textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+t+'</text>';}
+  function bar(x,w,value,color){var fill=value===null?0:Math.round(13*value/100*2)/2;var outline='<rect x="'+(x+.5)+'" y="1.5" width="'+w+'" height="15" rx="1.5" stroke="'+color+'" stroke-opacity=".52" stroke-width=".8" fill="'+color+'" fill-opacity=".09"/>';if(value===null)return outline+'<path d="M'+(x+1.5)+' 9h'+Math.max(1,w-2)+'" stroke="'+color+'" stroke-width=".8"/>';return outline+'<rect x="'+(x+1.5)+'" y="'+(16.5-fill)+'" width="'+Math.max(1,w-2)+'" height="'+fill+'" rx=".55" fill="'+color+'"/>';}
+  function svg(design,state,resource){
+    var colors=palettes[appearance.value]||palettes.light,barColors=barPalettes[appearance.value]||barPalettes.light,ratio=state.ratio,wide=ratio.length>3,parts=[],cpu=resource.cpu===null?'—':resource.cpu+'%',aiColor='currentColor',cpuColor=colors[resource.cpuTone],memoryColor=barColors[resource.memoryTone],diskColor=barColors[resource.diskTone];
+    if(design==='a'){parts.push(text('AI '+ratio,14.5,7.1,6.8,wide?27:0,550,aiColor),text(cpu,14.5,17,10,0,550,cpuColor),bar(32,7,resource.memory,memoryColor),bar(45,7,resource.disk,diskColor));}
+    if(design==='b'){parts.push(text('CPU',10.5,6.2,5.5),text(cpu,10.5,16.5,9,0,550,cpuColor),text('AI',32,6.2,5.5),text(ratio,32,16.5,9.2,wide?21:0,550,aiColor),bar(46,3.5,resource.memory,memoryColor),bar(52,3.5,resource.disk,diskColor));}
+    if(design==='c'){parts.push(text(ratio,14.5,10.1,10.5,wide?27:0,600,aiColor),text('C '+cpu,14.5,17,6.3,0,550,cpuColor),bar(32,7,resource.memory,memoryColor),bar(45,7,resource.disk,diskColor));}
+    if(design==='d'){parts.push(text('CPU',10.5,6.2,5.5),text(cpu,10.5,16.5,9,0,550,cpuColor),bar(23,5,resource.memory,memoryColor),bar(31,5,resource.disk,diskColor),text('AI',46.7,6.2,5.5),text(ratio,46.7,16.5,9.2,wide?17.5:0,550,aiColor));}
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 18" width="56" height="18" aria-hidden="true" style="overflow:visible"><g fill="currentColor" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" style="font-variant-numeric:tabular-nums">'+parts.join('')+'</g></svg>';
+  }
+  function render(){
+    var state=scenarios[scenario.value]||scenarios.normal,resource=resourceStates[resources.value]||resourceStates.mixed;
+    document.querySelectorAll('.native,.zoom-render').forEach(function(el){el.innerHTML=svg(el.dataset.design,state,resource);});
+    document.querySelectorAll('.macbar,.zoom-area').forEach(function(el){el.classList.toggle('dark',appearance.value==='dark');});
+    document.documentElement.style.setProperty('--zoom',zoom.value);
+    document.getElementById('zoom-value').textContent=zoom.value+'×';
+    document.querySelectorAll('.zoom-label').forEach(function(el){el.textContent='放大预览 · '+zoom.value+'×';});
+    document.querySelectorAll('[data-ratio]').forEach(function(el){el.textContent=state.ratio;el.style.color='#30343b';});
+    document.querySelectorAll('[data-working]').forEach(function(el){el.textContent=state.working;});
+    document.querySelectorAll('[data-waiting]').forEach(function(el){el.textContent=state.waiting;});
+    document.querySelectorAll('[data-idle]').forEach(function(el){el.textContent=state.idle;});
+    document.querySelectorAll('[data-cpu]').forEach(function(el){el.textContent=resource.cpu===null?'不可用':resource.cpu+'%';el.style.color=palettes.light[resource.cpuTone];});
+    document.querySelectorAll('[data-memory]').forEach(function(el){el.textContent=resource.memory===null?'不可用':resource.memory+'% · '+resource.memoryNote;el.style.color=palettes.light[resource.memoryTone];});
+    document.querySelectorAll('[data-disk]').forEach(function(el){el.textContent=resource.disk===null?'不可用':resource.disk+'% · '+resource.diskNote;el.style.color=palettes.light[resource.diskTone];});
+  }
+  function choose(id){selected=id;document.querySelectorAll('.card').forEach(function(el){el.classList.toggle('selected',el.dataset.design===id);});document.querySelectorAll('.choose').forEach(function(el){var current=el.dataset.design===id;el.setAttribute('aria-pressed',String(current));el.textContent=(current?'已选 ':'选 ')+el.dataset.design.toUpperCase();});document.getElementById('selection').textContent='当前选择：'+id.toUpperCase()+' · '+names[id];}
+  function openDialog(id){choose(id);focusBeforeDialog=document.activeElement;document.getElementById('dialog-title').textContent=id.toUpperCase()+' · 点击面板示意';document.getElementById('dialog-content').replaceChildren(document.querySelector('.details .popover-demo').cloneNode(true));dialog.classList.add('open');document.getElementById('close-dialog').focus();}
+  function closeDialog(){dialog.classList.remove('open');if(focusBeforeDialog)focusBeforeDialog.focus();}
+  scenario.addEventListener('change',render);resources.addEventListener('change',render);appearance.addEventListener('change',render);zoom.addEventListener('input',render);
+  document.querySelectorAll('.choose').forEach(function(el){el.addEventListener('click',function(){choose(el.dataset.design);});});
+  document.querySelectorAll('.native').forEach(function(el){el.addEventListener('click',function(){openDialog(el.dataset.design);});});
+  document.getElementById('close-dialog').addEventListener('click',closeDialog);dialog.addEventListener('click',function(event){if(event.target===dialog)closeDialog();});
+  document.addEventListener('keydown',function(event){if(dialog.classList.contains('open')&&event.key==='Escape')closeDialog();if(dialog.classList.contains('open')&&event.key==='Tab'){event.preventDefault();document.getElementById('close-dialog').focus();}});
+  render();
+})();
+</script>
+<style id="html-feedback-style">#html-feedback-ui{font:14px/1.5 -apple-system,"PingFang SC",sans-serif;color:#172033;text-align:left;position:relative;z-index:2147480000}
+#html-feedback-ui *{box-sizing:border-box}
+#html-feedback-ui .hf-bar{position:fixed;bottom:12px;right:12px;left:12px;margin:auto;max-width:1040px;padding:10px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 3px 18px #17203322;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#html-feedback-ui button,#html-feedback-ui select{font:inherit;color:#172033;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;cursor:pointer}
+#html-feedback-ui button:hover{background:#e8eef7}
+#html-feedback-ui .hf-saved{font-size:12px;color:#526078}
+#html-feedback-ui .hf-panel{position:fixed;right:12px;top:12px;bottom:86px;width:min(420px,calc(100vw - 24px));overflow:auto;background:#fff;padding:16px;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 4px 24px #17203322}
+#html-feedback-ui [hidden]{display:none!important}
+#html-feedback-ui h2{font-size:18px;margin:0 0 10px}
+#html-feedback-ui .hf-card{border-top:1px solid #dbe1ea;padding:12px 0;display:flex;flex-direction:column;gap:8px}
+#html-feedback-ui textarea{font:inherit;width:100%;min-height:70px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;color:#172033;padding:8px}
+#html-feedback-ui blockquote{margin:0;padding:8px;background:#f1f5f9;font-size:12px;overflow-wrap:anywhere;max-height:100px;overflow:auto}
+[data-feedback-block].hf-active{outline:2px solid #4772bc;outline-offset:3px}
+[data-feedback-block][contenteditable="true"]{outline:1px dashed #96accd;outline-offset:3px;cursor:text}
+@media print{#html-feedback-ui{display:none!important}[data-feedback-block]{outline:none!important}}
+</style>
+<script id="html-feedback-init" type="application/json">{"title": "LiteGauge · 紧凑菜单栏与状态配色", "src": "/Users/tianli/Apps/litegauge/docs/design/agent-menubar-layouts-20261007.source.html", "page_id": "page-38a0da05539b", "native_editor": false, "build": "b8ab2610a80b4bfb"}</script>
+<script id="html-feedback-core">/* Shared annotate-state contract, export and local HTML feedback adapter. No network. */
+(() => {
+  'use strict';
+  if (window.AnnotateFeedback) return;
+  const json = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/--/g, '\\u002d\\u002d');
+  const download = (text, name, type) => {
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], {type: type + ';charset=utf-8'}));
+    a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const pack = (c, round) => {
+    const thread = [...(c.thread || [])];
+    if (c.draft?.trim()) thread.push({who: '我', text: c.draft.trim(), round});
+    const out = {...c, thread}; delete out.draft;
+    return out;
+  };
+  const inlineHtml = source => {
+    const template = document.createElement('template'); template.innerHTML = source;
+    const allowed = new Set(['B','STRONG','I','EM','U','S','DEL','SUP','SUB','CODE','BR','SPAN','A','DIV','P']);
+    const clean = parent => [...parent.childNodes].forEach(n => {
+      if (n.nodeType === 3) return;
+      if (n.nodeType !== 1) { n.remove(); return; }
+      if (!allowed.has(n.tagName)) { n.replaceWith(document.createTextNode(n.textContent)); return; }
+      for (const attr of [...n.attributes]) {
+        const href = attr.value.trim();
+        const safeLink = /^(https?:|mailto:|tel:)/i.test(href) || (!/[\x00-\x20:]/.test(href) && !href.startsWith('\\'));
+        const safe = ['class','id','title','aria-label'].includes(attr.name) || (n.tagName === 'A' && attr.name === 'href' && safeLink);
+        if (!safe) n.removeAttribute(attr.name);
+      }
+      clean(n);
+    });
+    clean(template.content); return template.innerHTML;
+  };
+  const discussion = s => {
+    const comment = c => `- [${c.id} · ${c.st}] ${c.head}\n  定位：${c.page_id || s.page_id || '全文'} / ${c.block_id || '全文'}\n  原文：${c.anchor || ''}\n  意见：${c.body || ''}\n` + (c.thread || []).map(t => `  - ${t.who}（第${t.round || '?'}轮）：${t.text}`).join('\n');
+    return `# 审阅讨论稿：${s.title}\n\n底稿：${s.src || ''}　第 ${s.round} 轮\n\n## 批注与回复\n\n${[...(s.global || []), ...(s.comments || [])].map(comment).join('\n\n')}\n\n## 修改后正文\n\n${s.article_md || ''}\n\n<!-- annotate-state\n${json(s)}\nannotate-state -->\n`;
+  };
+  window.AnnotateFeedback = {json, download, pack, discussion};
+  if (!document.getElementById('html-feedback-init')) return; // deep-review template uses the same core
+  const start = () => {
+    if (document.getElementById('html-feedback-ui')) return;
+    const init = JSON.parse(document.getElementById('html-feedback-init').textContent);
+    const embedded = document.getElementById('html-feedback-state');
+    let state = embedded ? JSON.parse(embedded.textContent) : null;
+    const key = 'annotate:html:' + init.page_id;
+    try { const draft = JSON.parse(localStorage.getItem(key) || 'null');
+      if (draft?.build === init.build && (!state || (draft.updated_at || 0) > (state.updated_at || 0))) state = draft;
+    } catch (_) {}
+    state ||= {title: init.title, src: init.src, round: 1, key: init.page_id, page_id: init.page_id, build: init.build, global: [], comments: [], blocks: {}, seq: 0};
+    state.global ||= []; state.comments ||= []; state.blocks ||= {};
+    const blocks = new Map(); let order = 0;
+    const preferExplicit = !!document.querySelector('[data-html-editable],[data-feedback-block],[data-feedback-object]');
+    const discover = () => {
+    for (const [id, b] of blocks) if (!b.el.isConnected) blocks.delete(id);
+    const explicit = [...document.querySelectorAll('[data-html-editable],[data-feedback-block],[data-feedback-object]')];
+    const semantic = [...document.querySelectorAll('main p,main h1,main h2,main h3,main h4,main li,main blockquote,main td,main th,main figure,article p,article h1,article h2,article h3,article li,article blockquote,article td,article th,article figure')];
+    const candidates = preferExplicit ? explicit : [...new Set([...explicit, ...semantic])];
+    if (!candidates.length && !explicit.length) candidates.push(...document.querySelectorAll('body > p,body > h1,body > h2,body > h3,body > blockquote,body > figure'));
+    const excludes = 'nav,header,footer,form,button,input,select,textarea,script,style,[role="navigation"],[role="toolbar"],[data-feedback-ignore],[data-computed],[data-html-editable="false"]';
+    for (const el of candidates) {
+      if (el.closest(excludes) || el.querySelector('button,input,select,textarea,script,[data-computed]')) continue;
+      if (candidates.some(other => other !== el && el.contains(other))) continue;
+      const id = el.dataset.feedbackBlock || el.id || `block-${++order}`;
+      if (blocks.has(id)) continue;
+      el.dataset.feedbackBlock = id;
+      const nativeOwned = init.native_editor || (el.hasAttribute('contenteditable') && el.getAttribute('contenteditable') !== 'false');
+      const editable = !nativeOwned && !el.matches('figure,svg,canvas,img,[data-feedback-object]') && !el.querySelector('svg,canvas,img,video,iframe');
+      const original = el.textContent;
+      blocks.set(id, {el, editable, nativeOwned, original: state.blocks[id]?.original_text ?? original});
+      if (editable && state.blocks[id]?.changed && state.blocks[id]?.text != null) {
+        if (state.blocks[id].html != null) el.innerHTML = inlineHtml(state.blocks[id].html); else el.textContent = state.blocks[id].text;
+      }
+      if (!nativeOwned) el.setAttribute('contenteditable', 'false');
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    }
+    }; discover();
+    const ui = document.createElement('section'); ui.id = 'html-feedback-ui'; ui.setAttribute('aria-label', '页面编辑与讨论');
+    ui.innerHTML = '<div class="hf-bar"><button data-action="edit">编辑正文</button><button data-action="comment">给当前区块批注</button><button data-action="panel">意见 <span class="hf-count">0</span></button><button data-action="html">另存 HTML</button><button data-action="md">导出讨论稿</button><span class="hf-saved" role="status">阅读模式 · 点正文选择区块</span></div><aside class="hf-panel" hidden><h2>本页意见</h2><p>选中正文后批注；图、节点和计算结果保留原对象，意见交回后由原程序处理。</p><div class="hf-cards"></div><button data-action="close">收起意见</button></aside>';
+    document.body.append(ui);
+    if (init.native_editor) ui.querySelector('[data-action="edit"]').remove();
+    const panel = ui.querySelector('.hf-panel'), cards = ui.querySelector('.hf-cards'), saved = ui.querySelector('.hf-saved');
+    let active = null, selection = '', editing = false;
+    const collect = () => {
+      for (const [id, b] of blocks) state.blocks[id] = {id, kind: b.el.tagName.toLowerCase(), editable: b.editable, original_text: b.original, text: b.el.textContent, changed: b.el.textContent !== b.original, ...(b.editable ? {html: inlineHtml(b.el.innerHTML)} : {})};
+      state.updated_at = Date.now();
+    };
+    const save = () => { collect(); try { localStorage.setItem(key, JSON.stringify(state)); saved.textContent = '本机草稿已保存'; } catch (_) { saved.textContent = '草稿存储不可用，请导出或另存 HTML'; } };
+    const choose = el => {
+      const b = el?.closest?.('[data-feedback-block]');
+      if (!b || !blocks.has(b.dataset.feedbackBlock)) return;
+      for (const {el} of blocks.values()) el.classList.remove('hf-active');
+      if (active !== b.dataset.feedbackBlock) selection = '';
+      active = b.dataset.feedbackBlock; b.classList.add('hf-active');
+    };
+    document.addEventListener('click', e => { if (!ui.contains(e.target)) choose(e.target); });
+    document.addEventListener('focusin', e => { if (!ui.contains(e.target)) choose(e.target); });
+    document.addEventListener('selectionchange', () => {
+      const s = window.getSelection();
+      if (!s?.rangeCount || s.isCollapsed) return;
+      const n = s.anchorNode?.nodeType === 1 ? s.anchorNode : s.anchorNode?.parentElement;
+      choose(n);
+      const b = blocks.get(active);
+      if (b && b.el.contains(s.anchorNode) && b.el.contains(s.focusNode)) selection = s.toString();
+    });
+    document.addEventListener('input', e => { if (e.target.closest?.('[data-feedback-block]') && !ui.contains(e.target)) save(); });
+    document.addEventListener('paste', e => { // text paste only; never introduce event handlers or external HTML
+        if (init.native_editor || !editing || !e.target.closest?.('[data-feedback-block]') || ui.contains(e.target)) return;
+        const el = e.target.closest('[data-feedback-block]');
+        e.preventDefault(); const text = e.clipboardData?.getData('text/plain') || '';
+        const s = getSelection(); if (!s?.rangeCount) return; const r = s.getRangeAt(0);
+        if (!el.contains(r.commonAncestorContainer)) return;
+        r.deleteContents(); const t = document.createTextNode(text); r.insertNode(t); r.setStartAfter(t); r.collapse(true); s.removeAllRanges(); s.addRange(r); save();
+    });
+    document.addEventListener('drop', e => { if (!init.native_editor && editing && e.target.closest?.('[data-feedback-block]')) e.preventDefault(); });
+    let discoveryTimer;
+    new MutationObserver(changes => {
+      if (changes.every(c => ui.contains(c.target))) return;
+      clearTimeout(discoveryTimer); discoveryTimer = setTimeout(() => { discover(); for (const b of blocks.values()) if (b.editable) b.el.setAttribute('contenteditable', String(editing)); }, 80);
+    }).observe(document.body, {childList: true, subtree: true});
+    const button = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn; return b; };
+    const render = () => {
+      cards.replaceChildren(); ui.querySelector('.hf-count').textContent = state.comments.length;
+      for (const c of state.comments) {
+        const card = document.createElement('section'); card.className = 'hf-card'; card.dataset.id = c.id;
+        const locate = button(`${c.block_id || '全文'} · ${c.head}`, () => { const b = blocks.get(c.block_id); if (b) { choose(b.el); b.el.scrollIntoView({block: 'center'}); } });
+        const quote = document.createElement('blockquote'); quote.textContent = c.anchor;
+        const body = document.createElement('textarea'); body.setAttribute('aria-label', '批注内容'); body.value = c.body || ''; body.addEventListener('input', () => { c.body = body.value; save(); });
+        const status = document.createElement('select'); status.setAttribute('aria-label', '讨论状态');
+        for (const value of ['待讨论','同意改','不同意','已改','保留']) { const o = document.createElement('option'); o.value = o.textContent = value; o.selected = value === c.st; status.append(o); }
+        status.onchange = () => { c.st = status.value; save(); };
+        const thread = document.createElement('div'); for (const t of c.thread || []) { const p = document.createElement('p'); p.textContent = `${t.who}：${t.text}`; thread.append(p); }
+        const reply = document.createElement('textarea'); reply.placeholder = '回复 / 下一轮需要处理什么'; reply.setAttribute('aria-label', '回复'); reply.value = c.draft || ''; reply.oninput = () => { c.draft = reply.value; save(); };
+        card.append(locate, quote, body, status, thread, reply, button('删除这条批注', () => { state.comments = state.comments.filter(x => x.id !== c.id); save(); render(); })); cards.append(card);
+      }
+    };
+    const snapshot = () => {
+      collect(); const parts = [...blocks.values()].map(b => b.el.textContent.trim()).filter(Boolean);
+      const engine_state = {};
+      document.querySelectorAll('script[type="application/json"]').forEach((el, i) => {
+        if (el.id.startsWith('html-feedback-')) return;
+        try { engine_state[el.id || `json-${i}`] = JSON.parse(el.textContent); } catch (_) {}
+      });
+      return {...state, article_md: '# ' + state.title + '\n\n' + parts.join('\n\n'), global: state.global.map(c => pack(c, state.round)), comments: state.comments.map(c => pack(c, state.round)), pages: [{id: init.page_id, src: init.src, blocks: Object.values(state.blocks), engine_state}]};
+    };
+    const saveHtml = () => {
+      const exported = snapshot(); const clone = document.documentElement.cloneNode(true);
+      clone.querySelector('#html-feedback-ui')?.remove(); clone.querySelector('#html-feedback-state')?.remove();
+      clone.querySelectorAll('[data-feedback-block]').forEach(el => { if (!blocks.get(el.dataset.feedbackBlock)?.nativeOwned) el.setAttribute('contenteditable', 'false'); el.classList.remove('hf-active'); });
+      // Saved review files can leave the original directory; preserve its relative asset and link base.
+      let base = clone.querySelector('base'); if (!base) { base = document.createElement('base'); clone.querySelector('head')?.append(base); } base.href = document.baseURI;
+      const st = document.createElement('script'); st.id = 'html-feedback-state'; st.type = 'application/json'; st.textContent = json(exported); clone.querySelector('body').append(st);
+      return '<!doctype html>\n' + clone.outerHTML;
+    };
+    ui.addEventListener('mousedown', e => { if (e.target.closest('[data-action="comment"]')) e.preventDefault(); });
+    ui.addEventListener('click', e => {
+      const action = e.target.closest('[data-action]')?.dataset.action;
+      if (action === 'edit') { editing = !editing; for (const b of blocks.values()) if (b.editable) b.el.setAttribute('contenteditable', String(editing)); e.target.textContent = editing ? '返回阅读' : '编辑正文'; saved.textContent = editing ? '编辑正文 · 图与计算对象只收集意见' : '阅读模式'; }
+      if (action === 'panel' || action === 'close') panel.hidden = action === 'close' ? true : !panel.hidden;
+      if (action === 'comment') {
+        const b = blocks.get(active); if (!b) { saved.textContent = '先点选正文、图片或已标记节点'; return; }
+        state.comments.push({id: `u${state.round}_${++state.seq}`, page_id: init.page_id, block_id: active, anchor: selection || b.el.textContent.trim() || b.el.getAttribute('aria-label') || b.el.getAttribute('alt') || active, lv: 'me', head: '我的批注', body: '', st: '待讨论', thread: [], anchored: true}); selection = ''; save(); render(); panel.hidden = false; cards.lastElementChild?.querySelector('textarea')?.focus();
+      }
+      if (action === 'md') download(discussion(snapshot()), `审阅讨论稿_${init.page_id}_r${state.round}.md`, 'text/markdown');
+      if (action === 'html') download(saveHtml(), `${init.page_id}_修改稿.html`, 'text/html');
+    });
+    render();
+    // Read-only inspection/export adapter for deterministic DOM validation and existing host engines.
+    window.AnnotateFeedback.page = {snapshot, saveHtml, pageId: init.page_id};
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
+})();
+</script>
+<div id="cc-session-footer">
+  <div class="row"><span class="label">CC session</span> <code>01a11563-00d7-7992-9efd-65705f0f500b</code></div>
+  <div class="row"><span class="label">Generated</span> <code>2026-10-07T16:39:46+08:00</code></div>
+  <div class="row"><span class="label">CWD</span> <code>/Users/tianli/Apps/litegauge</code></div>
+  <div class="row"><span class="label">HTML path</span> <code>/Users/tianli/Apps/litegauge/docs/design/agent-menubar-layouts-20261007.html</code></div>
+  <div class="row" style="margin-top:8px;color:#8b949e;font-size:11px">
+    Resume: <code>claude -r 01a11563-00d7-7992-9efd-65705f0f500b</code> · 引用本文档某段: 框选文本 → 点 "📋 复制为引用" → 粘到 CC
+  </div>
+</div>
+<div id="cc-quote-tip" title="把选中文本打包成 markdown 引用，含文件路径+锚点+session UUID">📋 复制为引用</div>
+<div id="cc-quote-toast"></div>
+<script>
+(function(){
+  var meta = {
+    session: document.querySelector('meta[name="cc-session"]')?.content || 'unknown',
+    generated: document.querySelector('meta[name="cc-generated"]')?.content || '',
+    cwd: document.querySelector('meta[name="cc-cwd"]')?.content || '',
+    title: document.title,
+    path: location.pathname
+  };
+  var tip = document.getElementById('cc-quote-tip');
+  var toast = document.getElementById('cc-quote-toast');
+  var badge = document.getElementById('cc-session-badge');
+
+  function getNearestAnchor(node){
+    var el = node && node.nodeType === 1 ? node : (node && node.parentElement);
+    while(el && el !== document.body){
+      if(el.id) return '#' + el.id;
+      var prev = el.previousElementSibling;
+      while(prev){
+        if(prev.id) return '#' + prev.id;
+        var nested = prev.querySelector ? prev.querySelector('[id]') : null;
+        if(nested) return '#' + nested.id;
+        prev = prev.previousElementSibling;
+      }
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  function showToast(msg, ok){
+    toast.textContent = msg;
+    toast.style.background = ok ? '#3fb950' : '#f85149';
+    toast.style.color = ok ? '#0d1117' : '#fff';
+    toast.style.display = 'block';
+    setTimeout(function(){ toast.style.display = 'none'; }, 2800);
+  }
+
+  document.addEventListener('mouseup', function(e){
+    if(tip.contains(e.target)) return;
+    setTimeout(function(){
+      var sel = window.getSelection();
+      var text = sel.toString().trim();
+      if(text.length < 3){ tip.style.display = 'none'; return; }
+      var rect = sel.getRangeAt(0).getBoundingClientRect();
+      var top = rect.bottom + window.scrollY + 6;
+      var left = rect.left + window.scrollX + rect.width/2 - 70;
+      tip.style.top = (rect.bottom + 8) + 'px';
+      tip.style.left = Math.max(8, rect.left + rect.width/2 - 70) + 'px';
+      tip.style.display = 'block';
+      tip._text = text;
+      tip._anchor = getNearestAnchor(sel.anchorNode);
+    }, 10);
+  });
+
+  document.addEventListener('mousedown', function(e){
+    if(!tip.contains(e.target)) tip.style.display = 'none';
+  });
+
+  tip.addEventListener('click', async function(){
+    var text = tip._text || '';
+    var anchor = tip._anchor || '';
+    var sidShort = meta.session.slice(0, 8);
+    var quote =
+      '> **[HTML 引用 · CC session `' + sidShort + '`]**\n' +
+      '> 文件: `' + meta.path + anchor + '`\n' +
+      '> 标题: ' + meta.title + '\n' +
+      '> Session: `' + meta.session + '`\n' +
+      '> \n' +
+      '> 选中文本 (' + text.length + ' 字符):\n' +
+      '\n```\n' + text + '\n```\n\n' +
+      '针对以上这段我想：';
+    try {
+      await navigator.clipboard.writeText(quote);
+      showToast('✓ 已复制 ' + text.length + ' 字符（含 session+锚点+文件路径）', true);
+      tip.style.display = 'none';
+      window.getSelection().removeAllRanges();
+    } catch(err) {
+      showToast('✗ 复制失败: ' + err.message, false);
+    }
+  });
+
+  // session UUID 复制
+  var copySid = badge && badge.querySelector('.copy-sid');
+  if(copySid){
+    copySid.addEventListener('click', async function(){
+      try {
+        await navigator.clipboard.writeText(copySid.dataset.sid);
+        showToast('✓ session UUID 已复制', true);
+      } catch(err){ showToast('✗ ' + err.message, false); }
+    });
+  }
+})();</script>
+</body>
+</html>

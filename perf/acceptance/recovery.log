@@ -1,2 +1,3 @@
-sandbox_extension_issue_file_to_process failed for /var/folders/x7/qptxw08j00v__67yzr3gcd000000gp/T//litegauge-accept.Pp2QtL/LiteGauge.app: 1 (Operation not permitted)
+swift-driver version: 1.168.6 Reusing verified current-source build: a54123b07f866266c45bc710837192c5495605392b12199ec973192ae00b90f7
+sandbox_extension_issue_file_to_process failed for /var/folders/6_/r0ygnj7s41g013d21kpwlph80000gp/T//litegauge-accept.kgRcvj/LiteGauge.app: 1 (Operation not permitted)
 非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过

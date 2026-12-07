@@ -86,7 +86,10 @@ enum ResourceActions {
         }
         let apps = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).filter {
             $0.bundleURL?.resolvingSymlinksInPath().path == URL(fileURLWithPath: bundlePath).resolvingSymlinksInPath().path
-                && $0.activationPolicy == .regular && !$0.isTerminated
+                // Menu-bar apps such as Raycast are accessory applications. Their main AppKit
+                // instance supports the same normal termination request as a regular app.
+                // Prohibited XPC services and nested helper bundles remain excluded.
+                && $0.activationPolicy != .prohibited && $0.isFinishedLaunching && !$0.isTerminated
         }
         guard apps.count == 1, let app = apps.first, let (main, _) = NativeProcessReader.identity(app.processIdentifier),
               main.userID == getuid() else { throw ResourceActionError(message: "后台服务或多个应用实例只提供诊断；无法确定唯一可正常退出的应用。") }

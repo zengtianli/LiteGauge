@@ -14,16 +14,43 @@ func save(_ image: NSImage, _ url: URL) throws {
     try rep.representation(using: .png, properties: [:])!.write(to: url)
 }
 
+let captureDelegate = AppDelegate(benchmark: nil)
+let productionPanel = captureDelegate.preparePanelForSnapshot()
+productionPanel.subviews.compactMap { $0 as? NSImageView }.first?.image = NSImage(contentsOfFile: "icon/AppIcon.icns")
+// Stable public sample values; neither local session paths nor the user's policy appear in media.
+productionPanel.setCare(text: "超预算自动处理已关闭", enabled: false)
+productionPanel.subviews.compactMap { $0 as? NSTextField }
+    .first(where: { $0.stringValue == "Air ↔ Mini" })?.stringValue = "Air ↔ Mini · 示例数据"
+let publicSessions = SessionSummary(hosts: [
+    "air": SessionSummary(ok: true, state: "fresh", mainSessions: 5, subagents: 0, working: 1, waiting: 1, idle: 3, unknown: 0),
+    "mini": SessionSummary(ok: true, state: "fresh", mainSessions: 7, subagents: 0, working: 3, waiting: 1, idle: 3, unknown: 0)])
+productionPanel.sessions.update(publicSessions)
+// Independent route examples illustrate the three quality levels; these are not live measurements
+// or a claim that the three transports carried these rates simultaneously.
+let publicRoutes = [
+    PairRouteReading(id: "direct", availability: "available", responseMilliseconds: 83,
+        lane: LinkLane(state: "fresh", bytesPerSecond: 4_200_000,
+            incomingBytesPerSecond: 3_200_000, outgoingBytesPerSecond: 1_000_000, connections: 1)),
+    PairRouteReading(id: "easytier", availability: "available", responseMilliseconds: 180,
+        lane: LinkLane(state: "fresh", bytesPerSecond: 320_000,
+            incomingBytesPerSecond: 160_000, outgoingBytesPerSecond: 160_000, connections: 1)),
+    PairRouteReading(id: "vps", availability: "available", responseMilliseconds: 1570,
+        lane: LinkLane(state: "fresh", bytesPerSecond: 4_200,
+            incomingBytesPerSecond: 2_100, outgoingBytesPerSecond: 2_100, connections: 1))
+]
+let publicLinks = PairLinkReading(state: "fresh", currentRoute: "direct", direct: publicRoutes[0].lane,
+    relay: LinkLane(state: "inactive"), routes: publicRoutes, routeState: "fresh",
+    selectedRoute: "direct", syncRoute: "direct")
 func panel(_ snapshot: MetricsSnapshot) -> NSImage {
-    let view = SummaryView(frame: NSRect(x: 0, y: 0, width: 304, height: 276))
-    view.appearance = NSAppearance(named: .aqua)
+    let view = productionPanel
     view.update(snapshot)
+    view.resources.updateMini(MiniResources(state: "fresh", observedAt: 1791381600, expiresAt: 1791382500,
+        intervalSeconds: 300, cpuPercent: 24, cpuCount: 10, load1m: 2, memoryUsedBytes: 8 * 1_073_741_824,
+        memoryTotalBytes: 16 * 1_073_741_824, memoryPressure: "normal", swapUsedBytes: 0,
+        diskFreeBytes: 1_600_000_000_000, diskTotalBytes: 2_000_000_000_000, diskUsedPercent: 20))
+    view.links.update(publicLinks)
     let image = NSImage(size: view.bounds.size)
-    image.lockFocus()
-    NSColor.windowBackgroundColor.setFill()
-    view.bounds.fill()
-    view.displayIgnoringOpacity(view.bounds, in: NSGraphicsContext.current!)
-    image.unlockFocus()
+    image.addRepresentation(PanelSnapshotRenderer.bitmap(view, appearance: .aqua))
     return image
 }
 
@@ -33,8 +60,10 @@ let fixture = MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 0), cpuPerc
     disk: DiskReading(volume: "/System/Volumes/Data", totalBytes: 500_000_000_000,
         availableBytes: 180_000_000_000, sampledAt: Date(timeIntervalSince1970: 0)), errors: [])
 try save(panel(fixture), out.appendingPathComponent("panel.png"))
-let bar = StatusRenderer.image(cpu: fixture.cpuPercent, memory: fixture.memory?.percent, disk: fixture.disk?.usedPercent)
+let fixturePair = PairResources(local: fixture, mini: productionPanel.resources.mini)
+let bar = StatusRenderer.image(StatusRenderer.Values(mini: fixturePair.mini, sessions: publicSessions, dark: false))
 try save(bar, out.appendingPathComponent("menubar.png"))
+if CommandLine.arguments.contains("--panel-only") { exit(0) }
 
 // Public diagnostic screenshot: deterministic examples, no local process paths or private usage history.
 let exampleApps: [(String, String, UInt64, Double)] = [
@@ -68,7 +97,7 @@ try diagnosticRep.representation(using: .png, properties: [:])!.write(to: out.ap
 if CommandLine.arguments.contains("--diagnosis-only") { exit(0) }
 
 let captions = [
-    ("01 / 菜单栏，一眼读懂", "左侧 CPU 百分比；右侧两根竖条依次表示内存、磁盘已用比例。"),
+    ("01 / 菜单栏，一眼读懂", "Mini 的 CPU、内存、磁盘与 AI，右侧东八区时间。"),
     ("02 / 内存，看数值也看压力", "详情同时显示内存压力和交换空间；占用高不一定代表内存不足。"),
     ("03 / 磁盘，查看剩余容量", "磁盘详情显示剩余空间；日常点击菜单或按 ⌘R 可立即刷新。")
 ]
@@ -94,11 +123,17 @@ for second in 0..<24 {
         (value as NSString).draw(at: NSPoint(x: (1280 - width) / 2, y: y), withAttributes: attrs)
     }
     text("轻仪 LiteGauge · " + captions[second / 8].0, 822, 34)
-    text("同源原生界面离屏演示 · 数值来自本机实时采样", 777, 21, .secondaryLabelColor)
-    let status = StatusRenderer.image(cpu: current.cpuPercent, memory: current.memory?.percent, disk: current.disk?.usedPercent)
-    status.draw(in: NSRect(x: 528, y: 681, width: 224, height: 72))
-    text("56 pt 菜单栏指示器（放大展示）", 644, 18, .secondaryLabelColor)
-    panel(current).draw(in: NSRect(x: 397, y: 184, width: 486, height: 442))
+    text("同源界面离屏演示 · 本机资源实时采样；对端、AI 与连接读数为示例", 777, 21, .secondaryLabelColor)
+    let pair = PairResources(local: current, mini: productionPanel.resources.mini)
+    let status = StatusRenderer.image(StatusRenderer.Values(mini: pair.mini,
+        sessions: productionPanel.sessions.value, dark: false))
+    let statusWidth = StatusRenderer.size.width * 2
+    status.draw(in: NSRect(x: (1280 - statusWidth) / 2, y: 690, width: statusWidth, height: StatusRenderer.size.height * 2))
+    text("菜单栏：Mini 资源与东八区日期时间（放大展示）", 644, 18, .secondaryLabelColor)
+    let detail = panel(current)
+    let detailScale = min(486 / detail.size.width, 442 / detail.size.height)
+    let detailWidth = detail.size.width * detailScale
+    detail.draw(in: NSRect(x: (1280 - detailWidth) / 2, y: 184, width: detailWidth, height: detail.size.height * detailScale))
     text(captions[second / 8].1, 102, 25)
     text("本片展示数据和界面；安装与菜单操作请按网页教程完成。", 59, 19, .secondaryLabelColor)
     image.unlockFocus()
@@ -108,4 +143,4 @@ let encoder = JSONEncoder()
 encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 encoder.dateEncodingStrategy = .iso8601
 try encoder.encode(samples).write(to: out.appendingPathComponent("samples.json"))
-print("Captured 24 seconds using production SummaryView, StatusRenderer, and MetricsSampler")
+print("Captured 24 seconds using production GaugePanelView, StatusRenderer, and MetricsSampler")

@@ -5,14 +5,14 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-01T10:39:03.899697+08:00",
-  "finished_at": "2026-10-01T10:39:04.208595+08:00",
-  "input_sha256": "4d46f0f5a775789ca728058533c79b758d16a9a9851c0e1c72428f5362f8293a",
-  "log": "perf/acceptance/cli_entry.log",
-  "log_sha256": "3ecd5182a599d27020dcd8dc504b5e857820c22a79601a4d1e9d944ac6397954",
-  "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.1.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+  "started_at": "2026-10-09T17:50:41.632152+08:00",
+  "finished_at": "2026-10-09T17:50:41.756218+08:00",
+  "input_sha256": "0af536785f1d06f30834e266c2e81136038ff4f577443b6de854287b9a0c9616",
+  "log": "perf/acceptance/run-w7b887sp/cli_entry.log",
+  "log_sha256": "02b37a3357794bf5485033eec2def8e88061641462c3b5c451e163583646b64d",
+  "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
   "detail": {
-    "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.1.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+    "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
     "passed": true,
     "commands": [
       "litegauge"
@@ -21,7 +21,7 @@
     "host_app": "/Applications/LiteGauge.app",
     "target": "/Applications/LiteGauge.app/Contents/MacOS/LiteGauge",
     "inside_app": true,
-    "help_summary": "轻仪 LiteGauge 0.1.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+    "help_summary": "轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
     "entries": [
       {
         "command": "litegauge",
@@ -30,9 +30,15 @@
         "inside_app": true,
         "executable": true,
         "exit_code": 0,
-        "summary": "轻仪 LiteGauge 0.1.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+        "summary": "轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
         "error": null
       }
     ]
-  }
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/cli_entry/20261009T175041631436+0800-wfd2y0d8",
+    "manifest_sha256": "287283afb74fd4abaa2eaedee935b600277a49c7ac7c871f58f63ed001b0035a"
+  },
+  "run_id": "run-w7b887sp",
+  "evidence_file": "perf/acceptance/run-w7b887sp/cli_entry.json"
 }

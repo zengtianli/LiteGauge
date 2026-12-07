@@ -1,1 +1,10 @@
+swift-driver version: 1.168.6 swift-driver version: 1.168.6 ld: warning: search path '/opt/homebrew/opt/llvm/lib' not found
+PASS 348 checks
+Lifecycle sources distributed: /Users/tianli/Apps/litegauge/Sources
+ld: warning: search path '/opt/homebrew/opt/llvm/lib' not found
+build/LiteGauge.app: replacing existing signature
+LiteGauge 0.6.2
+Built: /Users/tianli/Apps/litegauge/build/LiteGauge.app
+具体建议与统一处理预览 4/4 项通过（未操作应用）
+资源诊断/动作身份核验 4/4 项通过
 当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过

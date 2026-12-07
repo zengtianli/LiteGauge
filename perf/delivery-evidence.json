@@ -5,102 +5,112 @@
       "result": "passed",
       "scope": "promo_ui",
       "method": "ui_automation",
-      "checked_at": "2026-10-01T14:13:59.071768+08:00",
-      "input_sha256": "f7f833f10cd4e1a2e77348180a32a82ba54a822eadcab3cddf0fb03cf7ce47d2",
-      "evidence": "perf/acceptance/homepage_desktop.json",
-      "evidence_sha256": "082350d664acb6ab8ab31f40227a8f66128204a2889df270c7e1d7bb0ff595c4",
+      "checked_at": "2026-10-09T21:01:34.436107+08:00",
+      "input_sha256": "5aba859d1b401c2e2cb1acf67edc1febb0b3a846262bb7120d5fc959c11ea0bb",
+      "evidence": "perf/acceptance/run-p04fpi1u/homepage_desktop.json",
+      "evidence_sha256": "21302f00b6c71f300144ba0f7d08c3676a711e99e569f65fd1a68301c88093c1",
       "detail": "builtin:homepage_desktop：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport desktop → desktop 1440px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，4 张图片全部加载"
     },
     "homepage_mobile": {
       "result": "passed",
       "scope": "promo_ui",
       "method": "ui_automation",
-      "checked_at": "2026-10-01T14:13:59.076456+08:00",
-      "input_sha256": "f7f833f10cd4e1a2e77348180a32a82ba54a822eadcab3cddf0fb03cf7ce47d2",
-      "evidence": "perf/acceptance/homepage_mobile.json",
-      "evidence_sha256": "987a1c942474185e3f8e684efb167d409808716826c3877b308983e944598e8f",
-      "detail": "builtin:homepage_mobile：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport mobile → mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，4 张图片全部加载"
+      "checked_at": "2026-10-09T20:34:12.786037+08:00",
+      "input_sha256": "5aba859d1b401c2e2cb1acf67edc1febb0b3a846262bb7120d5fc959c11ea0bb",
+      "evidence": "perf/acceptance/run-w4s3h4q0/homepage_mobile.json",
+      "evidence_sha256": "e1efd56d62590499f3b168cea8a549bbdf00bab2a7fea93016987d3f2c9cb665",
+      "detail": "builtin:homepage_mobile：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport mobile → mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，5 张图片全部加载"
     },
     "media_playback": {
       "result": "passed",
       "scope": "media",
       "method": "ui_automation",
-      "checked_at": "2026-10-01T10:39:03.896372+08:00",
-      "input_sha256": "71a588f35fda003c490dc3c98973866b337447153676eb982eb8d7c954c1d579",
-      "evidence": "perf/acceptance/media_playback.json",
-      "evidence_sha256": "5aa004d41ccfb51c95f0ca64e2985314b246e65297d1191dcd88d295906ef91a",
-      "detail": "builtin:media_playback：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/media_playback.py → 1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.1/24s）"
+      "checked_at": "2026-10-09T17:55:28.941186+08:00",
+      "input_sha256": "0eefd95c22ec67e4b7dc64c3d4e6bdf16d513d0b2b9e5300fd64eb39e7ae6f4b",
+      "evidence": "perf/acceptance/run-gvu1zxcb/media_playback.json",
+      "evidence_sha256": "7de37167b5b55fca37efbb9514b9f14097b0f2c3708f6dd44f5d2edd697e24f5",
+      "detail": "builtin:media_playback：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/media_playback.py → 1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.0/24s）"
     },
     "installed_icon": {
       "result": "passed",
       "scope": "installed_icon",
       "method": "ui_automation",
-      "checked_at": "2026-10-01T10:38:49.898836+08:00",
+      "checked_at": "2026-10-09T17:41:01.635312+08:00",
       "input_sha256": "cb805e2771334242870ab2c3b94839faf85376dfbfd172c07d1912783c92e40e",
-      "evidence": "perf/acceptance/installed_icon.json",
-      "evidence_sha256": "34ec564021b3a796903a180b2041e34f8979bf52af4863531eead8eac25547d1",
-      "detail": "builtin:installed_icon：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/installed_icon.py → 系统实际显示的装机图标与源图标一致（LiteGauge.app 0.1.2 (3)：256px 均差 5.3 超差 0.00%，512px 均差 7.42 超差 0.07%；macOS 27.2.0，离屏读取）"
+      "evidence": "perf/acceptance/run-o1pfgdzf/installed_icon.json",
+      "evidence_sha256": "9ded196f68475361177d140e43fa5b57a3d1847ee9c9919d8143df0f5bb1e943",
+      "detail": "builtin:installed_icon：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/installed_icon.py → 系统实际显示的装机图标与源图标一致（LiteGauge.app 0.6.2 (22)：256px 均差 5.27 超差 0.00%，512px 均差 7.42 超差 0.07%；macOS 27.0.0，离屏读取）"
     },
     "functionality": {
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-10-01T10:39:12.247579+08:00",
-      "input_sha256": "805da561764e5001a31f438131ffee93fcb036fa32157d5f57d4cf726478eb08",
-      "evidence": "perf/acceptance/functionality.json",
-      "evidence_sha256": "5aabfe0511e9a1ee59266d21bd76664f799fc8961d79d371083e39b55e4c9caa",
+      "checked_at": "2026-10-09T17:41:54.800147+08:00",
+      "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
+      "evidence": "perf/acceptance/run-9tkksaf3/functionality.json",
+      "evidence_sha256": "70fa26381d2632c7424dedbc922c14cd12fcebc7c2044be8a6a96534750698ba",
       "detail": "sop.accept：bash scripts/accept/functionality.sh → 当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过"
     },
     "recovery": {
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-10-01T10:38:47.614098+08:00",
-      "input_sha256": "805da561764e5001a31f438131ffee93fcb036fa32157d5f57d4cf726478eb08",
-      "evidence": "perf/acceptance/recovery.json",
-      "evidence_sha256": "5fa5eb4840cb652d725d585959b873b1cf4d31a36db9eeca04ddcd24621fbc30",
+      "checked_at": "2026-10-09T17:43:57.776966+08:00",
+      "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
+      "evidence": "perf/acceptance/run-to19bzhx/recovery.json",
+      "evidence_sha256": "2eece7941292ee49f8251ab4807ab0c9b893bac5dd1d578f338c1071f59e9686",
       "detail": "sop.accept：bash scripts/accept/recovery.sh → 非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过"
     },
     "privacy": {
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-10-01T10:39:54.227655+08:00",
-      "input_sha256": "805da561764e5001a31f438131ffee93fcb036fa32157d5f57d4cf726478eb08",
-      "evidence": "perf/acceptance/privacy.json",
-      "evidence_sha256": "84e63e1fc90a0212331350eb90441b5559359a49da58d85c3a85999502cad358",
-      "detail": "sop.accept：bash scripts/accept/privacy.sh → 隐私边界 8/8 项通过（运行实例无网络套接字）"
+      "checked_at": "2026-10-09T17:43:24.909464+08:00",
+      "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
+      "evidence": "perf/acceptance/run-1knut6ww/privacy.json",
+      "evidence_sha256": "a71f9bb71c9e16ff937965bd232697bb06e30895e15b16e28a008dfe9ded40f1",
+      "detail": "sop.accept：bash scripts/accept/privacy.sh → 隐私边界 6/6 项通过（运行实例无网络套接字）"
     },
     "icon_review": {
       "result": "passed",
       "scope": "icon",
       "method": "ui_automation",
-      "checked_at": "2026-10-01T10:38:48.515339+08:00",
+      "checked_at": "2026-10-09T17:40:28.439186+08:00",
       "input_sha256": "86e77dbb32d5e4400568b038b5225c4932001114980da632936c9d898e779850",
-      "evidence": "perf/acceptance/icon_review.json",
-      "evidence_sha256": "286f51c8b3767f119a26ceb9467593887cacc81248cd0dda841c01526f6ad771",
+      "evidence": "perf/acceptance/run-y7z5ehxv/icon_review.json",
+      "evidence_sha256": "c54f079cd28a8eb540c43d4e7ec0c1ed5916bfba4103116a0cd09812df581917",
       "detail": "builtin:icon_review：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/icon_review.py → 机器审阅：尺寸齐全、非空白（16–1024 px 共 10 个表示，浅色/深色底拼图已存）"
     },
     "native_ui": {
       "result": "passed",
       "scope": "ui",
       "method": "ui_automation",
-      "checked_at": "2026-10-01T10:41:34.065951+08:00",
-      "input_sha256": "d8f112b033b506627ae1917248e2f341ec5f33c292e2b3f7321f3d2e4aecf0f6",
-      "evidence": "perf/acceptance/native_ui.json",
-      "evidence_sha256": "b8738a5b7453a215fd80d07130e2c7bed3a100e32ba6126054263e50fa3ac981",
-      "detail": "sop.accept：bash scripts/accept/native_ui.sh → 进程内离屏界面自检 12/12 项通过（当前源码构建，可执行 7de9de4ba7ab）"
+      "checked_at": "2026-10-09T17:48:27.561290+08:00",
+      "input_sha256": "42a6521f1edc79f8a8f51a04680a9d250661f7c6bb8dc1616c1cc55b23ef16de",
+      "evidence": "perf/acceptance/run-lc76k0bw/native_ui.json",
+      "evidence_sha256": "7d77d4e76094f722ae881b990d299db4daa5cbd38c79df72ebe25f3cc5d08e5d",
+      "detail": "sop.accept：bash scripts/accept/native_ui.sh → 进程内离屏界面自检 131/131 项通过（当前源码构建，可执行 37c4c773abbb）"
     },
     "cli_entry": {
       "result": "passed",
       "scope": "cli_entry",
       "method": "real_product",
-      "checked_at": "2026-10-01T10:39:04.208595+08:00",
-      "input_sha256": "4d46f0f5a775789ca728058533c79b758d16a9a9851c0e1c72428f5362f8293a",
-      "evidence": "perf/acceptance/cli_entry.json",
-      "evidence_sha256": "a2b05265590d75f4cfc5523e70576a5a18d3d58d4f57d5af35a440282e0ebed4",
-      "detail": "builtin:cli_entry：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py → 命令行在 App 里：litegauge — 轻仪 LiteGauge 0.1.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）"
+      "checked_at": "2026-10-09T17:50:41.756218+08:00",
+      "input_sha256": "0af536785f1d06f30834e266c2e81136038ff4f577443b6de854287b9a0c9616",
+      "evidence": "perf/acceptance/run-w7b887sp/cli_entry.json",
+      "evidence_sha256": "9179f5f1cf9292c65f4169316a5c08f0945e21c7521668b195edb480222e95fb",
+      "detail": "builtin:cli_entry：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py → 命令行在 App 里：litegauge — 轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）"
+    },
+    "agent_cli": {
+      "result": "passed",
+      "scope": "agent_cli",
+      "method": "real_product",
+      "checked_at": "2026-10-09T17:50:43.748400+08:00",
+      "input_sha256": "9f941cacb8ae33f6c924e1bb5173f874d28255bcd2fa86cea8389dd4845b580c",
+      "evidence": "perf/acceptance/run-nwu0h0qh/agent_cli.json",
+      "evidence_sha256": "8bd4716a5e93088ffa49ea7cc70e2272fc120efece3fa4f864e74eecdaf8968b",
+      "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 40 项：命令 37 项，只能真人或只在窗口 3 项，暂缺 0 项；读回 litegauge care status"
     }
   },
-  "updated_at": "2026-10-01T14:13:59.089145+08:00"
+  "updated_at": "2026-10-09T21:01:34.444739+08:00"
 }

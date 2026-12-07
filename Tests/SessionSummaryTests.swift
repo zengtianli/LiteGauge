@@ -1,0 +1,113 @@
+import Foundation
+
+func runSessionSummaryTests(_ check: (Bool, String) -> Void) {
+    let now = Date(timeIntervalSince1970: 1100)
+    func cache(_ changed: [String: Any] = [:], counts: [String: Any] = [:]) -> Data {
+        var summary: [String: Any] = ["main_sessions": 5, "subagents": 7, "known_main_sessions": 5, "known_subagents": 7,
+                                     "working": 2, "waiting": 1, "idle": 1, "unknown": 1]
+        summary.merge(counts) { _, value in value }
+        var object: [String: Any] = ["schema": 1, "ok": true, "observed_at": 1000, "expires_at": 1120, "summary": summary]
+        object.merge(changed) { _, value in value }
+        return try! JSONSerialization.data(withJSONObject: object)
+    }
+    let fresh = SessionSummary.decode(cache(), now: now)
+    check(fresh.ok && fresh.mainSessions == 5 && fresh.subagents == 7 && fresh.working == 2 && fresh.unknown == 1,
+          "sessions: primary and child counts remain separate; unknown is a real state")
+    check(fresh.menuBarRatio == "2/5", "sessions: menu-bar ratio counts main sessions without adding children")
+    check(SessionSummary.decode(cache(), now: Date(timeIntervalSince1970: 1120)).ok
+          && SessionSummary.decode(cache(), now: Date(timeIntervalSince1970: 1120.001)).state == "stale",
+          "sessions: actual expires_at is inclusive; no invented TTL")
+    check(SessionSummary.decode(cache(["expires_at": 1101]), now: now).ok
+          && SessionSummary.decode(cache(["expires_at": 1099]), now: now).mainSessions == nil,
+          "sessions: changing the producer TTL changes freshness and clears stale counts")
+    check(SessionSummary.decode(cache(["observed_at": 1101]), now: now).state == "invalid",
+          "sessions: future timestamps never masquerade as current observations")
+    let partial = SessionSummary.decode(cache(["ok": false], counts: ["main_sessions": NSNull(), "subagents": NSNull()]), now: now)
+    check(!partial.ok && partial.state == "partial" && partial.mainSessions == nil && partial.knownMainSessions == 5 && partial.knownSubagents == 7,
+          "sessions: incomplete coverage keeps known counts but total remains unknown")
+    check(partial.menuBarRatio == "2/?", "sessions: incomplete coverage never puts the observed lower bound in the denominator")
+    check(SessionSummary.decode(cache(), now: Date(timeIntervalSince1970: 1121)).menuBarRatio == "—"
+          && SessionSummary().menuBarRatio == "—", "sessions: stale or missing cache clears the menu-bar ratio")
+    check(SessionSummary.decode(cache(["ok": false]), now: now).mainSessions == nil,
+          "sessions: ok false never proves a total even if a producer supplied one")
+    for (name, data) in [
+        ("broken", Data("{".utf8)), ("unsupported", cache(["schema": 2])), ("missing expiry", cache(["expires_at": NSNull()])),
+        ("negative", cache(counts: ["waiting": -1])), ("overflow", cache(counts: ["working": Int.max])),
+        ("fractional", cache(counts: ["main_sessions": 1.2])), ("null state", cache(counts: ["unknown": NSNull()])),
+        ("inconsistent", cache(counts: ["main_sessions": 4])), ("oversized", Data(repeating: 32, count: SessionSummary.maximumBytes + 1))
+    ] {
+        let value = SessionSummary.decode(data, now: now)
+        check(!value.ok && value.mainSessions == nil && value.subagents == nil, "sessions: \(name) is unknown, never zero")
+    }
+    let zero = SessionSummary.decode(cache(counts: ["main_sessions": 0, "subagents": 0, "known_main_sessions": 0, "known_subagents": 0,
+                                                  "working": 0, "waiting": 0, "idle": 0, "unknown": 0]), now: now)
+    check(zero.ok && zero.mainSessions == 0 && zero.subagents == 0, "sessions: genuinely observed zero remains zero")
+    check(zero.menuBarRatio == "0/0", "sessions: zero and an unavailable total remain distinct")
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("litegauge-sessions-\(UUID().uuidString)")
+    try! FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let file = root.appendingPathComponent("summary.json")
+    check(SessionSummary.read(at: file, now: now).state == "missing", "sessions: no cache is missing")
+    try! cache().write(to: file)
+    let before = try! Data(contentsOf: file)
+    check(SessionSummary.read(at: file, now: now).ok && (try! Data(contentsOf: file)) == before,
+          "sessions: bounded file read leaves owner cache unchanged")
+    try! Data(repeating: 32, count: SessionSummary.maximumBytes + 1).write(to: file)
+    check(SessionSummary.read(at: file, now: now).state == "invalid", "sessions: file read is bounded")
+    let json = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(SessionSummary())) as! [String: Any]
+    check(json["mainSessions"] is NSNull && json["subagents"] is NSNull && json["working"] is NSNull,
+          "sessions: machine output emits explicit nulls for absent data")
+    check(json["menuBarRatio"] as? String == "—", "sessions: CLI exports the same compact representation")
+    let words = SessionSummaryWords()
+    check(words.lines(fresh)[0].contains("5") && words.lines(fresh)[2].contains("7")
+          && words.lines(SessionSummary())[0].contains("未知") && words.lines(partial)[2].contains("已核主会话 5"),
+          "sessions: GUI and CLI text consume exactly the same counts")
+    let changed = SessionSummaryWords(data: Data(#"{"title":"会话 {main}","stale":"稍后刷新"}"#.utf8))
+    check(changed.lines(fresh)[0] == "会话 5" && changed["stale"] == "稍后刷新", "sessions: a wording key changes without rebuilding")
+    check(SessionSummaryWords(data: Data(#"{"title":"","stale":"替换"}"#.utf8))["stale"] == words["stale"],
+          "sessions: invalid wording falls back as a whole")
+    check((try? CLI.parse(["sessions", "status", "--json"], invokedAs: "litegauge").get()) == .sessions(json: true, open: false, dryRun: false)
+          && (try? CLI.parse(["sessions", "open", "--dry-run"], invokedAs: "litegauge").get()) == .sessions(json: false, open: true, dryRun: true),
+          "sessions: explicit query and navigation commands parse")
+    check([[], ["refresh"], ["status", "--dry-run"], ["open", "--yes"]].allSatisfy {
+        if case .failure = CLI.parse(["sessions"] + $0, invokedAs: "litegauge") { return true }; return false
+    }, "sessions: wrong commands and flags are rejected")
+    func pair(_ airExpiry: Double = 1120, _ miniExpiry: Double = 1120,
+              changedAir: [String: Any] = [:], changedMini: [String: Any] = [:]) -> Data {
+        var root = try! JSONSerialization.jsonObject(with: cache(["expires_at": min(airExpiry, miniExpiry)])) as! [String: Any]
+        var air = try! JSONSerialization.jsonObject(with: cache(["expires_at": airExpiry])) as! [String: Any]
+        var mini = try! JSONSerialization.jsonObject(with: cache(["expires_at": miniExpiry])) as! [String: Any]
+        air["role"] = "air"; mini["role"] = "mini"
+        air.merge(changedAir) { _, updated in updated }; mini.merge(changedMini) { _, updated in updated }
+        root["hosts"] = [air, mini]
+        return try! JSONSerialization.data(withJSONObject: root)
+    }
+    let both = SessionSummary.decode(pair(), now: now)
+    check(both.forHost("air").menuBarRatio == "2/5" && both.forHost("mini").menuBarRatio == "2/5",
+          "dual AI: two independent host counts never copy the aggregate")
+    let airOffline = SessionSummary.decode(pair(1099, 1120), now: now)
+    check(airOffline.forHost("air").menuBarRatio == "—" && airOffline.forHost("mini").ok,
+          "dual AI: expired Air leaves Mini fresh even when aggregate expiry is old")
+    let miniOffline = SessionSummary.decode(pair(1120, 1099), now: now)
+    check(miniOffline.forHost("mini").menuBarRatio == "—" && miniOffline.forHost("air").ok,
+          "dual AI: expired Mini leaves Air fresh")
+    check(SessionSummary.decode(pair(1099, 1099), now: now).hosts.values.allSatisfy { $0.working == nil },
+          "dual AI: both unavailable slots remain present and clear old counts")
+    let brokenHost = SessionSummary.decode(pair(changedAir: ["summary": "broken"]), now: now)
+    check(brokenHost.forHost("air").state == "invalid" && brokenHost.forHost("mini").ok,
+          "dual AI: corrupt Air cannot clear valid Mini")
+    let partialCounts = try! JSONSerialization.jsonObject(with: cache(["ok": false], counts: ["main_sessions": NSNull(), "subagents": NSNull()])) as! [String: Any]
+    let ownPartial = SessionSummary.decode(pair(changedMini: ["ok": false, "summary": partialCounts["summary"]!]), now: now)
+    check(ownPartial.forHost("mini").menuBarRatio == "2/?" && ownPartial.forHost("air").menuBarRatio == "2/5",
+          "dual AI: partial denominator is unknown only for its own host")
+    check(SessionSummary.decode(cache(), now: now).forHost("air").menuBarRatio == "—",
+          "dual AI: legacy aggregate cannot masquerade as either host")
+    let unavailable = SessionSummary.decode(pair(changedMini: ["ok": false, "observed_at": NSNull(), "expires_at": NSNull()]), now: now)
+    check(unavailable.forHost("mini").state == "unavailable" && unavailable.forHost("air").ok,
+          "dual AI: unobserved peer is unavailable, not zero or a format error")
+    let pairJSON = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(PairSessionSummary(both))) as! [String: Any]
+    check(pairJSON["mainSessions"] == nil && (pairJSON["hosts"] as? [String: Any])?.count == 2,
+          "dual AI: CLI exports only each host, without aggregate AI")
+    check(MacRole.local(home: root, hostname: "Example-Mini.local") == "mini"
+          && MacRole.local(home: root, hostname: "Example-Air.local") == "air", "dual Mac: deterministic role fallback")
+}

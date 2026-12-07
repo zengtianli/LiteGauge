@@ -2,55 +2,208 @@ import AppKit
 import CoreText
 
 enum StatusRenderer {
-    static let size = NSSize(width: 56, height: 18)
-    private static let labelFont = NSFont.systemFont(ofSize: 6.5, weight: .medium)
-    private static let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .medium)
+    /// 2026-10-25: Mini resources, then a second clock in UTC+8 sized like the system menu-bar clock
+    /// ("Mon Oct 26 9:44 AM"); routes stay in the panel. 2026-10-26: Air group and clock are policy switches.
+    static let resourceWidth: CGFloat = 56
+    private static let clockTagFont = NSFont.systemFont(ofSize: 9, weight: .medium)
+    private static let clockFont = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .regular)
+    static let clockTag = "UTC+8"
+    private static let clockFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Asia/Shanghai")
+        formatter.dateFormat = "EEE MMM d h:mm a"
+        return formatter
+    }()
+    static func clockText(_ date: Date) -> String { clockFormatter.string(from: date) }
+    private static func textWidth(_ text: String, _ font: NSFont) -> CGFloat {
+        ceil((text as NSString).size(withAttributes: [.font: font]).width)
+    }
+    private static let clockTagWidth = textWidth(clockTag, clockTagFont)
+    /// Fixed width: the widest weekday × month with two-digit day and hour, so the item never jumps.
+    static let clockWidth: CGFloat = {
+        var widest: CGFloat = 0
+        for day in clockFormatter.shortWeekdaySymbols {
+            for month in clockFormatter.shortMonthSymbols {
+                let sample: String = "\(day) \(month) 28 12:44 PM"
+                widest = max(widest, textWidth(sample, clockFont))
+            }
+        }
+        return clockTagWidth + 4 + widest + 2
+    }()
+    /// Default layout (Mini + clock); the live width follows the switches through size(for:).
+    static let size = NSSize(width: resourceWidth + 4 + clockWidth, height: 18)
+    static func size(for values: Values) -> NSSize {
+        NSSize(width: (values.air == nil ? 0 : 60) + resourceWidth + (values.clock == nil ? 0 : 4 + clockWidth), height: 18)
+    }
+    private static let labelFont = NSFont.systemFont(ofSize: 5.5, weight: .medium)
+    private static let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .medium)
 
-    // Send a prepared template bitmap to AppKit; each menu-bar replica can reuse it.
-    static func image(cpu: Double?, memory: Double?, disk: Double?) -> NSImage {
-        let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 112, pixelsHigh: 36,
+    /// Only visible changes produce another bitmap: rounded text, half-point fills, levels, ratio and appearance.
+    struct Group: Equatable {
+        let cpuText: String
+        let memorySteps: Int?
+        let diskSteps: Int?
+        let cpuLevel: MetricLevel?
+        let memoryLevel: MetricLevel?
+        let diskLevel: MetricLevel?
+        let ratio: String
+        init(resources: MiniResources, sessions: SessionSummary) {
+            cpuText = MetricFormat.percent(resources.cpuPercent)
+            func steps(_ percent: Double?) -> Int? {
+                guard let percent, percent.isFinite else { return nil }
+                return Int((13 * min(100, max(0, percent)) * 2 / 100).rounded())
+            }
+            memorySteps = steps(resources.memoryPercent)
+            diskSteps = steps(resources.diskUsedPercent)
+            cpuLevel = resources.cpuLevel
+            memoryLevel = resources.memoryLevel
+            diskLevel = resources.diskLevel
+            ratio = sessions.menuBarRatio
+        }
+    }
+    struct Values: Equatable {
+        let air: Group?
+        let mini: Group
+        let clock: String?
+        let dark: Bool
+        var ratio: String { mini.ratio }
+        /// air nil = Air group hidden; showsClock false = no clock.
+        init(air: MiniResources? = nil, mini: MiniResources, sessions: SessionSummary, dark: Bool,
+             showsClock: Bool = true, now: Date = Date()) {
+            self.air = air.map { Group(resources: $0, sessions: sessions.forHost("air")) }
+            self.mini = Group(resources: mini, sessions: sessions.forHost("mini"))
+            clock = showsClock ? StatusRenderer.clockText(now) : nil
+            self.dark = dark
+        }
+        /// Explicit one-machine fixture helper; production reads the Mini slot above.
+        init(snapshot: MetricsSnapshot?, sessions: SessionSummary, dark: Bool, now: Date = Date()) {
+            self.init(mini: .local(snapshot), sessions: SessionSummary(hosts: ["mini": sessions]), dark: dark, now: now)
+        }
+    }
+
+    static func isDark(_ appearance: NSAppearance) -> Bool {
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    }
+
+    static func color(_ level: MetricLevel?, dark: Bool, fill: Bool = false) -> NSColor {
+        let rgb: UInt32
+        switch (level, dark, fill) {
+        case (.normal?, false, false): rgb = 0x0b7541
+        case (.normal?, false, true): rgb = 0x22af6c
+        case (.warning?, false, false): rgb = 0x906009
+        case (.warning?, false, true): rgb = 0xd6a328
+        case (.critical?, false, false): rgb = 0xbc3934
+        case (.critical?, false, true): rgb = 0xe05249
+        case (.normal?, true, _): rgb = 0x54d995
+        case (.warning?, true, _): rgb = 0xf1c451
+        case (.critical?, true, _): rgb = 0xff7a70
+        case (nil, true, _): rgb = 0xa1abb9
+        case (nil, false, _): rgb = fill ? 0x8b939e : 0x626d7b
+        }
+        return NSColor(srgbRed: CGFloat((rgb >> 16) & 255) / 255,
+                       green: CGFloat((rgb >> 8) & 255) / 255,
+                       blue: CGFloat(rgb & 255) / 255, alpha: 1)
+    }
+
+    // Prepared colour bitmap: menu-bar replicas reuse it without invoking a drawing handler.
+    static func image(_ values: Values) -> NSImage {
+        let size = size(for: values)
+        let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2), pixelsHigh: 36,
             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
             colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
         bitmap.size = size
         let context = NSGraphicsContext(bitmapImageRep: bitmap)!.cgContext
         // NSGraphicsContext already applies bitmap.size's 2× backing scale.
-        draw(cpu: cpu, memory: memory, disk: disk, in: context, color: .black)
+        draw(values, in: context)
         let image = NSImage(size: size)
         image.addRepresentation(bitmap)
-        image.isTemplate = true
+        image.isTemplate = false
         return image
     }
 
-    static func draw(cpu: Double?, memory: Double?, disk: Double?, in context: CGContext, color: NSColor) {
-        func centeredText(_ text: String, font: NSFont, baseline: CGFloat) {
-            let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
-                .font: font, .foregroundColor: color]))
+    static func image(snapshot: MetricsSnapshot?, sessions: SessionSummary, dark: Bool = false) -> NSImage {
+        image(Values(snapshot: snapshot, sessions: sessions, dark: dark))
+    }
+
+    static func draw(_ values: Values, in context: CGContext) {
+        let neutral = values.dark ? NSColor(white: 0.96, alpha: 1) : NSColor(white: 0.12, alpha: 1)
+        func centeredLine(_ line: CTLine, baseline: CGFloat, center: CGFloat, width availableWidth: CGFloat) {
             let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
             context.saveGState()
-            let scale = min(1, 29 / max(1, width))
-            context.translateBy(x: (29 - width * scale) / 2, y: baseline)
+            let scale = min(1, availableWidth / max(1, width))
+            context.translateBy(x: center - width * scale / 2, y: baseline)
             context.scaleBy(x: scale, y: 1)
             context.textPosition = .zero
             CTLineDraw(line, context)
             context.restoreGState()
         }
-        func bar(_ value: Double?, x: CGFloat) {
-            let outline = CGRect(x: x + 0.5, y: 1.5, width: 7, height: 15)
-            context.setStrokeColor(color.cgColor)
-            context.setLineWidth(1)
-            context.addPath(CGPath(roundedRect: outline, cornerWidth: 1.5, cornerHeight: 1.5, transform: nil))
-            context.strokePath()
-            if let value {
-                let height = (13 * min(100, max(0, value)) / 100 * 2).rounded() / 2
-                context.setFillColor(color.cgColor)
-                context.fill(CGRect(x: x + 1.5, y: 2.5, width: 5, height: height))
+        func centeredText(_ text: String, font: NSFont, baseline: CGFloat, center: CGFloat,
+                          width availableWidth: CGFloat, color: NSColor) {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
+                .font: font, .foregroundColor: color]))
+            centeredLine(line, baseline: baseline, center: center, width: availableWidth)
+        }
+        func bar(_ steps: Int?, x: CGFloat, level: MetricLevel?) {
+            let tint = color(level, dark: values.dark, fill: true)
+            let outline = CGRect(x: x + 0.5, y: 1.5, width: 5, height: 15)
+            let shape = CGPath(roundedRect: outline, cornerWidth: 1.5, cornerHeight: 1.5, transform: nil)
+            context.setFillColor(tint.withAlphaComponent(0.09).cgColor)
+            context.addPath(shape); context.fillPath()
+            context.setStrokeColor(tint.withAlphaComponent(0.52).cgColor)
+            context.setLineWidth(0.8)
+            context.addPath(shape); context.strokePath()
+            if let steps, steps > 0 {
+                let fill = CGRect(x: x + 1.5, y: 2.5, width: 3, height: CGFloat(steps) / 2)
+                context.setFillColor(tint.cgColor)
+                context.addPath(CGPath(roundedRect: fill, cornerWidth: 0.55, cornerHeight: 0.55, transform: nil))
+                context.fillPath()
+            } else if steps == nil {
+                context.setStrokeColor(tint.cgColor)
+                context.move(to: CGPoint(x: x + 1.5, y: 9))
+                context.addLine(to: CGPoint(x: x + 4.5, y: 9)); context.strokePath()
             }
         }
-        centeredText("CPU", font: labelFont, baseline: 11.5)
-        centeredText(MetricFormat.percent(cpu), font: valueFont, baseline: 1)
-        bar(memory, x: 32)
-        bar(disk, x: 45)
+        func group(_ value: Group, name: String, x: CGFloat) {
+            context.saveGState(); context.translateBy(x: x, y: 0)
+            centeredText(name, font: labelFont, baseline: 11.8, center: 10.5, width: 21, color: neutral)
+            centeredText(value.cpuText, font: valueFont, baseline: 1.5, center: 10.5, width: 21,
+                         color: color(value.cpuLevel, dark: values.dark))
+            bar(value.memorySteps, x: 23, level: value.memoryLevel)
+            bar(value.diskSteps, x: 31, level: value.diskLevel)
+            centeredText("AI", font: labelFont, baseline: 11.8, center: 46.7, width: 17.5, color: neutral)
+            centeredText(value.ratio, font: valueFont, baseline: 1.5, center: 46.7, width: 17.5, color: neutral)
+            context.restoreGState()
+        }
+        var x: CGFloat = 0
+        if let air = values.air {
+            group(air, name: "Air", x: 0)
+            context.setFillColor(neutral.withAlphaComponent(0.22).cgColor)
+            context.fill(CGRect(x: 57.5, y: 3, width: 0.5, height: 12))
+            x = 60
+        }
+        group(values.mini, name: "Mini", x: x)
+        guard let clock = values.clock else { return }
+        context.setFillColor(neutral.withAlphaComponent(0.22).cgColor)
+        context.fill(CGRect(x: x + 57.5, y: 3, width: 0.5, height: 12))
+        let clockX = x + resourceWidth + 4
+        centeredText(clockTag, font: clockTagFont, baseline: 5.5, center: clockX + clockTagWidth / 2,
+                     width: clockTagWidth, color: neutral.withAlphaComponent(0.6))
+        let timeLeft = clockX + clockTagWidth + 4
+        let timeWidth = min(textWidth(clock, clockFont), clockX + clockWidth - timeLeft)
+        centeredText(clock, font: clockFont, baseline: 4.5, center: timeLeft + timeWidth / 2,
+                     width: timeWidth, color: neutral)
     }
+}
+
+/// Observe the status button's own appearance (including a menu bar on a different display), without another timer.
+private final class StatusAppearanceObserver: NSView {
+    var changed: (() -> Void)?
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        changed?()
+    }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
 /// Other processes of this bundle than the calling one.
@@ -70,7 +223,7 @@ enum RunningInstances {
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopoverDelegate {
     private var statusItem: NSStatusItem!
     private let menu = NSMenu()
     private let queue = DispatchQueue(label: "cyou.tianli.litegauge.sampler", qos: .utility)
@@ -85,11 +238,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var didReportReady = false
     private var menuOpen = false
     fileprivate var lastTitle = ""
-    private let summary = SummaryView(frame: NSRect(x: 0, y: 0, width: 304, height: 276))
+    private var latestSessions = SessionSummary()
+    private var latestPeer = MiniResources()
+    private let localRole = MacRole.local()
+    private var lastImageValues: StatusRenderer.Values?
+    private var appearanceObserver: StatusAppearanceObserver?
+    private let summary = GaugePanelView(frame: NSRect(origin: .zero, size: GaugePanelView.size))
+    private let popover = NSPopover()
     private var diagnosticWindow: DiagnosticWindowController?
     private var automaticCare: AutomaticCareController?
     private var terminationDeferred = false
     private var careStatusItem: NSMenuItem?
+    private var autoItem: NSMenuItem?
+    private var linkItem: NSMenuItem?
+    private var clockItem: NSMenuItem?
+    private var airItem: NSMenuItem?
+    private var showsClock = true
+    private var showsAir = false
+    private var careSettings: CareSettings?
     private var quitAfterCare = false
 
     init(benchmark: String?) { self.benchmark = benchmark }
@@ -100,19 +266,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         if benchmark == nil {
-            AppLifecycleUI.install(name: "LiteGauge · 极简菜单栏监控", configuration: nil, updateSource: .github(repository: "zengtianli/LiteGauge"))
+            // The settings window, the portable configuration and following `litegauge config …` (ProductLifecycle.swift).
+            careSettings = ProductLifecycle.installApp().settings
         }
         statusItem = NSStatusBar.system.statusItem(withLength: StatusRenderer.size.width)
-        statusItem.button?.image = StatusRenderer.image(cpu: nil, memory: nil, disk: nil)
         statusItem.button?.imagePosition = .imageOnly
         statusItem.button?.imageScaling = .scaleNone
-        statusItem.button?.toolTip = "从左到右：CPU、内存、磁盘已用比例 · 点击查看数值"
-        statusItem.button?.setAccessibilityLabel("轻仪：CPU、内存、磁盘")
+        statusItem.button?.setAccessibilityLabel("轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间")
+        if let button = statusItem.button {
+            let observer = StatusAppearanceObserver(frame: button.bounds)
+            observer.autoresizingMask = [.width, .height]
+            observer.changed = { [weak self] in self?.renderStatus() }
+            button.addSubview(observer); appearanceObserver = observer
+        }
+        renderStatus()
         buildMenu()
-        statusItem.menu = menu
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(togglePanel)
         if benchmark == nil {
             let care = AutomaticCareController()
-            care.changed = { [weak self] text in self?.careStatusItem?.title = text }
+            care.changed = { [weak self, weak care] text in
+                self?.careStatusItem?.title = text
+                self?.autoItem?.state = care?.budgetOn == true ? .on : .off
+                self?.summary.setCare(text: text, enabled: care?.budgetOn == true)
+            }
             care.finished = { [weak self] in
                 guard let self else { return }
                 if self.terminationDeferred { NSApp.reply(toApplicationShouldTerminate: true) }
@@ -127,28 +304,76 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func buildMenu() {
+        menu.removeAllItems()
         menu.delegate = self
-        let panel = NSMenuItem()
-        panel.view = summary
-        menu.addItem(panel)
-        menu.addItem(.separator())
         let refresh = NSMenuItem(title: "立即刷新", action: #selector(refreshNow), keyEquivalent: "r")
         refresh.target = self
         menu.addItem(refresh)
         let diagnose = NSMenuItem(title: "资源建议与自动处理…", action: #selector(openDiagnosis), keyEquivalent: "")
         diagnose.target = self
         menu.addItem(diagnose)
-        let careStatus = NSMenuItem(title: "自动处理未开启", action: nil, keyEquivalent: "")
+        let auto = NSMenuItem(title: "内存超预算时自动处理", action: #selector(toggleAutomatic), keyEquivalent: "")
+        auto.target = self; autoItem = auto; menu.addItem(auto)
+        let links = NSMenuItem(title: "两机速度监测", action: #selector(toggleLinkSpeeds), keyEquivalent: "")
+        links.target = self; linkItem = links; menu.addItem(links)
+        let clock = NSMenuItem(title: "菜单栏显示东八区时间", action: #selector(toggleMenuBarClock), keyEquivalent: "")
+        clock.target = self; clockItem = clock; menu.addItem(clock)
+        let air = NSMenuItem(title: "菜单栏显示 Air", action: #selector(toggleMenuBarAir), keyEquivalent: "")
+        air.target = self; airItem = air; menu.addItem(air)
+        let careStatus = NSMenuItem(title: "超预算自动处理已关闭", action: nil, keyEquivalent: "")
         careStatus.isEnabled = false; careStatusItem = careStatus; menu.addItem(careStatus)
         let activity = NSMenuItem(title: "打开活动监视器…", action: #selector(openActivityMonitor), keyEquivalent: "")
         activity.target = self
         menu.addItem(activity)
-        if benchmark == nil { AppLifecycleUI.menuItems().forEach { menu.addItem($0) } }
+        if benchmark == nil {
+            let settings = NSMenuItem(title: "设置…", action: #selector(openSettings), keyEquivalent: ",")
+            settings.target = self; menu.addItem(settings)
+            let update = NSMenuItem(title: "检查更新…", action: #selector(checkUpdates), keyEquivalent: "")
+            update.target = self; menu.addItem(update)
+        }
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "退出轻仪", action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
+        summary.wire(menu.items)
+        summary.dismiss = { [weak self] in self?.popover.performClose(nil) }
+        summary.sessions.didOpen = { [weak self] in self?.popover.performClose(nil) }
+        let controller = NSViewController(); controller.view = summary
+        popover.contentViewController = controller; popover.contentSize = GaugePanelView.size
+        popover.behavior = .transient; popover.delegate = self
+        refreshCarePresentation()
     }
+
+    private func refreshCarePresentation() {
+        let policy = try? CareStore().policy()
+        let linkOn = policy?.monitorsLinkSpeeds ?? false
+        linkItem?.state = linkOn ? .on : .off; summary.setLinkEnabled(linkOn)
+        showsClock = policy?.showsMenuBarClock ?? true; showsAir = policy?.showsMenuBarAir ?? false
+        clockItem?.state = showsClock ? .on : .off; airItem?.state = showsAir ? .on : .off
+        summary.setMenuBar(clock: showsClock, air: showsAir)
+        renderStatus()
+        if let care = automaticCare {
+            autoItem?.state = care.budgetOn ? .on : .off
+            careStatusItem?.title = care.status; summary.setCare(text: care.status, enabled: care.budgetOn)
+            return
+        }
+        let budget = (try? CareStore().policy())?.memoryBudgetBytes
+        let text = budget.map { "内存预算 \(MetricFormat.gib($0)) · 超预算自动处理已开启" } ?? "超预算自动处理已关闭"
+        autoItem?.state = budget == nil ? .off : .on
+        careStatusItem?.title = text; summary.setCare(text: text, enabled: budget != nil)
+    }
+
+    /// Snapshot and capture use this same full content without launching or showing any UI.
+    func preparePanelForSnapshot() -> GaugePanelView { buildMenu(); summary.updateSessions(); return summary }
+
+    @objc private func togglePanel() {
+        if popover.isShown { popover.performClose(nil); return }
+        guard let button = statusItem.button else { return }
+        menuWillOpen(menu)
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        summary.window?.makeFirstResponder(summary.buttons["立即刷新"])
+    }
+    func popoverDidClose(_ notification: Notification) { menuDidClose(menu) }
 
     private func startObservingSleep() {
         let center = NSWorkspace.shared.notificationCenter
@@ -176,20 +401,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func takeSample(forceDisk: Bool) {
-        let snapshot = sampler.sample(forceDisk: forceDisk)
-        DispatchQueue.main.async { [weak self] in self?.apply(snapshot) }
+        let policy = try? CareStore().policy()
+        let linkOn = policy?.monitorsLinkSpeeds ?? false
+        let clockOn = policy?.showsMenuBarClock ?? true, airOn = policy?.showsMenuBarAir ?? false
+        var snapshot = sampler.sample(forceDisk: forceDisk, includeLink: linkOn)
+        if !linkOn { snapshot.link = PairLinkReading(state: "paused") }
+        let sessions = SessionSummary.read()
+        let peer = MiniResources.read(host: localRole == "air" ? "mini" : "air")
+        DispatchQueue.main.async { [weak self] in
+            self?.latestPeer = peer
+            self?.showsClock = clockOn; self?.showsAir = airOn
+            self?.apply(snapshot, sessions: sessions)
+        }
     }
 
-    private func apply(_ snapshot: MetricsSnapshot) {
-        latest = snapshot
-        automaticCare?.sample(snapshot)
-        let title = MetricFormat.status(snapshot)
-        if lastTitle != title {
-            lastTitle = title
-            statusItem?.button?.image = StatusRenderer.image(cpu: snapshot.cpuPercent, memory: snapshot.memory?.percent, disk: snapshot.disk?.usedPercent)
-            statusItem?.button?.setAccessibilityValue(title)
+    private func renderStatus() {
+        let button = statusItem?.button
+        let local = MiniResources.local(latest)
+        let mini = localRole == "mini" ? local : latestPeer
+        let air: MiniResources? = showsAir ? (localRole == "air" ? local : latestPeer) : nil
+        let now = Date()
+        let values = StatusRenderer.Values(air: air, mini: mini, sessions: latestSessions,
+                                          dark: StatusRenderer.isDark(button?.effectiveAppearance ?? NSApp.effectiveAppearance),
+                                          showsClock: showsClock, now: now)
+        if values != lastImageValues {
+            lastImageValues = values
+            statusItem?.length = StatusRenderer.size(for: values).width
+            button?.image = StatusRenderer.image(values)
         }
-        if menuOpen { summary.update(snapshot) }
+        var shown: [(String, MiniResources)] = [("Mini", mini)]
+        if let air { shown.insert(("Air", air), at: 0) }
+        let title = shown.map { name, resource in
+            name + "：CPU " + MetricFormat.percent(resource.cpuPercent)
+                + " · 内存 " + MetricFormat.percent(resource.memoryPercent)
+                + " · 磁盘已用 " + MetricFormat.percent(resource.diskUsedPercent)
+                + " · AI " + latestSessions.forHost(name.lowercased()).menuBarRatio
+        }.joined(separator: "；") + (showsClock ? "；东八区 " + StatusRenderer.clockText(now) : "")
+        if title != lastTitle {
+            lastTitle = title
+            button?.toolTip = "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n" + title
+            button?.setAccessibilityValue(title)
+        }
+    }
+
+    private func apply(_ snapshot: MetricsSnapshot, sessions: SessionSummary) {
+        latest = snapshot
+        latestSessions = sessions
+        automaticCare?.sample(snapshot)
+        renderStatus()
+        if menuOpen { summary.update(snapshot); summary.sessions.update(sessions) }
+        if menuOpen { refreshCarePresentation() }
         if !didReportReady, snapshot.cpuPercent != nil {
             didReportReady = true
             if let benchmark {
@@ -204,11 +465,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) {
         menuOpen = true
+        refreshCarePresentation()
         if let latest { summary.update(latest) }
+        summary.updateSessions()
         requestSample(forceDisk: true)
     }
 
     func menuDidClose(_ menu: NSMenu) { menuOpen = false }
+    @objc private func toggleMenuBarClock() {
+        try? CareStore().setMenuBarClock(!showsClock)
+        refreshCarePresentation()
+    }
+    @objc private func toggleMenuBarAir() {
+        try? CareStore().setMenuBarAir(!showsAir)
+        refreshCarePresentation(); requestSample(forceDisk: false)
+    }
+    @objc private func toggleLinkSpeeds() {
+        let store = CareStore()
+        if let enabled = try? store.policy().monitorsLinkSpeeds { try? store.setLinkSpeedsEnabled(!enabled) }
+        refreshCarePresentation(); requestSample(forceDisk: false)
+    }
 
     private func setPaused(_ paused: Bool, reason: String) {
         let wasRunning = samplingState.isRunning
@@ -216,6 +492,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard wasRunning != samplingState.isRunning else { return }
         if samplingState.isRunning {
             queue.async { [weak self] in self?.sampler.resetCPU() }
+            automaticCare?.resumed()
             requestSample(forceDisk: true)
             startTimer()
         } else {
@@ -227,6 +504,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func refreshNow() { requestSample(forceDisk: true) }
     @objc private func openDiagnosis() {
+        popover.performClose(nil)
         if diagnosticWindow == nil {
             let controller = DiagnosticWindowController()
             controller.didClose = { [weak self] in self?.diagnosticWindow = nil }
@@ -234,7 +512,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         diagnosticWindow?.present()
     }
+    /// The same switch as the one in the settings window; the policy notification updates the check mark.
+    @objc private func toggleAutomatic() {
+        do { let store = CareStore(); try store.setBudgetEnabled(try store.policy().memoryBudgetBytes == nil) }
+        catch {
+            let text = "设置未保存：" + ((error as? ResourceActionError)?.message ?? error.localizedDescription)
+            careStatusItem?.title = text; summary.setCare(text: text, enabled: autoItem?.state == .on)
+        }
+    }
+    @objc private func openSettings() { popover.performClose(nil); AppLifecycleUI.shared.show() }
+    @objc private func checkUpdates() { popover.performClose(nil); AppLifecycleUI.shared.checkForUpdates() }
     @objc private func openActivityMonitor() {
+        popover.performClose(nil)
         NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))
     }
     @objc private func quit() { requestQuit() }
@@ -259,89 +548,75 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 }
 
+/// Transparent resource section; the one popover material belongs to GaugePanelView.
 final class SummaryView: NSView {
+    static let size = NSSize(width: 320, height: 145)
     private(set) var snapshot: MetricsSnapshot?
+    private(set) var mini = MiniResources()
+    var localRole = MacRole.local()
     override var isFlipped: Bool { true }
-
     func update(_ snapshot: MetricsSnapshot) {
-        self.snapshot = snapshot
-        needsDisplay = true
-        setAccessibilityElement(true)
-        setAccessibilityRole(.staticText)
-        setAccessibilityLabel(accessibilityText(snapshot))
+        self.snapshot = snapshot; needsDisplay = true
+        setAccessibilityElement(true); setAccessibilityRole(.staticText)
+        var text = ["CPU \(MetricFormat.percent(snapshot.cpuPercent))"]
+        if let m = snapshot.memory { text.append("内存 \(MetricFormat.gib(m.usedBytes)) / \(MetricFormat.gib(m.totalBytes))，压力\(m.pressure)，交换 \(m.swapUsedBytes.map(MetricFormat.gib) ?? "不可用")") }
+        if let d = snapshot.disk { text.append("磁盘剩余 \(MetricFormat.gb(d.availableBytes))，总容量 \(MetricFormat.gb(d.totalBytes))") }
+        setAccessibilityLabel((localRole == "air" ? "Air" : "Mini") + "：" + text.joined(separator: "，")
+            + "；" + mini.lines(name: localRole == "air" ? "Mini" : "Air").joined(separator: "，"))
     }
-
-    private func accessibilityText(_ s: MetricsSnapshot) -> String {
-        var parts = ["轻仪", "CPU \(MetricFormat.percent(s.cpuPercent))"]
-        if let m = s.memory { parts.append("内存 \(MetricFormat.gib(m.usedBytes))，压力\(m.pressure)") }
-        if let d = s.disk { parts.append("磁盘剩余 \(MetricFormat.gb(d.availableBytes))") }
-        return parts.joined(separator: "，")
+    func updateMini(_ value: MiniResources) {
+        mini = value; needsDisplay = true
+        if let snapshot { update(snapshot) }
     }
-
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-        let titleColor = NSColor.labelColor
-        let secondary = NSColor.secondaryLabelColor
-        func text(_ s: String, _ x: CGFloat, _ y: CGFloat, size: CGFloat = 12,
-                  weight: NSFont.Weight = .regular, color: NSColor = .labelColor) {
-            (s as NSString).draw(at: NSPoint(x: x, y: y), withAttributes: [
-                .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color])
+        func text(_ s: String, x: CGFloat, y: CGFloat, width: CGFloat, size: CGFloat = 12,
+                  weight: NSFont.Weight = .regular, color: NSColor = .labelColor, align: NSTextAlignment = .left) {
+            let paragraph = NSMutableParagraphStyle(); paragraph.alignment = align; paragraph.lineBreakMode = .byTruncatingTail
+            (s as NSString).draw(in: NSRect(x: x, y: y, width: width, height: 18), withAttributes: [
+                .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color, .paragraphStyle: paragraph])
         }
-        func bar(_ value: Double?, _ y: CGFloat, color: NSColor) {
-            let rect = NSRect(x: 18, y: y, width: 268, height: 4)
-            NSColor.quaternaryLabelColor.setFill()
-            NSBezierPath(roundedRect: rect, xRadius: 2, yRadius: 2).fill()
-            if let value {
-                color.setFill()
-                NSBezierPath(roundedRect: NSRect(x: 18, y: y, width: 268 * min(1, max(0, value / 100)), height: 4), xRadius: 2, yRadius: 2).fill()
+        text("Air" + (localRole == "air" ? " · 本机" : ""), x: 0, y: 0, width: 148, size: 10, weight: .semibold, color: .secondaryLabelColor)
+        text("Mini" + (localRole == "mini" ? " · 本机" : ""), x: 172, y: 0, width: 148, size: 10, weight: .semibold, color: .secondaryLabelColor)
+        NSColor.separatorColor.setFill(); NSRect(x: 159, y: 1, width: 1, height: 140).fill()
+        let dark = StatusRenderer.isDark(effectiveAppearance)
+        func column(x: CGFloat, cpu: Double?, cpuLevel: MetricLevel?, used: UInt64?, total: UInt64?, pressure: String,
+                    swap: UInt64?, memoryLevel: MetricLevel?, free: UInt64?, diskTotal: UInt64?, diskLevel: MetricLevel?, note: String) {
+            func line(_ s: String, y: CGFloat, level: MetricLevel? = nil, detail: Bool = false) {
+                text(s, x: x, y: y, width: 148, size: detail ? 9 : 11, weight: detail ? .regular : .medium,
+                     color: detail ? .secondaryLabelColor : StatusRenderer.color(level, dark: dark))
             }
+            line("CPU  " + MetricFormat.percent(cpu), y: 23, level: cpuLevel)
+            func gib(_ bytes: UInt64?) -> String { bytes.map { String(format: "%.1f", Double($0) / 1_073_741_824) } ?? "—" }
+            line("内存  \(gib(used)) / \(gib(total)) GiB", y: 49, level: memoryLevel)
+            line("压力\(pressure) · 交换 \(gib(swap)) GiB", y: 68, detail: true)
+            line("磁盘剩余 " + (free.map(MetricFormat.gb) ?? "—"), y: 91, level: diskLevel)
+            line("总容量 " + (diskTotal.map(MetricFormat.gb) ?? "—"), y: 110, detail: true)
+            line(note, y: 130, detail: true)
         }
-        text("轻仪", 18, 10, size: 14, weight: .semibold)
-        text("LiteGauge", 225, 12, size: 10, color: secondary)
-        text("CPU", 18, 44, weight: .medium)
-        text(MetricFormat.percent(snapshot?.cpuPercent), 240, 40, size: 20, weight: .medium, color: titleColor)
-        bar(snapshot?.cpuPercent, 70, color: .systemBlue)
-        text("内存", 18, 89, weight: .medium)
-        if let m = snapshot?.memory {
-            text("\(MetricFormat.gib(m.usedBytes)) / \(MetricFormat.gib(m.totalBytes))", 108, 89, weight: .medium)
-            let color: NSColor
-            switch m.level {
-            case .critical: color = .systemRed
-            case .warning: color = .systemOrange
-            case .normal: color = .systemGreen
-            }
-            bar(m.percent, 115, color: color)
-            text("压力\(m.pressure) · 交换 \(m.swapUsedBytes.map(MetricFormat.gib) ?? "—")", 18, 126, size: 11, color: secondary)
-        } else { text(snapshot == nil ? "读取中…" : "不可用", 215, 89, color: secondary) }
-        text("启动磁盘", 18, 161, weight: .medium)
-        if let d = snapshot?.disk {
-            text("剩余 \(MetricFormat.gb(d.availableBytes))", 171, 161, weight: .medium)
-            bar(d.usedPercent, 187, color: d.level == .warning ? .systemOrange : .systemBlue)
-            text("总容量 \(MetricFormat.gb(d.totalBytes))", 18, 198, size: 11, color: secondary)
-        } else { text(snapshot == nil ? "读取中…" : "不可用", 215, 161, color: secondary) }
-        let note = snapshot?.errors.isEmpty == false ? snapshot!.errors.joined(separator: " · ") : MetricFormat.cadence
-        text(note, 18, 244, size: 10, color: secondary)
+        let local = MiniResources.local(snapshot)
+        for (role, x) in [("air", CGFloat(0)), ("mini", CGFloat(172))] {
+            let value = role == localRole ? local : mini
+            column(x: x, cpu: value.cpuPercent, cpuLevel: value.cpuLevel, used: value.memoryUsedBytes, total: value.memoryTotalBytes,
+                   pressure: value.pressure.label, swap: value.swapUsedBytes, memoryLevel: value.memoryLevel, free: value.diskFreeBytes,
+                   diskTotal: value.diskTotalBytes, diskLevel: value.diskLevel,
+                   note: role == localRole ? (snapshot?.errors.isEmpty == false ? snapshot!.errors.joined(separator: " · ") : "CPU / 内存 2秒 · 磁盘 60秒") : value.statusText)
+        }
     }
 }
 
 func renderSnapshot(to path: String) throws {
-    let sampler = MetricsSampler()
-    _ = sampler.sample()
-    Thread.sleep(forTimeInterval: 1)
-    let view = SummaryView(frame: NSRect(x: 0, y: 0, width: 304, height: 276))
-    view.appearance = NSAppearance(named: .aqua)
-    view.update(sampler.sample())
-    let image = NSImage(size: view.bounds.size)
-    image.lockFocus()
-    NSColor.windowBackgroundColor.setFill()
-    view.bounds.fill()
-    view.displayIgnoringOpacity(view.bounds, in: NSGraphicsContext.current!)
-    image.unlockFocus()
-    guard let data = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: data),
-          let png = bitmap.representation(using: .png, properties: [:]) else {
-        throw NSError(domain: "LiteGauge", code: 1)
-    }
-    try png.write(to: URL(fileURLWithPath: path))
+    let sampler = MetricsSampler(), linkOn = (try? CareStore().policy().monitorsLinkSpeeds) ?? false
+    _ = sampler.sample(includeLink: linkOn); Thread.sleep(forTimeInterval: 1)
+    let delegate = AppDelegate(benchmark: nil)
+    let panel = delegate.preparePanelForSnapshot()
+    panel.update(sampler.sample(includeLink: linkOn)); panel.updateSessions()
+    try PanelSnapshotRenderer.save(panel, to: URL(fileURLWithPath: path))
+}
+
+private final class PanelActionProbe: NSObject {
+    var calls = 0
+    @objc func receive(_ sender: Any?) { calls += 1 }
 }
 
 // In-process UI self-test: the real menu, panel and indicator are built offscreen and their action
@@ -355,8 +630,13 @@ extension AppDelegate {
             return done()
         }
         func png(_ view: NSView, _ name: String) -> Int {
-            let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
-            view.cacheDisplay(in: view.bounds, to: rep)
+            let rep: NSBitmapImageRep
+            if let panel = view as? GaugePanelView {
+                rep = PanelSnapshotRenderer.bitmap(panel, appearance: panel.appearance?.name ?? .aqua)
+            } else {
+                rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+                view.cacheDisplay(in: view.bounds, to: rep)
+            }
             try? rep.representation(using: .png, properties: [:])?.write(to: outDir.appendingPathComponent(name))
             var ink = 0
             for x in stride(from: 0, to: rep.pixelsWide, by: 2) { for y in stride(from: 0, to: rep.pixelsHigh, by: 2) {
@@ -369,11 +649,12 @@ extension AppDelegate {
         let refresh = items.first { $0.title == "立即刷新" }, quit = items.first { $0.title == "退出轻仪" }
         let activity = items.first { $0.title == "打开活动监视器…" }
         let diagnose = items.first { $0.title == "资源建议与自动处理…" }
-        checks["menu_structure"] = items.count >= 7 && items[0].view === summary && items.last === quit
+        let auto = items.first { $0.title == "内存超预算时自动处理" }
+        checks["menu_structure"] = items.count >= 7 && popover.contentViewController?.view === summary && items.last === quit
             && ["立即刷新", "退出轻仪", "打开活动监视器…", "资源建议与自动处理…"].allSatisfy { title in items.filter { $0.title == title }.count == 1 }
         checks["shortcuts_cmd_r_q"] = refresh?.keyEquivalent == "r" && quit?.keyEquivalent == "q"
             && refresh?.keyEquivalentModifierMask == .command && quit?.keyEquivalentModifierMask == .command
-        checks["actions_wired"] = [refresh, quit, activity, diagnose].allSatisfy { item in
+        checks["actions_wired"] = [refresh, quit, activity, diagnose, auto].allSatisfy { item in
             guard let item, let action = item.action, let target = item.target as? NSObject else { return false }
             return target === self && target.responds(to: action) }
         checks["panel_initial_reading"] = summary.snapshot == nil && png(summary, "native-ui-panel-initial.png") > 0
@@ -387,10 +668,300 @@ extension AppDelegate {
         if let refresh, let action = refresh.action { NSApp.sendAction(action, to: refresh.target, from: refresh) }
         checks["refresh_updates_cpu_and_disk"] = wait(5) {
             summary.snapshot?.cpuPercent != nil && (summary.snapshot?.disk?.sampledAt ?? .distantPast) > (firstDisk ?? .distantFuture) }
-        let label = summary.accessibilityLabel() ?? ""
+        let label = summary.resources.accessibilityLabel() ?? ""
         checks["panel_accessibility_values"] = label.contains("CPU") && label.contains("内存") && label.contains("磁盘剩余")
         checks["panel_renders"] = png(summary, "native-ui-panel.png") > 1000
-        checks["indicator_tracks_reading"] = lastTitle == MetricFormat.status(latest!) && lastTitle.contains("%")
+        let miniFixture = MiniResources(state: "fresh", observedAt: Date().timeIntervalSince1970,
+            expiresAt: Date().timeIntervalSince1970 + 900, intervalSeconds: 300, cpuPercent: 24, cpuCount: 10,
+            load1m: 2, memoryUsedBytes: 8_589_934_592, memoryTotalBytes: 17_179_869_184, memoryPressure: "normal",
+            swapUsedBytes: 0, diskFreeBytes: 1_600_000_000_000, diskTotalBytes: 2_000_000_000_000, diskUsedPercent: 20)
+        summary.resources.updateMini(miniFixture)
+        checks["mini_resources_accessible"] = summary.resources.accessibilityLabel()?.contains("Mini") == true
+            && summary.resources.mini.cpuPercent == 24
+        checks["mini_resources_light_render"] = png(summary, "native-ui-mini-resources.png") > 1000
+        summary.appearance = NSAppearance(named: .darkAqua)
+        checks["mini_resources_dark_render"] = png(summary, "native-ui-mini-resources-dark.png") > 1000
+        summary.appearance = NSAppearance(named: .aqua)
+        summary.resources.updateMini(MiniResources(state: "stale"))
+        checks["mini_expired_values_clear"] = summary.resources.mini.cpuPercent == nil
+            && summary.resources.accessibilityLabel()?.contains("采样已过期") == true
+        summary.resources.updateMini(MiniResources(state: "paused"))
+        checks["mini_pause_visible"] = summary.resources.accessibilityLabel()?.contains("检测已暂停") == true
+        let sessionFixture = Data(#"{"schema":1,"ok":true,"observed_at":1000,"expires_at":1120,"summary":{"main_sessions":5,"subagents":7,"known_main_sessions":5,"known_subagents":7,"working":2,"waiting":1,"idle":1,"unknown":1}}"#.utf8)
+        let ownSessions = SessionSummary.decode(sessionFixture, now: Date(timeIntervalSince1970: 1010))
+        summary.sessions.update(SessionSummary(hosts: ["air": ownSessions, "mini": ownSessions]))
+        checks["session_counts_from_cache"] = summary.sessions.displayedText.contains("5") && summary.sessions.button.accessibilityLabel()?.contains("子 agent 7") == true
+        checks["session_button_accessible"] = summary.sessions.button.superview === summary.sessions && summary.sessions.button.accessibilityLabel()?.contains("查看全部会话") == true
+        var stateScreenshots: [String] = []
+        func actionReadback() -> [String: [String: Any]] {
+            summary.buttons.mapValues { button in
+                ["enabled": button.isEnabled, "action": button.action.map(NSStringFromSelector) ?? "",
+                 "target": button.target.map { String(describing: type(of: $0)) } ?? "nil",
+                 "target_responds": button.action.map { (button.target as? NSObject)?.responds(to: $0) == true } ?? false]
+            }
+        }
+        let actionStatesBeforeShots = actionReadback()
+        checks["secondary_actions_enabled_before_shots"] = summary.buttons.values.allSatisfy { $0.isEnabled }
+        let partialFixture = Data(#"{"schema":1,"ok":false,"observed_at":1000,"expires_at":1120,"summary":{"main_sessions":null,"subagents":null,"known_main_sessions":5,"known_subagents":0,"working":3,"waiting":0,"idle":2,"unknown":4}}"#.utf8)
+        let examples: [(String, SessionSummary)] = [("normal", summary.sessions.value),
+            ("partial", SessionSummary(hosts: ["air": SessionSummary.decode(partialFixture, now: Date(timeIntervalSince1970: 1010)), "mini": ownSessions])),
+            ("stale", SessionSummary(hosts: ["air": ownSessions, "mini": SessionSummary.decode(sessionFixture, now: Date(timeIntervalSince1970: 1200))])),
+            ("missing", SessionSummary())]
+        for (name, value) in examples {
+            summary.sessions.update(value)
+            for (mode, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                summary.appearance = NSAppearance(named: appearance)
+                let file = "native-ui-full-\(name)-\(mode).png"; stateScreenshots.append(file)
+                checks["full_\(name)_\(mode)_renders"] = png(summary, file) > 1000
+            }
+        }
+        summary.appearance = NSAppearance(named: .aqua)
+        let actionStatesAfterShots = actionReadback()
+        checks["secondary_actions_enabled_after_shots"] = summary.buttons.values.allSatisfy { $0.isEnabled }
+        summary.sessions.update(examples[1].1)
+        checks["partial_keeps_known_without_false_total"] = summary.sessions.displayedText.contains("已核 5") && summary.sessions.displayedText.contains("Mini")
+            && summary.sessions.value.forHost("air").mainSessions == nil && summary.sessions.value.forHost("mini").mainSessions == 5
+        checks["full_container_and_actions"] = summary.material == .popover && popover.contentSize == GaugePanelView.size
+            && summary.buttons.count == 7 && summary.keyControls.count == 12 && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
+        checks["primary_button_available_and_emphasized"] = summary.sessions.button.isEnabled == (SessionNavigation.availability() == nil) && summary.sessions.button.prominent
+        summary.sessions.button.isEnabled = false
+        checks["primary_button_disabled_renders"] = png(summary, "native-ui-primary-disabled.png") > 1000
+        summary.sessions.update(examples[1].1)
+        checks["full_actions_and_switch_wired"] = [refresh, quit, activity, diagnose, items.first { $0.title == "设置…" }, items.first { $0.title == "检查更新…" }].allSatisfy { item in
+            guard let item, let button = summary.buttons[item.title] else { return false }
+            return button.action == item.action && button.target as? NSObject === self && button.keyEquivalent == item.keyEquivalent
+        } && summary.budgetSwitch.action == auto?.action && summary.budgetSwitch.target as? NSObject === self
+        checks["keyboard_control_loop"] = summary.keyControls.enumerated().allSatisfy { index, view in view.nextKeyView === summary.keyControls[(index + 1) % summary.keyControls.count] }
+        let probe = PanelActionProbe()
+        for button in summary.buttons.values {
+            button.target = probe; button.action = #selector(PanelActionProbe.receive(_:)); button.performClick(nil)
+        }
+        checks["all_secondary_buttons_dispatch"] = probe.calls == summary.buttons.count
+        summary.wire(menu.items); probe.calls = 0
+        let keyboardWindow = NSWindow(contentRect: summary.bounds, styleMask: .borderless, backing: .buffered, defer: false)
+        keyboardWindow.isReleasedWhenClosed = false; keyboardWindow.contentView = summary
+        func key(_ code: UInt16, _ characters: String, flags: NSEvent.ModifierFlags = []) -> NSEvent {
+            NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
+                windowNumber: keyboardWindow.windowNumber, context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)!
+        }
+        let rButton = summary.buttons["立即刷新"]!, qButton = summary.buttons["退出轻仪"]!
+        for button in [rButton, qButton] { button.target = probe; button.action = #selector(PanelActionProbe.receive(_:)) }
+        checks["keyboard_cmd_r_q_dispatch"] = summary.performKeyEquivalent(with: key(15, "r", flags: .command))
+            && summary.performKeyEquivalent(with: key(12, "q", flags: .command)) && probe.calls == 2
+        summary.wire(menu.items)
+        keyboardWindow.makeFirstResponder(rButton)
+        rButton.keyDown(with: key(125, "\u{F701}"))
+        let movedDown = keyboardWindow.firstResponder === summary.sessions.button
+        summary.sessions.button.keyDown(with: key(126, "\u{F700}"))
+        checks["keyboard_arrows_traverse_actions"] = movedDown && keyboardWindow.firstResponder === rButton
+        var escaped = false
+        let oldDismiss = summary.dismiss; summary.dismiss = { escaped = true }
+        rButton.keyDown(with: key(53, "\u{1B}"))
+        checks["keyboard_escape_dismisses"] = escaped
+        summary.dismiss = oldDismiss
+        checks["offscreen_window_never_visible"] = !keyboardWindow.isVisible && !popover.isShown
+        keyboardWindow.contentView = nil
+        let savedCareText = summary.careText, savedCareState = summary.budgetSwitch.state
+        summary.setCare(text: "测试预算已开启", enabled: true)
+        let panelSwitchOn = summary.budgetSwitch.state == .on && summary.careText == "测试预算已开启"
+        summary.setCare(text: "测试预算已关闭", enabled: false)
+        checks["budget_switch_presentation"] = panelSwitchOn && summary.budgetSwitch.state == .off
+        summary.setCare(text: savedCareText, enabled: savedCareState == .on)
+        var routed = false
+        summary.sessions.opener = { completion in routed = true; completion(true, "requested") }
+        summary.sessions.activateForTest()
+        checks["session_button_dispatches_request"] = routed && summary.sessions.outcome == SessionSummaryWords.load()["requested"]
+        summary.sessions.opener = { completion in completion(false, "routeMissing") }
+        summary.sessions.activateForTest()
+        checks["session_unavailable_route_explained"] = summary.sessions.outcome == SessionSummaryWords.load()["routeMissing"]
+        checks["session_panel_offscreen_renders"] = png(summary, "native-ui-sessions.png") > 1000
+        summary.appearance = NSAppearance(named: .darkAqua)
+        checks["session_panel_dark_renders"] = png(summary, "native-ui-sessions-dark.png") > 1000
+        summary.appearance = NSAppearance(named: .aqua)
+        checks["session_indicator_mini_and_clock"] = StatusRenderer.resourceWidth == 56
+            && StatusRenderer.size.width == 60 + StatusRenderer.clockWidth && StatusRenderer.clockWidth < 200
+        // The real 2× colour renderer, without creating a status item or ordering a window onscreen.
+        func statusFixture(_ cpu: Double, _ pressure: String, _ used: UInt64, _ available: UInt64) -> MetricsSnapshot {
+            MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 1000), cpuPercent: cpu,
+                memory: MemoryReading(totalBytes: 1000, usedBytes: used, compressedBytes: 0,
+                                      swapUsedBytes: 0, pressure: pressure),
+                disk: DiskReading(volume: "启动磁盘", totalBytes: 1000, availableBytes: available,
+                                  sampledAt: Date(timeIntervalSince1970: 1000)), errors: [])
+        }
+        let threeOfSix = SessionSummary(ok: true, state: "fresh", mainSessions: 6, subagents: 2,
+                                        working: 3, waiting: 0, idle: 3, unknown: 0)
+        let mixedStatus = statusFixture(18, "紧张", 940, 80)
+        let normalStatus = statusFixture(18, "正常", 620, 260)
+        let statusExamples: [(String, MetricsSnapshot?, SessionSummary)] = [
+            ("normal", normalStatus, threeOfSix), ("mixed", mixedStatus, threeOfSix),
+            ("warning", statusFixture(72, "偏高", 880, 80), threeOfSix),
+            ("critical", statusFixture(96, "紧张", 940, 10), threeOfSix),
+            ("missing", nil, SessionSummary()),
+            ("partial", normalStatus, SessionSummary(state: "partial", knownMainSessions: 6, working: 3)),
+            ("many", normalStatus, SessionSummary(ok: true, state: "fresh", mainSessions: 16, working: 12))
+        ]
+        var statusScreenshots: [String] = []
+        func hasTint(_ rep: NSBitmapImageRep, columns: Range<Int>, level: MetricLevel) -> Bool {
+            for x in columns { for y in 0..<rep.pixelsHigh {
+                guard let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.5 else { continue }
+                let r = c.redComponent, g = c.greenComponent, b = c.blueComponent
+                switch level {
+                case .normal: if g > r * 1.4 && g > b * 1.05 { return true }
+                case .warning: if r > b * 1.5 && g > b * 1.5 && r > g * 1.1 { return true }
+                case .critical: if r > g * 1.5 && r > b * 1.3 { return true }
+                }
+            } }
+            return false
+        }
+        for dark in [false, true] {
+            for (name, snapshot, sessions) in statusExamples {
+                let image = StatusRenderer.image(snapshot: snapshot, sessions: sessions, dark: dark)
+                let rep = image.representations.compactMap { $0 as? NSBitmapImageRep }.first!
+                let filename = "native-ui-menubar-\(name)-\(dark ? "dark" : "light").png"
+                if let data = rep.representation(using: .png, properties: [:]) {
+                    try? data.write(to: outDir.appendingPathComponent(filename)); statusScreenshots.append(filename)
+                }
+                checks["status_\(name)_\(dark)_dimensions"] = image.size == StatusRenderer.size
+                    && rep.pixelsWide == Int(StatusRenderer.size.width * 2) && rep.pixelsHigh == 36 && !image.isTemplate
+                if name == "mixed" {
+                    checks["status_\(dark)_independent_load_colors"] = hasTint(rep, columns: 0..<42, level: .normal)
+                        && hasTint(rep, columns: 46..<58, level: .critical)
+                        && hasTint(rep, columns: 62..<74, level: .warning)
+                } else if name == "critical" {
+                    checks["status_\(dark)_critical_colors"] = hasTint(rep, columns: 0..<42, level: .critical)
+                        && hasTint(rep, columns: 46..<58, level: .critical)
+                        && hasTint(rep, columns: 62..<74, level: .critical)
+                }
+                var neutral = true
+                for x in 76..<112 { for y in 0..<36 {
+                    if let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.5,
+                       max(c.redComponent, max(c.greenComponent, c.blueComponent)) - min(c.redComponent, min(c.greenComponent, c.blueComponent)) > 0.04 {
+                        neutral = false
+                    }
+                } }
+                checks["status_\(name)_\(dark)_ai_neutral"] = neutral
+            }
+        }
+        let beforePressure = StatusRenderer.Values(snapshot: statusFixture(18.001, "正常", 940, 80), sessions: threeOfSix, dark: false)
+        let samePixels = StatusRenderer.Values(snapshot: statusFixture(18.002, "正常", 940, 80), sessions: threeOfSix, dark: false)
+        let afterPressure = StatusRenderer.Values(snapshot: mixedStatus, sessions: threeOfSix, dark: false)
+        checks["status_updates_on_pressure_without_value_change"] = beforePressure != afterPressure
+        checks["status_skips_changes_below_visible_resolution"] = beforePressure == samePixels
+        checks["status_updates_on_agent_count_only"] = beforePressure != StatusRenderer.Values(
+            snapshot: statusFixture(18.001, "正常", 940, 80),
+            sessions: SessionSummary(ok: true, state: "fresh", mainSessions: 6, working: 4), dark: false)
+        checks["status_partial_and_missing_are_distinct"] = StatusRenderer.Values(
+            snapshot: nil, sessions: SessionSummary(state: "partial", working: 3), dark: false).ratio == "3/?"
+            && StatusRenderer.Values(snapshot: nil, sessions: SessionSummary(), dark: false).ratio == "—"
+        let appearanceWindow = NSWindow(contentRect: NSRect(origin: .zero, size: StatusRenderer.size),
+                                        styleMask: [.borderless], backing: .buffered, defer: false)
+        appearanceWindow.isReleasedWhenClosed = false
+        let appearanceButton = NSButton(frame: NSRect(origin: .zero, size: StatusRenderer.size))
+        appearanceWindow.contentView = appearanceButton
+        appearanceWindow.appearance = NSAppearance(named: .aqua)
+        let appearanceProbe = StatusAppearanceObserver(frame: appearanceButton.bounds)
+        var appearanceChanges = 0
+        appearanceProbe.changed = { appearanceChanges += 1 }
+        appearanceButton.addSubview(appearanceProbe)
+        let lightChanges = appearanceChanges
+        appearanceWindow.appearance = NSAppearance(named: .darkAqua)
+        checks["status_appearance_follows_button"] = wait(1) {
+            appearanceChanges > lightChanges && StatusRenderer.isDark(appearanceButton.effectiveAppearance)
+        }
+        checks["status_appearance_probe_preserves_clicks"] = appearanceProbe.hitTest(NSPoint(x: 10, y: 10)) == nil
+        appearanceWindow.close()
+        let navigationFixture = outDir.appendingPathComponent("navigation-fixture.app/Contents", isDirectory: true)
+        try? FileManager.default.createDirectory(at: navigationFixture, withIntermediateDirectories: true)
+        let fixtureApp = navigationFixture.deletingLastPathComponent()
+        let infoURL = navigationFixture.appendingPathComponent("Info.plist")
+        func navigationInfo(_ types: [[String: Any]]) {
+            let info: [String: Any] = ["CFBundleIdentifier": "cyou.tianli.automation-workbench", "CFBundleURLTypes": types]
+            try? PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0).write(to: infoURL)
+        }
+        checks["session_navigation_missing_app"] = SessionNavigation.availability(at: fixtureApp) == "cadenceMissing"
+        navigationInfo([["CFBundleURLSchemes": ["cadence"], "CFBundleURLName": "Other page"]])
+        checks["session_navigation_rejects_unrelated_page"] = SessionNavigation.availability(at: fixtureApp) == "routeMissing"
+        navigationInfo([["CFBundleURLSchemes": ["cadence"], "CFBundleURLName": "Cadence AI Sessions"]])
+        checks["session_navigation_accepts_owner_route"] = SessionNavigation.availability(at: fixtureApp) == nil && SessionNavigation.url.absoluteString == "cadence://sessions"
+        summary.updateSessions()
+        checks["indicator_tracks_reading"] = lastTitle.hasPrefix("Mini：CPU") && lastTitle.contains("%")
+            && lastTitle.contains("AI " + latestSessions.forHost("mini").menuBarRatio)
+            && lastTitle.contains("东八区 ") && !lastTitle.contains("Air")
+        let pairSessions = SessionSummary(hosts: ["air": threeOfSix,
+            "mini": SessionSummary(ok: true, state: "fresh", mainSessions: 7, working: 1)])
+        let clockAt = Date(timeIntervalSince1970: 0)
+        let miniBase = StatusRenderer.Values(mini: .local(mixedStatus), sessions: pairSessions, dark: false, now: clockAt)
+        checks["clock_is_utc_plus_8"] = miniBase.clock == "Thu Jan 1 8:00 AM"
+            && StatusRenderer.clockText(Date(timeIntervalSince1970: 16 * 3600)) == "Fri Jan 2 12:00 AM"
+        checks["clock_minute_refreshes_menu"] = miniBase == StatusRenderer.Values(mini: .local(mixedStatus),
+                sessions: pairSessions, dark: false, now: clockAt.addingTimeInterval(30))
+            && miniBase != StatusRenderer.Values(mini: .local(mixedStatus), sessions: pairSessions, dark: false,
+                now: clockAt.addingTimeInterval(60))
+        var linkFixture = PairLinkReading(state: "fresh", sampledAt: Date(), currentRoute: "direct",
+            direct: LinkLane(state: "fresh", bytesPerSecond: 12_500_000, connections: 2),
+            relay: LinkLane(state: "fresh", bytesPerSecond: 800_000, connections: 1))
+        linkFixture.selectedRoute = "easytier"; linkFixture.syncRoute = "direct"; linkFixture.routeState = "fresh"
+        linkFixture.routes = [PairRouteReading(id: "direct", availability: "available", responseMilliseconds: 24,
+                                 lane: LinkLane(state: "fresh", bytesPerSecond: 12_500_000, incomingBytesPerSecond: 10_000_000, outgoingBytesPerSecond: 2_500_000)),
+                              PairRouteReading(id: "easytier", availability: "available", responseMilliseconds: 18),
+                              PairRouteReading(id: "vps", availability: "available", responseMilliseconds: 1480)]
+        summary.links.update(linkFixture)
+        checks["link_panel_values_and_current_route"] = summary.links.accessibilityLabel()?.contains("直连 12.5MB/s · 24ms · 同步当前") == true
+            && summary.links.accessibilityLabel()?.contains("EasyTier") == true
+            && summary.links.accessibilityLabel()?.contains("VPS") == true
+            && summary.links.accessibilityLabel()?.contains("自动：EasyTier  ·  同步：直连") == true
+        checks["link_switch_wired_to_menu"] = summary.linkSwitch.action == linkItem?.action
+            && summary.linkSwitch.target as? NSObject === self
+        checks["menubar_panel_switches_wired"] = summary.clockSwitch.action == clockItem?.action && clockItem?.action != nil
+            && summary.airSwitch.action == airItem?.action && airItem?.action != nil
+            && summary.clockSwitch.target as? NSObject === self && summary.airSwitch.target as? NSObject === self
+            && summary.clockSwitch.state == (showsClock ? .on : .off) && summary.airSwitch.state == (showsAir ? .on : .off)
+            && summary.clockSwitch.frame.maxY < summary.linkSwitch.frame.minY
+        for dark in [false, true] {
+            summary.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            checks["link_panel_\(dark)_renders"] = png(summary, "native-ui-links-\(dark ? "dark" : "light").png") > 1000
+            let rep = StatusRenderer.image(StatusRenderer.Values(mini: .local(mixedStatus), sessions: pairSessions,
+                dark: dark, now: clockAt)).representations.compactMap { $0 as? NSBitmapImageRep }.first!
+            try? rep.representation(using: .png, properties: [:])?.write(to: outDir.appendingPathComponent(
+                "native-ui-mini-clock-menubar-\(dark ? "dark" : "light").png"))
+            checks["mini_clock_menubar_\(dark)_dimensions"] = rep.pixelsWide == Int(StatusRenderer.size.width * 2) && rep.pixelsHigh == 36
+            var clockNeutral = true, clockInk = 0
+            for x in 120..<rep.pixelsWide { for y in 0..<36 {
+                guard let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.5 else { continue }
+                clockInk += 1
+                if max(c.redComponent, max(c.greenComponent, c.blueComponent)) - min(c.redComponent, min(c.greenComponent, c.blueComponent)) > 0.04 {
+                    clockNeutral = false
+                }
+            } }
+            checks["mini_clock_menubar_\(dark)_clock_drawn_neutral"] = clockNeutral && clockInk > 200
+        }
+        summary.links.update(PairLinkReading(state: "disconnected"))
+        checks["link_disconnected_clears_display"] = summary.links.value.direct.bytesPerSecond == nil && summary.links.value.relay.bytesPerSecond == nil
+        summary.appearance = NSAppearance(named: .aqua)
+        checks["mini_ai_from_mini_host"] = miniBase.ratio == "1/7"
+        var changedPair = pairSessions
+        changedPair.hosts["mini"] = SessionSummary(ok: true, state: "fresh", mainSessions: 7, working: 2)
+        checks["mini_ai_changes_refresh"] = miniBase != StatusRenderer.Values(mini: .local(mixedStatus), sessions: changedPair,
+            dark: false, now: clockAt)
+        changedPair.hosts["air"] = SessionSummary(ok: true, state: "fresh", mainSessions: 9, working: 9)
+        changedPair.hosts["mini"] = pairSessions.forHost("mini")
+        checks["air_changes_do_not_touch_menubar"] = miniBase == StatusRenderer.Values(mini: .local(mixedStatus),
+            sessions: changedPair, dark: false, now: clockAt)
+        let miniOffline = StatusRenderer.Values(mini: MiniResources(state: "stale"),
+            sessions: SessionSummary(hosts: ["air": threeOfSix]), dark: false, now: clockAt)
+        checks["mini_offline_clears_slot_keeps_clock"] = miniOffline.ratio == "—" && miniOffline.mini.cpuText == "—"
+            && miniOffline.clock == "Thu Jan 1 8:00 AM"
+        let withAir = StatusRenderer.Values(air: .local(normalStatus), mini: .local(mixedStatus), sessions: pairSessions,
+            dark: false, now: clockAt)
+        let noClock = StatusRenderer.Values(mini: .local(mixedStatus), sessions: pairSessions, dark: false, showsClock: false)
+        checks["menubar_air_switch_widens_and_keeps_mini"] = StatusRenderer.size(for: withAir).width == StatusRenderer.size.width + 60
+            && withAir.air?.ratio == "3/6" && withAir.mini == miniBase.mini && miniBase.air == nil
+        checks["menubar_clock_switch_drops_clock"] = noClock.clock == nil && StatusRenderer.size(for: noClock).width == 56
+        for (name, values) in [("mini", miniBase), ("mini-offline", miniOffline), ("with-air", withAir), ("no-clock", noClock)] {
+            let rep = StatusRenderer.image(values).representations.compactMap { $0 as? NSBitmapImageRep }.first!
+            try? rep.representation(using: .png, properties: [:])?.write(to: outDir.appendingPathComponent("status-\(name).png"))
+            checks["status_\(name)_renders"] = rep.pixelsWide == Int(StatusRenderer.size(for: values).width * 2)
+        }
 
         // Closing the menu stops panel updates; the indicator keeps updating.
         menuDidClose(menu)
@@ -413,7 +984,13 @@ extension AppDelegate {
         // Indicator: empty vs full bars differ in drawn ink; unavailable readings still draw the outline.
         func indicator(_ c: Double?, _ m: Double?, _ d: Double?, _ name: String) -> Int {
             let view = NSImageView(frame: NSRect(origin: .zero, size: StatusRenderer.size))
-            view.image = StatusRenderer.image(cpu: c, memory: m, disk: d)
+            let reading = MetricsSnapshot(sampledAt: Date(),
+                cpuPercent: c,
+                memory: m.map { MemoryReading(totalBytes: 1000, usedBytes: UInt64($0 * 10),
+                                              compressedBytes: 0, swapUsedBytes: 0, pressure: "正常") },
+                disk: d.map { DiskReading(volume: "启动磁盘", totalBytes: 1000,
+                                          availableBytes: UInt64((100 - $0) * 10), sampledAt: Date()) }, errors: [])
+            view.image = StatusRenderer.image(snapshot: reading, sessions: SessionSummary())
             view.imageScaling = .scaleNone
             return png(view, name)
         }
@@ -454,7 +1031,7 @@ extension AppDelegate {
         diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy(enabled: false, services: CareService.allCases))
         checks["paused_manual_recheck_is_enabled_without_ready_items"] = diagnosticView.batchWithoutSelection
         diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy())
-        checks["missing_consent_keeps_manual_action_disabled"] = !diagnosticView.batchWithoutSelection
+        checks["one_click_needs_no_separate_consent"] = diagnosticView.batchWithoutSelection && diagnosticView.batchTitle.contains("回收内存")
         diagnosticView.apply(diagnosis, careReport: report)
         diagnosticView.recommendationRunner = {
             let events = [CareService.dia, .chrome].map { CareEvent(at: Date(), service: $0, ok: true, message: "示例处理已完成。", beforeBytes: 3_000_000_000, afterBytes: 1_000_000_000) }
@@ -467,10 +1044,95 @@ extension AppDelegate {
         checks["recommendation_outcome_fits_visible_panel"] = diagnosticView.operationOutcomeVisible
         _ = png(diagnosticView.view, "native-ui-recommendation-result.png")
 
+        // Memory budget: the advice gains the budget line, and the same button runs the reclaim and shows its readings.
+        let gib: UInt64 = 1_073_741_824
+        let budgetReport = CareReport(enabled: false, checkedAt: Date(), suggestions: [
+            CareSuggestion(name: "内存预算", state: "reclaim", message: "内存预算：已用 6.20 GiB，达到预算 5.00 GiB。可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收。", service: nil, target: nil, kind: "budget"),
+            CareSuggestion(name: "应用", state: "close", message: "应用：按建议处理会正常关闭 2 个，合计约 1.5 GiB：示例浏览器 1.0 GiB、示例聊天 512 MiB。", service: nil, target: nil, kind: "apps"),
+            CareSuggestion(name: "受保护", state: "keep", message: "受保护不关闭 3 个：示例终端、Claude、Shadowrocket；系统界面进程也不处理。", service: nil, target: nil, kind: "protected"),
+            CareSuggestion(name: "占用构成", state: "keep", message: "占用构成：系统层（内核与驱动）2.30 GiB、压缩器 1.10 GiB；占用最多的应用：示例终端 560 MiB。", service: nil, target: nil, kind: "composition")],
+            closeCount: 2)
+        diagnosticView.apply(diagnosis, careReport: budgetReport, carePolicy: CarePolicy(memoryBudgetBytes: 5 * gib))
+        checks["over_budget_advice_line"] = diagnosticView.adviceText.contains("达到预算 5.00 GiB") && diagnosticView.adviceText.contains("占用构成")
+        checks["advice_lists_apps_to_close_and_protected"] = diagnosticView.adviceText.contains("会正常关闭 2 个") && diagnosticView.adviceText.contains("受保护不关闭 3 个")
+        checks["one_click_names_the_closure"] = diagnosticView.batchWithoutSelection && diagnosticView.batchTitle.contains("关闭 2 个应用")
+        var reclaimInvoked = false
+        diagnosticView.recommendationRunner = {
+            reclaimInvoked = true
+            let reclaim = ReclaimResult(dryRun: false, trigger: "manual",
+                before: ReclaimReading(usedBytes: MemoryBudget.bytes(gib: 6.2), compressedBytes: gib, pressure: "正常"),
+                after: ReclaimReading(usedBytes: MemoryBudget.bytes(gib: 4.8), compressedBytes: gib, pressure: "正常"), processes: [],
+                pressure: PressureOutcome(status: "completed", performed: true, reachedWarn: true, seconds: 40, reason: "压力回收已执行（示例）。"),
+                apps: [AppDecision(pid: 1, name: "示例浏览器", bundleID: "com.example.Browser", footprintBytes: gib, role: "target", reason: "all", detail: "未受保护", result: "closed"),
+                       AppDecision(pid: 2, name: "示例文稿", bundleID: "com.example.Editor", footprintBytes: gib / 2, role: "target", reason: "all", detail: "未受保护", result: "pending_save")],
+                budgetBytes: 5 * gib)
+            return CareRunResult(ok: true, report: budgetReport, actions: [], message: reclaim.message, reclaim: reclaim)
+        }
+        diagnosticView.activateRecommendationsForTest()
+        checks["button_runs_reclaim_and_shows_readings"] = wait(5) { !diagnosticView.busy } && reclaimInvoked
+            && diagnosticView.operationOutcome.contains("6.20 GiB → 4.80 GiB") && diagnosticView.operationOutcome.contains("已低于预算")
+        checks["result_lists_closed_and_pending_save_apps"] = diagnosticView.operationOutcome.contains("已正常关闭 1 个应用")
+            && diagnosticView.operationOutcome.contains("等待保存确认，未关闭 1 个：示例文稿")
+        checks["reclaim_outcome_fits_visible_panel"] = diagnosticView.operationOutcomeVisible
+        _ = png(diagnosticView.view, "native-ui-reclaim-result.png")
+
+        // The automatic-handling switch in this window follows the policy, on and off.
+        diagnosticView.apply(diagnosis, careReport: budgetReport, carePolicy: CarePolicy(memoryBudgetBytes: 5 * gib))
+        let switchOn = diagnosticView.automaticSwitchOn && diagnosticView.automaticStateText.contains("预算 5 GiB")
+        _ = png(diagnosticView.view, "native-ui-diagnosis-automatic.png")
+        diagnosticView.apply(diagnosis, careReport: budgetReport, carePolicy: CarePolicy(memoryBudgetBytes: 5 * gib, budgetClosesApps: false))
+        let keepsApps = diagnosticView.automaticStateText.contains("不关闭应用")
+        diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy())
+        checks["diagnosis_switch_follows_policy"] = switchOn && keepsApps && !diagnosticView.automaticSwitchOn && diagnosticView.automaticStateText.contains("已关闭")
+
+        // Settings window: the same construction as the menu action, offscreen, against a throwaway policy store.
+        let scratch = CareStore(directory: outDir.appendingPathComponent("settings-policy", isDirectory: true))
+        try? FileManager.default.removeItem(at: scratch.directory)
+        let settings = CareSettings(store: scratch, totalBytes: 16 * gib, usedBytes: { MemoryBudget.bytes(gib: 9.4) })
+        AppLifecycleUI.install(name: ProductLifecycle.name, configuration: nil, updateSource: ProductLifecycle.updateSource)
+        AppLifecycleUI.shared.productGroups = { settings.groups() }
+        AppLifecycleUI.shared.willShow = { settings.refresh() }
+        func settingsShot(_ name: String, dark: Bool = false) -> Bool {
+            let shot = (try? AppLifecycleUI.shared.offscreenSnapshot(to: outDir.appendingPathComponent(name), appearance: dark ? .darkAqua : .aqua)) ?? [:]
+            return shot["upgrade_window_offscreen"] == true && shot["upgrade_image_rendered"] == true && shot["upgrade_actual_button_target"] == true
+        }
+        checks["settings_window_offscreen"] = settingsShot("native-ui-settings-off.png")
+        checks["settings_default_off_disables_dependents"] = !settings.automaticOn && settings.dependentsEnabled == [false, false, false]
+        settings.setLinkForTest(false)
+        checks["settings_link_switch_off_same_policy"] = !settings.linkOn && (try? scratch.policy())?.monitorsLinkSpeeds == false
+            && (try? scratch.policy())?.memoryBudgetBytes == nil
+        settings.setLinkForTest(true)
+        checks["settings_link_switch_on_same_policy"] = settings.linkOn && (try? scratch.policy())?.monitorsLinkSpeeds == true
+        checks["settings_menubar_defaults"] = settings.clockOn && !settings.airOn
+        settings.setClockForTest(false); settings.setAirForTest(true)
+        checks["settings_menubar_switches_same_policy"] = !settings.clockOn && settings.airOn
+            && (try? scratch.policy())?.showsMenuBarClock == false && (try? scratch.policy())?.showsMenuBarAir == true
+        settings.setClockForTest(true); settings.setAirForTest(false)
+        settings.setAutomaticForTest(true)
+        var stored = try? scratch.policy()
+        checks["settings_switch_on_uses_half_memory"] = stored?.memoryBudgetBytes == 8 * gib && settings.automaticOn && settings.budgetTitle == "8 GiB"
+            && settings.idleTitle == "10 分钟" && settings.dependentsEnabled == [true, true, true]
+        settings.setClosesAppsForTest(false)
+        stored = try? scratch.policy()
+        checks["settings_keep_apps_switch"] = stored?.closesAppsAutomatically == false && stored?.memoryBudgetBytes == 8 * gib
+            && !settings.closesApps && settings.dependentsEnabled == [true, true, false]
+        settings.setClosesAppsForTest(true)
+        try? scratch.setBudget(5 * gib)
+        checks["settings_renders_light_and_dark"] = settingsShot("native-ui-settings.png") && settingsShot("native-ui-settings-dark.png", dark: true)
+            && settings.budgetTitle == "5 GiB" && settings.protectedText.contains("终端、Claude、Codex")
+        settings.setAutomaticForTest(false)
+        stored = try? scratch.policy()
+        let remembered = stored != nil && stored?.memoryBudgetBytes == nil && stored?.pausedBudgetBytes == 5 * gib
+        settings.setAutomaticForTest(true)
+        checks["settings_switch_off_remembers_budget"] = remembered && (try? scratch.policy())?.memoryBudgetBytes == 5 * gib
+        try? FileManager.default.removeItem(at: scratch.directory)
+
         let ok = checks.values.allSatisfy { $0 }
-        let result: [String: Any] = ["ok": ok, "checks": checks, "screenshots": ["native-ui-panel-initial.png", "native-ui-panel.png",
-            "native-ui-indicator-0.png", "native-ui-indicator-100.png", "native-ui-indicator-unavailable.png", "native-ui-diagnosis.png", "native-ui-recommendation-result.png"],
-            "not_covered": ["physical menu-bar click and AppKit menu tracking", "opening Activity Monitor", "actual quit", "real sleep/wake notifications"]]
+        let result: [String: Any] = ["ok": ok, "checks": checks, "screenshots": stateScreenshots + statusScreenshots + ["native-ui-panel-initial.png", "native-ui-panel.png", "native-ui-sessions.png", "native-ui-sessions-dark.png",
+            "native-ui-indicator-0.png", "native-ui-indicator-100.png", "native-ui-indicator-unavailable.png", "native-ui-diagnosis.png", "native-ui-recommendation-result.png", "native-ui-reclaim-result.png",
+            "native-ui-diagnosis-automatic.png", "native-ui-settings-off.png", "native-ui-settings.png", "native-ui-settings-dark.png"],
+            "control_readback_before_shots": actionStatesBeforeShots, "control_readback_after_shots": actionStatesAfterShots,
+            "not_covered": ["physical menu-bar click and popover presentation", "opening Activity Monitor", "actual quit", "real sleep/wake notifications"], "scope": "Complete production popover view tree, AppKit in-process actions, never-ordered windows; no activation or synthetic input"]
         if let data = try? JSONSerialization.data(withJSONObject: result, options: .sortedKeys) { print(String(decoding: data, as: UTF8.self)) }
         return ok
     }

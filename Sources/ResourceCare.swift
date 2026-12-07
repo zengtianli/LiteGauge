@@ -18,6 +18,38 @@ struct CarePolicy: Codable {
     var manualAllowed: Bool? = nil
     // A prior restart allowance does not silently authorize leaving browsers closed.
     var browserQuitAllowed: Bool? = nil
+    /// Used-memory budget in bytes; nil = off (the public default). Setting one is the consent for automatic reclaim.
+    var memoryBudgetBytes: UInt64? = nil
+    /// The budget the switch restores: kept when automatic handling is turned off, so turning it on needs no number.
+    var pausedBudgetBytes: UInt64? = nil
+    /// false = an automatic (budget) run leaves every app open and only sweeps and reclaims; nil = true.
+    var budgetClosesApps: Bool? = nil
+    /// Automatic (budget) runs close an unprotected app only after it has not been frontmost for this long; nil = 10.
+    var budgetIdleMinutes: Double? = nil
+    /// Bundle ids (or "prefix.*") the user added to the protection list; nil or empty = only the built-in rules.
+    var protectedApps: [String]? = nil
+    /// Removable built-in rules the user took off the list; `care protect reset` clears both.
+    var unprotectedBuiltins: [String]? = nil
+    /// Read-only local link statistics; nil keeps the requested display enabled in older policies.
+    var linkSpeedsEnabled: Bool? = nil
+    var monitorsLinkSpeeds: Bool { linkSpeedsEnabled ?? true }
+    /// Menu-bar display switches (2026-10-26): the UTC+8 clock defaults on, the Air group defaults off.
+    var menuBarClockEnabled: Bool? = nil
+    var menuBarAirEnabled: Bool? = nil
+    var showsMenuBarClock: Bool { menuBarClockEnabled ?? true }
+    var showsMenuBarAir: Bool { menuBarAirEnabled ?? false }
+    var idleMinutes: Double { budgetIdleMinutes ?? AppClosurePlanner.defaultIdleMinutes }
+    var closesAppsAutomatically: Bool { budgetClosesApps ?? true }
+    /// What an automatic run does once the budget is reached, in the words every surface uses.
+    /// The short form for a status line.
+    var automaticSummary: String {
+        closesAppsAutomatically ? "关闭 \(AppClosurePlanner.minutes(idleMinutes)) 分钟没到过前台的应用并回收" : "只清理后台并回收，不关闭应用"
+    }
+    var automaticAction: String {
+        closesAppsAutomatically ? "关闭不在前台且 \(AppClosurePlanner.minutes(idleMinutes)) 分钟没到过前台的未受保护应用、清理空闲系统后台并做一次受控回收"
+            : "清理空闲系统后台并做一次受控回收，不关闭应用"
+    }
+    var protection: AppProtection { AppProtection(userAdded: protectedApps ?? [], removedBuiltins: unprotectedBuiltins ?? []) }
     var canCloseBrowsers: Bool { browserQuitAllowed == true }
     var canHandleManually: Bool { manualAllowed ?? (enabled || services.contains(where: \.browser)) }
     func permits(_ service: CareService, manual: Bool) -> Bool {
@@ -49,6 +81,12 @@ struct CareJournal: Codable {
     var events: [CareEvent] = []
     var checkedAt: Date?
     var summary = "尚未检查；压力持续偏高时自动给出操作建议。"
+    /// Memory reclaims (CLI, button, budget guard), newest last, at most 20. Optional so older history still decodes.
+    var reclaims: [ReclaimEvent]? = nil
+    var reclaimBackoffUntil: Date? = nil
+    /// Every recorded attempt at a background sweep and pressure reclaim counts toward the minimum interval, whether
+    /// or not it found anything to do. A run that only closed named apps (`--keep-background`) does not.
+    var lastReclaimAt: Date? { reclaims?.last(where: { $0.pressureStatus != "not_requested" })?.at }
 }
 
 struct CareRunResult: Encodable {
@@ -58,10 +96,12 @@ struct CareRunResult: Encodable {
     let message: String
     var deferred: [String] = []
     var dryRun = false
+    /// Present when the run was over the memory budget and went on to reclaim.
+    var reclaim: ReclaimResult? = nil
     var attemptedCount: Int { actions.count }
     var status: String {
         if dryRun { return "preview" }
-        if actions.isEmpty { return "no_action" }
+        if actions.isEmpty { return reclaim.map { $0.acted ? $0.status : "no_action" } ?? "no_action" }
         if performedCount == actions.count { return "completed" }
         return performedCount == 0 ? "not_completed" : "partial"
     }
@@ -78,14 +118,16 @@ struct CareRunResult: Encodable {
             lines.append("系统已用 \(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))，压力\(actions.last?.pressureAfter ?? "未知")。")
         }
         lines.append(contentsOf: deferred)
+        if let reclaim { lines.append(reclaim.message) }
         return lines.joined(separator: "\n")
     }
-    private enum CodingKeys: String, CodingKey { case ok, report, actions, message, deferred, dryRun, attemptedCount, performedCount, status }
+    private enum CodingKeys: String, CodingKey { case ok, report, actions, message, deferred, dryRun, attemptedCount, performedCount, status, reclaim }
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(ok, forKey: .ok); try c.encode(report, forKey: .report); try c.encode(actions, forKey: .actions)
         try c.encode(message, forKey: .message); try c.encode(deferred, forKey: .deferred); try c.encode(dryRun, forKey: .dryRun)
         try c.encode(attemptedCount, forKey: .attemptedCount); try c.encode(performedCount, forKey: .performedCount); try c.encode(status, forKey: .status)
+        try c.encodeIfPresent(reclaim, forKey: .reclaim)
     }
 }
 
@@ -102,13 +144,21 @@ struct CareSuggestion: Encodable {
     let message: String
     let service: CareService?
     let target: ProcessIdentity?
+    /// "budget" (state reclaim or wait) and "composition" rows explain an exceeded memory budget; nil for app rows.
+    var kind: String? = nil
 }
 
 struct CareReport: Encodable {
     let enabled: Bool
     let checkedAt: Date
     let suggestions: [CareSuggestion]
+    /// Service actions only: every ready row names an allowed service.
     var ready: [CareSuggestion] { suggestions.filter { $0.state == "ready" } }
+    /// What one click would do: ready services, a due memory reclaim, and closing the unprotected apps.
+    var actionable: [CareSuggestion] { suggestions.filter { $0.state == "ready" || $0.state == "reclaim" || $0.state == "close" } }
+    /// How many apps one click would close (0 without a closure row).
+    var closeCount: Int = 0
+    private enum CodingKeys: String, CodingKey { case enabled, checkedAt, suggestions, closeCount }
     var lines: [String] { suggestions.map { $0.message } }
     var pending: [CareSuggestion] { suggestions.filter { $0.state == "wait" || $0.state == "review" } }
     var noActionMessage: String {
@@ -128,11 +178,14 @@ enum CarePlanner {
         group.name.localizedCaseInsensitiveContains("atrust")
             || group.processes.contains { $0.identity.executablePath.localizedCaseInsensitiveContains("atrust") }
     }
+    /// Shadowrocket (protected from closing; reconnecting an abnormal tunnel remains) and OrbStack keep their recovery
+    /// adapters. Browsers are ordinary apps since 0.5.1: the unified closure handles them and needs no separate allowance.
     static func service(_ group: ResourceGroup) -> CareService? {
-        CareService.allCases.first { $0.name.caseInsensitiveCompare(group.name) == .orderedSame }
+        CareService.allCases.first { !$0.browser && $0.name.caseInsensitiveCompare(group.name) == .orderedSame }
     }
     static func report(_ diagnosis: ResourceDiagnosis, policy: CarePolicy, journal: CareJournal,
-                       context: CareContext, now: Date = Date(), batch: Bool = false) -> CareReport {
+                       context: CareContext, now: Date = Date(), batch: Bool = false, closure: AppClosurePlan? = nil) -> CareReport {
+        let closing = Set((closure?.targets ?? []).map { $0.name.lowercased() })
         let pressured = [.elevated, .critical].contains(diagnosis.system.memory?.pressureLevel ?? .unknown)
         var rows: [CareSuggestion] = []
         for group in diagnosis.sorted(.memory) {
@@ -165,6 +218,8 @@ enum CarePlanner {
                 guard (batch && service.browser) || context.foregroundBundle != group.bundlePath else { add("wait", "正在前台使用，稍后自动检查。", service); continue }
                 guard (batch && service.browser) || (group.missingCPUCount == 0 && group.cpuPercent < 10) else { add("wait", "后台仍在忙，等负载降低后自动处理。", service); continue }
                 add("ready", "\(amount)，\(batch ? "可立即" : "满足自动条件，可")\(service.operation)并复查。", service)
+            } else if closing.contains(group.name.lowercased()) {
+                continue    // listed once in the closure row instead of a per-app review line
             } else if group.name.caseInsensitiveCompare("Sift") == .orderedSame {
                 add("keep", "\(amount)，文件索引需要常驻内存，建议保留；持续增长再追查。")
             } else if group.footprintBytes >= 1_073_741_824 {
@@ -172,20 +227,104 @@ enum CarePlanner {
                 add("review", "\(amount)，" + (browser ? "建议让闲置标签休眠、调高浏览器内存节省；保留正在使用的页面。" : "建议结束已完成的任务或关掉闲置窗口；保留当前工作。"))
             }
         }
+        rows.append(contentsOf: budgetRows(diagnosis, policy: policy, journal: journal, context: context, now: now, batch: batch))
+        rows.append(contentsOf: closureRows(closure, policy: policy))
         if rows.isEmpty { rows.append(CareSuggestion(name: "系统", state: "keep", message: "暂未发现可自动处理的异常后台应用。", service: nil, target: nil)) }
-        // Put the concrete managed actions ahead of high-memory work apps and retained items.
+        // Put the concrete managed actions first, then an exceeded budget and what the memory is made of,
+        // ahead of retained services, high-memory work apps and other retained items.
         rows = rows.enumerated().sorted { a, b in
             func priority(_ row: CareSuggestion) -> Int {
                 if row.state == "ready" { return row.service?.browser == true ? 0 : 1 }
-                if row.service?.browser == true { return 2 }
-                if row.service != nil { return 3 }
-                if row.state == "review" { return 4 }
-                return 5
+                if row.kind == "budget" { return 2 }
+                if row.kind == "apps" { return 3 }
+                if row.kind == "protected" { return 4 }
+                if row.kind == "composition" { return 5 }
+                if row.service?.browser == true { return 6 }
+                if row.service != nil { return 7 }
+                if row.state == "review" { return 8 }
+                return 9
             }
             let x = priority(a.element), y = priority(b.element)
             return x == y ? a.offset < b.offset : x < y
         }.map(\.element)
-        return CareReport(enabled: policy.enabled, checkedAt: now, suggestions: rows)
+        return CareReport(enabled: policy.enabled, checkedAt: now, suggestions: rows, closeCount: closure?.targets.count ?? 0)
+    }
+    /// Which apps an explicit run closes, and which stay because they are protected. The automatic (budget) run
+    /// closes the same set minus the frontmost app and anything frontmost within the idle window.
+    static func closureRows(_ closure: AppClosurePlan?, policy: CarePolicy) -> [CareSuggestion] {
+        guard let closure else { return [] }
+        func names(_ rows: [AppDecision], limit: Int, size: Bool) -> String {
+            let shown = rows.prefix(limit).map { size ? "\($0.name) \($0.footprintBytes.map(DiagnosticFormat.bytes) ?? "—")" : $0.name }
+            return shown.joined(separator: "、") + (rows.count > limit ? " 等" : "")
+        }
+        var rows: [CareSuggestion] = []
+        let idle = AppClosurePlanner.minutes(policy.idleMinutes)
+        if closure.targets.isEmpty {
+            rows.append(CareSuggestion(name: "应用", state: "keep", message: "应用：没有可关闭的应用，运行中的都受保护。", service: nil, target: nil, kind: "apps"))
+        } else {
+            rows.append(CareSuggestion(name: "应用", state: "close",
+                message: "应用：按建议处理会正常关闭 \(closure.targets.count) 个，合计约 \(DiagnosticFormat.bytes(closure.targetBytes))：\(names(closure.targets, limit: 8, size: true))。有未保存内容的会停在保存提示，不强制结束。" + (policy.closesAppsAutomatically ? "达到预算自动处理时，只关闭不在前台且 \(idle) 分钟没到过前台的。" : "达到预算自动处理时不关闭应用。"),
+                service: nil, target: nil, kind: "apps"))
+        }
+        let kept = closure.protected.filter { $0.reason != "system" }
+        if !kept.isEmpty {
+            rows.append(CareSuggestion(name: "受保护", state: "keep",
+                message: "受保护不关闭 \(kept.count) 个：\(names(kept, limit: 10, size: false))；系统界面进程也不处理。名单见 care protect list。",
+                service: nil, target: nil, kind: "protected"))
+        }
+        return rows
+    }
+    private static let clock: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "HH:mm"
+        return f
+    }()
+    /// At or above the budget: say whether a reclaim is due or why it waits, then what the memory is made of.
+    /// The system layer and apps in use are never closed by LiteGauge, and the plan says so instead of staying silent.
+    static func budgetRows(_ diagnosis: ResourceDiagnosis, policy: CarePolicy, journal: CareJournal,
+                           context: CareContext, now: Date, batch: Bool) -> [CareSuggestion] {
+        guard let memory = diagnosis.system.memory, let budget = policy.memoryBudgetBytes else { return [] }
+        let state: String, next: String
+        switch MemoryBudget.decision(usedBytes: memory.usedBytes, budgetBytes: budget, lastReclaimAt: journal.lastReclaimAt,
+                                     backoffUntil: journal.reclaimBackoffUntil, now: now, manual: batch) {
+        case .off, .unreadable, .under: return []
+        case .reclaim:
+            state = "reclaim"
+            next = batch ? "可立即关闭未受保护的应用、清理空闲系统后台并做一次受控回收（约 1 分钟，期间读数会短暂升高、压力显示偏高）。"
+                : "菜单栏 App 运行时会自动\(policy.automaticAction)。"
+        case .cooling(let until):
+            state = "wait"; next = "距上次回收不足 \(Int(MemoryBudget.minimumInterval / 60)) 分钟，\(clock.string(from: until)) 后才会再次自动回收；可主动按建议处理。"
+        case .backoff(let until):
+            state = "wait"; next = "上次回收后仍高于预算，\(clock.string(from: until)) 前不再自动回收；可主动按建议处理。"
+        }
+        var rows = [CareSuggestion(name: "内存预算", state: state,
+            message: "内存预算：已用 \(MemoryBudget.text(memory.usedBytes))，达到预算 \(MemoryBudget.text(budget))。\(next)",
+            service: nil, target: nil, kind: "budget")]
+        var parts: [String] = []
+        if let wired = memory.wiredBytes { parts.append("系统层（内核与驱动）\(MemoryBudget.text(wired))") }
+        parts.append("压缩器 \(MemoryBudget.text(memory.compressedBytes))")
+        let apps = diagnosis.sorted(.memory).filter {
+            $0.bundlePath != nil && $0.processes.first?.identity.userID == context.userID && $0.footprintBytes >= 100 * 1_048_576
+        }.prefix(3).map { "\($0.name) \(DiagnosticFormat.memory($0))" }
+        var text = "占用构成：" + parts.joined(separator: "、")
+        if !apps.isEmpty { text += "；占用最多的应用：" + apps.joined(separator: "、") }
+        // The last reclaim that ran to completion; an interrupted attempt after it does not change what it showed.
+        let lastStillOver = journal.reclaims?.last(where: { $0.status == "completed" }).flatMap { event -> UInt64? in
+            guard let after = event.afterBytes, after >= budget,
+                  (0..<MemoryBudget.backoffInterval).contains(now.timeIntervalSince(event.at)) else { return nil }
+            return after
+        }
+        let systemLayer = (memory.wiredBytes ?? 0) + memory.compressedBytes
+        if let lastStillOver {
+            text += "。上次回收后仍为 \(MemoryBudget.text(lastStillOver))：剩余占用主要来自系统层、受保护的应用和刚用过的应用；要低于预算，需关闭它们或调高预算。"
+        } else if systemLayer * 2 >= memory.usedBytes {
+            text += "。占用主要来自系统层，关闭应用和清理后台都无法释放这部分。"
+        } else {
+            text += "。系统层、受保护的应用（终端、Claude、Codex 等）和前台应用不会被关闭；回收后若仍高于预算，原因在此。"
+        }
+        rows.append(CareSuggestion(name: "占用构成", state: "keep", message: text, service: nil, target: nil, kind: "composition"))
+        return rows
     }
     static func observe(_ diagnosis: ResourceDiagnosis, journal: inout CareJournal, userID: UInt32, now: Date) {
         var points: [String: CareMemoryPoint] = [:]
@@ -229,6 +368,60 @@ struct CareStore {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
     func policy() throws -> CarePolicy { try read("care-policy.json", default: CarePolicy()) }
+    private func commit(_ policy: CarePolicy) throws {
+        try write(policy, name: "care-policy.json")
+        DistributedNotificationCenter.default().postNotificationName(Self.policyChanged, object: nil, userInfo: nil, deliverImmediately: true)
+    }
+    /// nil turns the budget off and keeps the number for the switch. A new budget starts without the previous one's back-off.
+    func setBudget(_ bytes: UInt64?) throws {
+        var policy = try self.policy()
+        policy.pausedBudgetBytes = bytes == nil ? policy.memoryBudgetBytes ?? policy.pausedBudgetBytes : nil
+        policy.memoryBudgetBytes = bytes
+        var journal = try self.journal()
+        if journal.reclaimBackoffUntil != nil { journal.reclaimBackoffUntil = nil; try save(journal) }
+        try commit(policy)
+    }
+    /// The switch: on restores the last budget, or half of this Mac's memory the first time.
+    func setBudgetEnabled(_ on: Bool, totalBytes: UInt64 = ProcessInfo.processInfo.physicalMemory) throws {
+        let policy = try self.policy()
+        guard on != (policy.memoryBudgetBytes != nil) else { return }
+        try setBudget(on ? policy.pausedBudgetBytes ?? MemoryBudget.suggested(totalBytes: totalBytes) : nil)
+    }
+    func setBudgetClosesApps(_ closes: Bool) throws {
+        var policy = try self.policy(); policy.budgetClosesApps = closes ? nil : false
+        try commit(policy)
+    }
+    func setLinkSpeedsEnabled(_ enabled: Bool) throws {
+        var policy = try self.policy(); policy.linkSpeedsEnabled = enabled
+        try commit(policy)
+    }
+    func setMenuBarClock(_ shown: Bool) throws {
+        var policy = try self.policy(); policy.menuBarClockEnabled = shown
+        try commit(policy)
+    }
+    func setMenuBarAir(_ shown: Bool) throws {
+        var policy = try self.policy(); policy.menuBarAirEnabled = shown
+        try commit(policy)
+    }
+    func setIdleMinutes(_ minutes: Double) throws {
+        var policy = try self.policy(); policy.budgetIdleMinutes = minutes
+        try commit(policy)
+    }
+    /// Applies one change to the protection list and stores the result (nil when a list is back to its default).
+    @discardableResult
+    func changeProtection(_ change: (inout AppProtection) throws -> AppProtection.Change) throws -> AppProtection.Change {
+        var policy = try self.policy()
+        var protection = policy.protection
+        let result = try change(&protection)
+        policy.protectedApps = protection.userAdded.isEmpty ? nil : protection.userAdded
+        policy.unprotectedBuiltins = protection.removedBuiltins.isEmpty ? nil : protection.removedBuiltins
+        try commit(policy)
+        return result
+    }
+    func resetProtection() throws {
+        var policy = try self.policy(); policy.protectedApps = nil; policy.unprotectedBuiltins = nil
+        try commit(policy)
+    }
     func journal() throws -> CareJournal { try read("care-history.json", default: CareJournal()) }
     func save(_ journal: CareJournal) throws { try write(journal, name: "care-history.json") }
     func setEnabled(_ enabled: Bool) throws {
@@ -259,6 +452,19 @@ final class CareLease {
         fd = Darwin.open(directory.appendingPathComponent("care-action.lock").path, O_CREAT | O_RDWR, 0o600)
         guard fd >= 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
         guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { let code = errno; close(fd); throw NSError(domain: NSPOSIXErrorDomain, code: Int(code)) }
+        // Note who holds the lease, so `care status` can report an action in progress without taking or testing the lock.
+        let note = Array((NativeProcessReader.identity(getpid())?.0.token ?? "\(getpid())").utf8)
+        ftruncate(fd, 0); _ = pwrite(fd, note, note.count, 0)
     }
-    deinit { flock(fd, LOCK_UN); close(fd) }
+    deinit { ftruncate(fd, 0); flock(fd, LOCK_UN); close(fd) }
+
+    /// The pid holding the lease right now, read from the holder's note: read-only, the lock itself is never touched.
+    /// A note left by a process that died without releasing is ignored once that process (pid and start time) is gone.
+    static func holder(directory: URL = CareStore().directory) -> pid_t? {
+        guard let data = try? Data(contentsOf: directory.appendingPathComponent("care-action.lock")) else { return nil }
+        let note = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let pid = pid_t(note.split(separator: ":").first.map(String.init) ?? ""), pid > 0 else { return nil }
+        if note.contains(":") { return NativeProcessReader.identity(pid)?.0.token == note ? pid : nil }
+        return kill(pid, 0) == 0 || errno == EPERM ? pid : nil
+    }
 }

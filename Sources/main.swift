@@ -16,6 +16,13 @@ func writeJSONObject(_ object: [String: Any]) {
     CLIOutput.write(String(decoding: data, as: UTF8.self) + "\n")
 }
 
+/// `--json` result of a command: printed as encoded when it succeeded; a failed one also carries the shared
+/// `error` object next to the keys it always had.
+func writeResult<T: Encodable>(_ value: T, ok: Bool, code: String, message: String) throws {
+    let text = try CLIOutput.json(value, pretty: true)
+    CLIOutput.write(ok ? text : CLIFailure.annotate(text, code: code, message: message))
+}
+
 func bundleInfo(_ url: URL?) -> (version: String?, build: String?) {
     guard let url, let info = NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist")) else { return (nil, nil) }
     return (info["CFBundleShortVersionString"] as? String, info["CFBundleVersion"] as? String)
@@ -80,8 +87,13 @@ func appQuit(json: Bool, dryRun: Bool, pid: Int32?) -> Int32 {
     if !dryRun { (still, signalErrors) = CLIProcess.terminate(targets.map(\.processIdentifier)) }
     let ok = still.isEmpty && signalErrors.isEmpty
     if json {
-        writeJSONObject(["ok": ok, "dryRun": dryRun, "bundleId": AppIdentity.bundleID, "pid": pid.map { Int($0) } ?? NSNull(),
-                         "targets": described, "stillRunning": still.map { Int($0) }, "errors": signalErrors])
+        var object: [String: Any] = ["ok": ok, "dryRun": dryRun, "bundleId": AppIdentity.bundleID, "pid": pid.map { Int($0) } ?? NSNull(),
+                                     "targets": described, "stillRunning": still.map { Int($0) }, "errors": signalErrors]
+        if !ok {
+            object["error"] = ["code": "still_running", "message": "未能在 5 秒内退出：pid \(still.map(String.init).joined(separator: ", "))"
+                               + signalErrors.map { "；" + $0 }.joined()]
+        }
+        writeJSONObject(object)
     } else if targets.isEmpty {
         CLIOutput.write(pid.map { "pid \($0) 不是运行中的菜单栏实例，无需退出。\n" } ?? "菜单栏实例未运行，无需退出。\n")
     } else if dryRun {
@@ -96,14 +108,18 @@ func appQuit(json: Bool, dryRun: Bool, pid: Int32?) -> Int32 {
 }
 
 let command: CLICommand
-switch CLI.parse(Array(CommandLine.arguments.dropFirst()), invokedAs: CommandLine.arguments.first ?? "") {
+let cliArguments = Array(CommandLine.arguments.dropFirst())
+switch CLI.parse(cliArguments, invokedAs: CommandLine.arguments.first ?? "") {
 case .success(let parsed): command = parsed
-case .failure(let error): fail("\(error.message)；用 --help 查看用法。", code: 2)
+case .failure(let error):
+    // The reason always goes to stderr; with --json the same reason is also a JSON object on stdout.
+    if CLI.wantsJSON(cliArguments) { writeJSONObject(CLIFailure.object(code: "usage", message: error.message)) }
+    fail("\(error.message)；用 --help 查看用法。", code: 2)
 }
 
 switch command {
 case .help:
-    CLIOutput.write(CLI.helpText + "\n")
+    CLIOutput.write(CLI.help(ProductLifecycle.help) + "\n")
 case .usage:
     fail(CLI.usageText, code: 2)
 case .version(let json):
@@ -116,12 +132,70 @@ case .version(let json):
 case .status(let json):
     let snapshot = CLISampling.freshSnapshot()
     if json {
-        CLIOutput.write(try CLIOutput.json(snapshot, pretty: true))
+        try writeResult(snapshot, ok: snapshot.ok, code: "sample_failed", message: snapshot.errors.joined(separator: "；"))
     } else {
         CLIOutput.write(CLIOutput.statusLines(snapshot).joined(separator: "\n") + "\n")
         if !snapshot.ok { CLIOutput.write(snapshot.errors.joined(separator: "\n") + "\n", to: .standardError) }
     }
     exit(snapshot.ok ? 0 : 1)
+case .resources(let json):
+    let pair = PairResources(local: CLISampling.freshSnapshot(), mini: MiniResources.read(host: MacRole.peer))
+    if json { try writeResult(pair, ok: pair.ok, code: "resources_" + pair.mini.state, message: pair.mini.statusText) }
+    else { CLIOutput.write((pair.air.lines(name: "Air") + pair.mini.lines(name: "Mini")).joined(separator: "\n") + "\n") }
+    exit(pair.ok ? 0 : 1)
+case .link(let action, let json):
+    do {
+        let store = CareStore()
+        if action != "status" {
+            try store.setLinkSpeedsEnabled(action == "on")
+            let enabled = try store.policy().monitorsLinkSpeeds
+            if json { writeJSONObject(["ok": true, "enabled": enabled, "state": enabled ? "enabled" : "paused"]) }
+            else { CLIOutput.write("两机速度监测已" + (enabled ? "开启" : "关闭") + "\n") }
+            exit(0)
+        }
+        var reading = PairLinkReading(state: "paused")
+        if try store.policy().monitorsLinkSpeeds {
+            let sampler = PairLinkSampler(), first = sampler.sample()
+            if first.state == "warming" { Thread.sleep(forTimeInterval: 1); reading = sampler.sample() }
+            else { reading = first }
+        }
+        if json { try writeResult(reading, ok: reading.ok || reading.state == "paused", code: "link_" + reading.state, message: reading.note) }
+        else { CLIOutput.write(reading.lines.joined(separator: "\n") + "\n") }
+        exit(reading.ok || reading.state == "paused" ? 0 : 1)
+    } catch { fail("速度设置或统计读取失败", code: 1) }
+case .menubar(let item, let on, let json):
+    do {
+        let store = CareStore()
+        if item == "clock" { try store.setMenuBarClock(on) }
+        if item == "air" { try store.setMenuBarAir(on) }
+        let policy = try store.policy()
+        if json { writeJSONObject(["ok": true, "clock": policy.showsMenuBarClock, "air": policy.showsMenuBarAir]) }
+        else { CLIOutput.write("菜单栏：东八区时间" + (policy.showsMenuBarClock ? "显示" : "隐藏")
+                               + "，Air " + (policy.showsMenuBarAir ? "显示" : "隐藏") + "\n") }
+        exit(0)
+    } catch { fail("菜单栏设置读写失败", code: 1) }
+case .sessions(let json, let open, let dryRun):
+    if open {
+        var finished = false, succeeded = false
+        SessionNavigation.open(dryRun: dryRun) { ok, key in
+            let words = SessionSummaryWords.load()
+            if json { writeJSONObject(["ok": ok, "state": key, "dryRun": dryRun, "url": SessionNavigation.url.absoluteString, "message": words[key]]) }
+            else { CLIOutput.write(words[key] + "\n", to: ok ? .standardOutput : .standardError) }
+            succeeded = ok; finished = true
+        }
+        let deadline = Date().addingTimeInterval(5)
+        while !finished && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        if !finished {
+            let message = "Cadence 跳转请求未在 5 秒内返回；目标页面状态未知"
+            if json { writeJSONObject(CLIFailure.object(code: "open_timeout", message: message)) }
+            else { CLIOutput.write(message + "\n", to: .standardError) }
+        }
+        exit(succeeded ? 0 : 1)
+    }
+    let summary = PairSessionSummary(SessionSummary.read())
+    if json { try writeResult(summary, ok: summary.ok, code: "sessions_partial", message: summary.lines.joined(separator: "；")) }
+    else { CLIOutput.write(summary.lines.joined(separator: "\n") + "\n") }
+    exit(summary.ok ? 0 : 1)
 case .diagnose(let json, let sort, let limit):
     let result = ResourceDiagnostics.collect()
     let groups = Array(result.sorted(sort).prefix(limit))
@@ -130,8 +204,13 @@ case .diagnose(let json, let sort, let limit):
         // Preserve complete coverage metadata while returning only the requested ranking.
         var object = (try JSONSerialization.jsonObject(with: Data(CLIOutput.json(result, pretty: false).utf8))) as! [String: Any]
         object["groups"] = try JSONSerialization.jsonObject(with: Data(CLIOutput.json(groups, pretty: false).utf8))
-        object["sort"] = sort.rawValue; object["limit"] = limit
+        object["sort"] = sort.rawValue
+        if limit == Int.max { object["limit"] = "all" } else { object["limit"] = limit }
+        object["totalGroupCount"] = result.groups.count
+        object["returnedGroupCount"] = groups.count
+        object["truncated"] = groups.count < result.groups.count
         if let recommendations { object["recommendations"] = try JSONSerialization.jsonObject(with: Data(CLIOutput.json(recommendations, pretty: false).utf8)) }
+        if !result.ok { object["error"] = ["code": "sample_failed", "message": result.errors.isEmpty ? "没有读到任何进程分组" : result.errors.joined(separator: "；")] }
         writeJSONObject(object)
     } else {
         var lines = CLIOutput.statusLines(result.system)
@@ -145,7 +224,7 @@ case .diagnose(let json, let sort, let limit):
     exit(result.ok ? 0 : 1)
 case .processAction(let json, let dryRun, let action, let pid, let token):
     let result = ResourceActions.perform(pid: pid, token: token, action: action, dryRun: dryRun)
-    if json { CLIOutput.write(try CLIOutput.json(result, pretty: true)) }
+    if json { try writeResult(result, ok: result.ok, code: result.status, message: result.message) }
     else { CLIOutput.write(result.message + "\n", to: result.ok ? .standardOutput : .standardError) }
     exit(result.ok ? 0 : 1)
 case .care(let operation, let json, let dryRun):
@@ -155,32 +234,180 @@ case .care(let operation, let json, let dryRun):
         case "retain-browsers":
             try store.retainBrowsers()
             if json { CLIOutput.write(try CLIOutput.json(store.policy(), pretty: true)) }
-            else { CLIOutput.write("已暂停浏览器恢复，保留其余后台处理策略。\n") }
+            else { CLIOutput.write("已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），此开关不再影响行为。\n") }
         case "browsers":
             try store.allowBrowsers()
             if json { CLIOutput.write(try CLIOutput.json(store.policy(), pretty: true)) }
-            else { CLIOutput.write("已允许 Dia / Chrome 空闲时恢复重启，并保留原后台处理；无痕页面、表单和下载不保证恢复。\n") }
+            else { CLIOutput.write("已记录。浏览器自 0.5.1 起按普通应用处理（care reclaim / 内存预算），不再需要单独许可。\n") }
         case "enable", "disable":
             try store.setEnabled(operation == "enable")
             let policy = try store.policy()
             if json { CLIOutput.write(try CLIOutput.json(policy, pretty: true)) }
-            else { CLIOutput.write(policy.enabled ? "已开启后台自动处理：Shadowrocket / OrbStack；aTrust 和工作应用保留。\n" : "已暂停后台自动处理。\n") }
+            else { CLIOutput.write(policy.enabled ? "已开启异常恢复：压力偏高时重连 Shadowrocket 隧道、重启 OrbStack 虚拟机后台。关闭应用由 care reclaim / 内存预算负责。\n" : "已暂停 Shadowrocket / OrbStack 的异常恢复。\n") }
         case "status":
-            if json { writeJSONObject(["ok": true, "policy": try JSONSerialization.jsonObject(with: Data(CLIOutput.json(store.policy(), pretty: false).utf8)), "history": try JSONSerialization.jsonObject(with: Data(CLIOutput.json(store.journal(), pretty: false).utf8))]) }
-            else { CLIOutput.write("自动处理\(try store.policy().enabled ? "已开启" : "未开启")\n\(try store.journal().summary)\n") }
+            // The readback for every setting: what the menu's status line and the settings window show, plus whether
+            // the resident App or another command is handling something right now (read from the lease holder's note).
+            let holder = CareLease.holder(directory: store.directory)
+            if json {
+                let current = cliVersion()
+                writeJSONObject(["ok": true, "version": current.version, "build": current.build ?? NSNull(),
+                                 "menuBarAppRunning": !RunningInstances.menuBar().isEmpty,
+                                 "inProgress": holder != nil, "inProgressPid": holder.map { Int($0) } ?? NSNull(),
+                                 "policy": try JSONSerialization.jsonObject(with: Data(CLIOutput.json(store.policy(), pretty: false).utf8)),
+                                 "history": try JSONSerialization.jsonObject(with: Data(CLIOutput.json(store.journal(), pretty: false).utf8))])
+            } else {
+                let policy = try store.policy()
+                let budget = policy.memoryBudgetBytes.map { "内存预算 \(MemoryBudget.text($0))，空闲阈值 \(AppClosurePlanner.minutes(policy.idleMinutes)) 分钟" } ?? "超预算自动处理已关闭"
+                CLIOutput.write("异常恢复\(policy.enabled ? "已开启" : "未开启") · \(budget)\n\(try store.journal().summary)\n"
+                                + (holder.map { "正在处理中（pid \($0)）。\n" } ?? ""))
+            }
         case "plan":
             let report = try CareRuntime.preview(ResourceDiagnostics.collect())
             if json { CLIOutput.write(try CLIOutput.json(report, pretty: true)) }
             else { CLIOutput.write(report.lines.joined(separator: "\n") + "\n") }
         default:
-            let result = try CareRuntime.run(batch: true, dryRun: dryRun)
-            if json { CLIOutput.write(try CLIOutput.json(result, pretty: true)) }
+            let (flag, sources) = dryRun ? (StopFlag(), []) : CLISampling.flagOnSignals()
+            let result = try CareRuntime.run(batch: true, dryRun: dryRun, shouldContinue: { !flag.isSet })
+            withExtendedLifetime(sources) {}
+            if json { try writeResult(result, ok: result.ok, code: result.status, message: result.message) }
             else { CLIOutput.write(result.report.lines.joined(separator: "\n") + "\n" + result.message + "\n") }
             exit(result.ok ? 0 : 1)
         }
     } catch {
         let message = (error as? ResourceActionError)?.message ?? error.localizedDescription
-        if json { writeJSONObject(["ok": false, "message": message]) } else { CLIOutput.write(message + "\n", to: .standardError) }
+        if json { writeJSONObject(CLIFailure.object(code: "failed", message: message, extra: ["message": message])) } else { CLIOutput.write(message + "\n", to: .standardError) }
+        exit(1)
+    }
+case .careReclaim(let json, let dryRun, let keepApps, let keepBackground, let only):
+    do {
+        // SIGINT/SIGTERM/SIGHUP only set a flag: the reclaim ends its pressure tool, records the result, then exits 1.
+        let (flag, sources) = dryRun ? (StopFlag(), []) : CLISampling.flagOnSignals()
+        let options = CareRuntime.ReclaimOptions(dryRun: dryRun, trigger: "cli", keepApps: keepApps, keepBackground: keepBackground, only: only)
+        let result = try CareRuntime.reclaim(options, shouldStop: { flag.isSet }, progress: { if !json { CLIOutput.write($0 + "\n") } })
+        withExtendedLifetime(sources) {}
+        if json { try writeResult(result, ok: result.ok, code: result.status, message: result.message) }
+        else {
+            func size(_ app: AppDecision) -> String { app.footprintBytes.map { String(format: "%.0f MiB", Double($0) / 1_048_576) } ?? "—" }
+            var lines = [result.message]
+            if dryRun {
+                if !result.apps.isEmpty { lines.append("将关闭："); lines += result.apps.map { "  \($0.name) · \($0.bundleID) · \(size($0))" } }
+                let kept = result.protectedApps.filter { $0.reason != "system" }
+                if !kept.isEmpty { lines.append("受保护："); lines += kept.map { "  \($0.name) · \($0.bundleID) · \($0.detail)" } }
+                let system = result.protectedApps.count - kept.count
+                if system > 0 { lines.append("  另有系统界面进程 \(system) 个，永不处理。") }
+                if !result.retainedApps.isEmpty { lines.append("本次保留："); lines += result.retainedApps.map { "  \($0.name) · \($0.bundleID) · \($0.detail)" } }
+                if !result.processes.isEmpty { lines.append("将结束的空闲系统后台：" + result.processes.prefix(8).map(\.name).joined(separator: "、") + (result.processes.count > 8 ? " 等 \(result.processes.count) 个" : "")) }
+            }
+            CLIOutput.write(lines.joined(separator: "\n") + "\n", to: result.ok ? .standardOutput : .standardError)
+        }
+        exit(result.ok ? 0 : 1)
+    } catch {
+        let message = (error as? ResourceActionError)?.message ?? error.localizedDescription
+        if json { writeJSONObject(CLIFailure.object(code: "refused", message: message, extra: ["status": "refused", "message": message])) } else { CLIOutput.write(message + "\n", to: .standardError) }
+        exit(1)
+    }
+case .careBudget(let action, let value, let json):
+    do {
+        let store = CareStore()
+        if action == "set", let value { try store.setBudget(MemoryBudget.bytes(gib: value)) }
+        if action == "idle", let value { try store.setIdleMinutes(value) }
+        if action == "off" { try store.setBudget(nil) }
+        if action == "on" { try store.setBudgetEnabled(true) }
+        if action == "close-apps" || action == "keep-apps" { try store.setBudgetClosesApps(action == "close-apps") }
+        let policy = try store.policy(), journal = try store.journal()
+        let budget = policy.memoryBudgetBytes
+        let memory = MetricsSampler().sample().memory, now = Date()
+        let decision = MemoryBudget.decision(usedBytes: memory?.usedBytes, budgetBytes: budget, lastReclaimAt: journal.lastReclaimAt,
+                                             backoffUntil: journal.reclaimBackoffUntil, now: now)
+        var state = "off", wait: Date?
+        switch decision {
+        case .off: state = "off"
+        case .unreadable: state = "unreadable"
+        case .under: state = "under"
+        case .reclaim: state = "reclaim_due"
+        case .cooling(let until): state = "cooling"; wait = until
+        case .backoff(let until): state = "backoff"; wait = until
+        }
+        let resident = !RunningInstances.menuBar().isEmpty
+        let idle = AppClosurePlanner.minutes(policy.idleMinutes)
+        if json {
+            let stamp = ISO8601DateFormatter()
+            writeJSONObject(["ok": true, "budgetBytes": budget.map { NSNumber(value: $0) } ?? NSNull(),
+                             "budgetGiB": budget.map { NSNumber(value: Double($0) / 1_073_741_824) } ?? NSNull(),
+                             "idleMinutes": policy.idleMinutes, "closesApps": policy.closesAppsAutomatically,
+                             "pausedBudgetGiB": policy.pausedBudgetBytes.map { NSNumber(value: Double($0) / 1_073_741_824) } ?? NSNull(),
+                             "usedBytes": memory.map { NSNumber(value: $0.usedBytes) } ?? NSNull(),
+                             "overBudget": budget.flatMap { limit in memory.map { $0.usedBytes >= limit } } ?? false,
+                             "state": state, "nextAutomaticReclaimAfter": wait.map { stamp.string(from: $0) as Any } ?? NSNull(),
+                             "lastReclaimAt": journal.lastReclaimAt.map { stamp.string(from: $0) as Any } ?? NSNull(),
+                             "minimumIntervalSeconds": Int(MemoryBudget.minimumInterval), "backoffSeconds": Int(MemoryBudget.backoffInterval),
+                             "menuBarAppRunning": resident])
+        } else if let budget {
+            let clock = DateFormatter(); clock.dateFormat = "HH:mm"
+            var lines = ["内存预算 \(MemoryBudget.text(budget))" + (memory.map { " · 当前已用 \(MemoryBudget.text($0.usedBytes))" } ?? " · 内存读数不可用")]
+            switch decision {
+            case .reclaim: lines.append("已达到预算，菜单栏 App 将自动回收一次。")
+            case .cooling(let until): lines.append("已达到预算；距上次回收不足 \(Int(MemoryBudget.minimumInterval / 60)) 分钟，\(clock.string(from: until)) 后才会再次自动回收。")
+            case .backoff(let until): lines.append("已达到预算；上次回收后仍高于预算，\(clock.string(from: until)) 前不再自动回收。")
+            default: lines.append("未达到预算，不回收。")
+            }
+            lines.append(policy.closesAppsAutomatically ? "自动回收会关闭不在前台、且 \(idle) 分钟没到过前台的未受保护应用" + (policy.idleMinutes == 0 ? "（只保留前台应用）" : "") + "；保护名单见 care protect list。不想自动关应用：care budget keep-apps。"
+                : "自动回收不关闭应用，只清理空闲系统后台并做一次受控回收（care budget close-apps 恢复关闭闲置应用）。")
+            lines.append(resident ? "由运行中的菜单栏 App 执行。" : "菜单栏 App 未运行：预算只在它运行时生效。")
+            CLIOutput.write(lines.joined(separator: "\n") + "\n")
+        } else {
+            CLIOutput.write("超预算自动处理已关闭" + (policy.pausedBudgetBytes.map { "（上次预算 \(MemoryBudget.label($0))，care budget on 恢复）" } ?? "（默认）")
+                + "。litegauge care budget set <GiB> 开启；空闲阈值 \(idle) 分钟，自动处理时\(policy.closesAppsAutomatically ? "关闭闲置应用" : "不关闭应用")。\n")
+        }
+    } catch {
+        let message = (error as? ResourceActionError)?.message ?? error.localizedDescription
+        if json { writeJSONObject(CLIFailure.object(code: "failed", message: message, extra: ["message": message])) } else { CLIOutput.write(message + "\n", to: .standardError) }
+        exit(1)
+    }
+case .careProtect(let action, let pattern, let json):
+    do {
+        let store = CareStore()
+        var note = ""
+        if action == "add", let pattern {
+            switch try store.changeProtection({ try $0.add(pattern) }) {
+            case .restoredBuiltin: note = "已恢复内置保护：\(pattern)。\n"
+            case .alreadyProtected(let how): note = "\(pattern) 已受保护（\(how)），未改动。\n"
+            default: note = "已加入保护名单：\(pattern)。\n"
+            }
+        }
+        if action == "remove", let pattern {
+            switch try store.changeProtection({ try $0.remove(pattern) }) {
+            case .removedBuiltin(let rule): note = "已移除内置保护 \(rule)：匹配的应用今后可被关闭。care protect reset 可恢复。\n"
+            default: note = "已移出保护名单：\(pattern)。\n"
+            }
+        }
+        if action == "reset" { try store.resetProtection(); note = "保护名单已恢复默认。\n" }
+        let protection = try store.policy().protection
+        let rules = protection.rules
+        // What the dynamic rule protects right now: apps hosting (or started by) a running claude / codex command.
+        let observations = NativeProcessReader.scan().observations
+        let nodes = AgentProcesses.nodes(observations)
+        let agentApps = AgentProcesses.protectedBundles(nodes).sorted()
+        let agentCount = nodes.filter(AgentProcesses.isAgent).count
+        if json {
+            writeJSONObject(["ok": true,
+                             "rules": try JSONSerialization.jsonObject(with: Data(CLIOutput.json(rules, pretty: false).utf8)),
+                             "structural": AppProtection.structural,
+                             "agentProcessCount": agentCount, "agentProtectedApps": agentApps])
+        } else {
+            var lines: [String] = []
+            for rule in rules {
+                let origin = rule.source == "user" ? "用户添加" : "内置 · \(rule.category)"
+                let state = rule.removed ? " · 已移除（不再保护）" : rule.source == "user" ? "" : rule.locked ? " · 不可移除" : " · 可移除"
+                lines.append("  \(rule.pattern) · \(origin)\(state)")
+            }
+            lines += AppProtection.structural.map { "  " + $0 }
+            lines.append("  当前有 \(agentCount) 个 claude / codex 相关进程，因此受保护的应用：\(agentApps.isEmpty ? "无" : agentApps.joined(separator: "、"))")
+            CLIOutput.write(note + "保护名单（名单内的应用永不关闭）：\n" + lines.joined(separator: "\n") + "\n")
+        }
+    } catch {
+        let message = (error as? ResourceActionError)?.message ?? error.localizedDescription
+        if json { writeJSONObject(CLIFailure.object(code: "failed", message: message, extra: ["message": message])) } else { CLIOutput.write(message + "\n", to: .standardError) }
         exit(1)
     }
 case .watch(let options):
@@ -192,9 +419,17 @@ case .appStatus(let json):
     appStatus(json: json)
 case .appQuit(let json, let dryRun, let pid):
     exit(appQuit(json: json, dryRun: dryRun, pid: pid))
+case .lifecycle(let arguments):
+    // config … | update check: the shared command layer, built from the same factory as the settings window.
+    exit(ProductLifecycle.run(arguments))
 case .snapshot(let path):
     NSApplication.shared.setActivationPolicy(.prohibited)
     try renderSnapshot(to: path)
+case .lifecycleSelfTest(let dir):
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let out = URL(fileURLWithPath: dir ?? NSTemporaryDirectory(), isDirectory: true)
+    try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+    exit(ProductLifecycle.runSelfTest(outDir: out) ? 0 : 1)
 case .uiSelfTest(let dir):
     NSApplication.shared.setActivationPolicy(.prohibited)
     let out = URL(fileURLWithPath: dir ?? NSTemporaryDirectory(), isDirectory: true)
@@ -205,11 +440,15 @@ case .gui(let benchmark):
     app.setActivationPolicy(.accessory)
     let delegate = AppDelegate(benchmark: benchmark)
     app.delegate = delegate
-    signal(SIGTERM, SIG_IGN)
-    let terminateSignal = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
-    terminateSignal.setEventHandler { delegate.requestQuit() }; terminateSignal.resume()
+    // SIGTERM and SIGINT both take the normal quit path, which first ends a reclaim's pressure tool.
+    let terminateSignals = [SIGTERM, SIGINT].map { number -> DispatchSourceSignal in
+        signal(number, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
+        source.setEventHandler { delegate.requestQuit() }; source.resume()
+        return source
+    }
     app.run()
-    terminateSignal.cancel()
-    withExtendedLifetime(terminateSignal) {}
+    terminateSignals.forEach { $0.cancel() }
+    withExtendedLifetime(terminateSignals) {}
     withExtendedLifetime(delegate) {}
 }

@@ -1,0 +1,195 @@
+import Foundation
+
+/// Cadence's bounded, derived summary only. Never reads conversations, enumerates processes or collects sessions.
+struct SessionSummary: Encodable {
+    var ok = false
+    var state = "missing"
+    var observedAt: Double?
+    var expiresAt: Double?
+    var mainSessions: Int?
+    var subagents: Int?
+    var knownMainSessions: Int?
+    var knownSubagents: Int?
+    var working: Int?
+    var waiting: Int?
+    var idle: Int?
+    var unknown: Int?
+    /// Only Cadence's per-host count summaries; never split an aggregate by guessing.
+    var hosts: [String: SessionSummary] = [:]
+
+    func forHost(_ role: String) -> SessionSummary { hosts[role] ?? SessionSummary(state: "missing") }
+
+    /// Working main sessions / open main sessions. A partial source never proves a denominator.
+    var menuBarRatio: String {
+        guard ["fresh", "partial"].contains(state), let working else { return "—" }
+        return "\(working)/\(mainSessions.map(String.init) ?? "?")"
+    }
+
+    static let maximumBytes = 65_536
+    static var cacheURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/AutomationMonitor/sessions-summary.json")
+    }
+
+    private struct Counts: Decodable {
+        let main_sessions: Int?, subagents: Int?, known_main_sessions: Int?, known_subagents: Int?
+        let working: Int, waiting: Int, idle: Int, unknown: Int
+    }
+    private struct Cache: Decodable {
+        let schema: Int, ok: Bool, observed_at: Double, expires_at: Double, summary: Counts
+    }
+
+    static func read(at url: URL = cacheURL, now: Date = Date()) -> SessionSummary {
+        guard let handle = try? FileHandle(forReadingFrom: url) else {
+            return SessionSummary(state: FileManager.default.fileExists(atPath: url.path) ? "unreadable" : "missing")
+        }
+        defer { try? handle.close() }
+        guard let bytes = try? handle.read(upToCount: maximumBytes + 1) else { return SessionSummary(state: "unreadable") }
+        return decode(bytes, now: now)
+    }
+
+    static func decode(_ data: Data, now: Date) -> SessionSummary {
+        var result = decodeCounts(data, now: now)
+        guard data.count <= maximumBytes,
+              let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              object["schema"] as? Int == 1,
+              let entries = object["hosts"] as? [[String: Any]], entries.count <= 2 else { return result }
+        for role in ["air", "mini"] {
+            let matches = entries.filter { $0["role"] as? String == role }
+            guard matches.count == 1, var entry = matches.first else {
+                result.hosts[role] = SessionSummary(state: matches.isEmpty ? "missing" : "invalid"); continue
+            }
+            entry["schema"] = 1
+            if entry["ok"] as? Bool == false, entry["observed_at"] is NSNull, entry["expires_at"] is NSNull {
+                result.hosts[role] = SessionSummary(state: "unavailable"); continue
+            }
+            if entry["ok"] as? Bool == false, let counts = entry["summary"] as? [String: Any], counts["working"] is NSNull {
+                result.hosts[role] = SessionSummary(state: "unavailable",
+                    observedAt: entry["observed_at"] as? Double, expiresAt: entry["expires_at"] as? Double); continue
+            }
+            guard let bytes = try? JSONSerialization.data(withJSONObject: entry) else {
+                result.hosts[role] = SessionSummary(state: "invalid"); continue
+            }
+            result.hosts[role] = decodeCounts(bytes, now: now)
+        }
+        return result
+    }
+
+    private static func decodeCounts(_ data: Data, now: Date) -> SessionSummary {
+        var result = SessionSummary(state: "invalid")
+        guard data.count <= maximumBytes, let cache = try? JSONDecoder().decode(Cache.self, from: data), cache.schema == 1,
+              cache.observed_at.isFinite, cache.expires_at.isFinite, cache.observed_at > 0, cache.expires_at > 0,
+              cache.observed_at <= now.timeIntervalSince1970 else { return result }
+        result.observedAt = cache.observed_at; result.expiresAt = cache.expires_at
+        guard now.timeIntervalSince1970 <= cache.expires_at else { result.state = "stale"; return result }
+        let s = cache.summary
+        let all = [s.main_sessions, s.subagents, s.known_main_sessions, s.known_subagents, s.working, s.waiting, s.idle, s.unknown]
+        guard all.compactMap({ $0 }).allSatisfy({ (0...100_000).contains($0) }) else { return result }
+        if cache.ok {
+            guard let main = s.main_sessions, s.subagents != nil,
+                  s.working + s.waiting + s.idle + s.unknown == main else { return result }
+        }
+        result.ok = cache.ok; result.state = cache.ok ? "fresh" : "partial"
+        // A partial cache cannot prove a total, even if an older producer supplied one.
+        result.mainSessions = cache.ok ? s.main_sessions : nil
+        result.subagents = cache.ok ? s.subagents : nil
+        result.knownMainSessions = s.known_main_sessions; result.knownSubagents = s.known_subagents
+        result.working = s.working; result.waiting = s.waiting; result.idle = s.idle; result.unknown = s.unknown
+        return result
+    }
+
+    // Always emit null for unknown counts; clients must never interpret an absent source as zero.
+    enum CodingKeys: String, CodingKey {
+        case ok, state, observedAt, expiresAt, mainSessions, subagents, knownMainSessions, knownSubagents, working, waiting, idle, unknown, menuBarRatio, hosts
+    }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(ok, forKey: .ok); try c.encode(state, forKey: .state)
+        try c.encode(observedAt, forKey: .observedAt); try c.encode(expiresAt, forKey: .expiresAt)
+        try c.encode(mainSessions, forKey: .mainSessions); try c.encode(subagents, forKey: .subagents)
+        try c.encode(knownMainSessions, forKey: .knownMainSessions); try c.encode(knownSubagents, forKey: .knownSubagents)
+        try c.encode(working, forKey: .working); try c.encode(waiting, forKey: .waiting)
+        try c.encode(idle, forKey: .idle); try c.encode(unknown, forKey: .unknown)
+        try c.encode(menuBarRatio, forKey: .menuBarRatio)
+        if !hosts.isEmpty { try c.encode(hosts, forKey: .hosts) }
+    }
+}
+
+/// Canonical slots stay Air, Mini even when the installed app is running on Mini.
+enum MacRole {
+    static func local(home: URL = FileManager.default.homeDirectoryForCurrentUser,
+                      hostname: String = ProcessInfo.processInfo.hostName) -> String {
+        let file = home.appendingPathComponent("Library/Application Support/macmini-handoff/paired-claims.json")
+        if let bytes = try? Data(contentsOf: file), bytes.count <= 65_536,
+           let object = (try? JSONSerialization.jsonObject(with: bytes)) as? [String: Any],
+           object["enabled"] as? Bool == true, object["protocol"] as? Int == 1,
+           let role = object["role"] as? String, ["air", "mini"].contains(role) { return role }
+        return hostname.lowercased().contains("mini") ? "mini" : "air"
+    }
+    static var peer: String { local() == "air" ? "mini" : "air" }
+}
+
+struct PairSessionSummary: Encodable {
+    let hosts: [String: SessionSummary]
+    init(_ summary: SessionSummary) { hosts = ["air": summary.forHost("air"), "mini": summary.forHost("mini")] }
+    var ok: Bool { hosts.values.allSatisfy(\.ok) }
+    var lines: [String] {
+        ["air", "mini"].flatMap { role in
+            [role == "air" ? "Air" : "Mini"] + SessionSummaryWords.load().lines(hosts[role]!)
+        }
+    }
+    private enum CodingKeys: String, CodingKey { case ok, hosts }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(ok, forKey: .ok); try c.encode(hosts, forKey: .hosts)
+    }
+}
+
+/// Runtime wording lives in data, with bundled defaults for missing or invalid overrides.
+struct SessionSummaryWords {
+    private var values: [String: String]
+    static let defaults = [
+        "title": "AI 会话 · 主会话 {main}  ›", "unknown": "未知",
+        "states": "工作 {working} · 等待 {waiting} · 空闲 {idle} · 未知 {unknown}",
+        "children": "子 agent {subagents}", "partial": "总数未知 · 已核主会话 {knownMain} · 子 agent {knownSub}",
+        "missing": "尚无 Cadence 摘要 · 状态未知", "unreadable": "摘要暂不可读 · 状态未知",
+        "invalid": "摘要格式有误 · 状态未知", "stale": "Cadence 摘要已过期 · 状态未知",
+        "unavailable": "连接或采样不可用 · 状态未知",
+        "cadenceMissing": "未安装 Cadence，无法打开 AI 会话页", "routeMissing": "Cadence 尚未提供 AI 会话跳转入口",
+        "openFailed": "Cadence 未接受跳转请求", "requested": "已请求 Cadence 打开 AI 会话页",
+        "preview": "将请求 Cadence 打开 AI 会话页",
+        "mini.fresh": "已采样", "mini.sample": "Cadence 采样", "mini.partial": "部分读数",
+        "mini.missing": "等待 Cadence 采样", "mini.invalid": "摘要无效 · 未知",
+        "mini.unavailable": "连接不可用 · 未知", "mini.stale": "采样已过期 · 未知",
+        "mini.paused": "检测已暂停", "mini.unreadable": "摘要不可读 · 未知",
+        "resources.local": "本机", "resources.mini": "Mini"
+    ]
+    init(data: Data? = nil) {
+        values = Self.defaults
+        if let data, data.count <= SessionSummary.maximumBytes,
+           let words = try? JSONDecoder().decode([String: String].self, from: data),
+           !words.isEmpty, words.allSatisfy({ Self.defaults[$0.key] != nil && !$0.value.isEmpty && $0.value.count <= 160 && !$0.value.contains("\n") }) {
+            values.merge(words) { _, updated in updated }
+        }
+    }
+    static func load() -> SessionSummaryWords {
+        let local = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/LiteGauge/session-summary-words.json")
+        func read(_ url: URL) -> Data? {
+            guard let file = try? FileHandle(forReadingFrom: url) else { return nil }
+            defer { try? file.close() }; return try? file.read(upToCount: SessionSummary.maximumBytes + 1)
+        }
+        if let data = read(local) { return SessionSummaryWords(data: data) }
+        let bundled = Bundle.main.resourceURL?.appendingPathComponent("session-summary-words.json")
+        return SessionSummaryWords(data: bundled.flatMap(read))
+    }
+    subscript(_ key: String) -> String { values[key] ?? key }
+    func text(_ key: String, counts: [String: Int?]) -> String {
+        counts.reduce(self[key]) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value.map(String.init) ?? self["unknown"]) }
+    }
+    func lines(_ summary: SessionSummary) -> [String] {
+        let counts = ["main": summary.mainSessions, "subagents": summary.subagents, "knownMain": summary.knownMainSessions,
+                      "knownSub": summary.knownSubagents, "working": summary.working, "waiting": summary.waiting,
+                      "idle": summary.idle, "unknown": summary.unknown]
+        return [text("title", counts: counts), summary.working == nil ? self[summary.state] : text("states", counts: counts),
+                summary.state == "partial" ? text("partial", counts: counts) : text("children", counts: counts)]
+    }
+}

@@ -9,14 +9,15 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     private let table = NSTableView()
     private let sortControl = NSSegmentedControl(labels: ["按内存", "按 CPU"], trackingMode: .selectOne, target: nil, action: nil)
     private let refreshButton = NSButton(title: "刷新诊断", target: nil, action: nil)
-    private let autoButton = NSButton(title: "开启自动处理…", target: nil, action: nil)
-    private let browserButton = NSButton(title: "允许关闭浏览器…", target: nil, action: nil)
+    private let autoSwitch = NSSwitch()
+    private let settingsButton = NSButton(title: "设置…", target: nil, action: nil)
     private let batchButton = NSButton(title: "按建议处理", target: nil, action: nil)
     private let autoState = NSTextField(wrappingLabelWithString: "")
     private let work = DispatchQueue(label: "cyou.tianli.litegauge.diagnosis", qos: .utility)
     private(set) var diagnosis: ResourceDiagnosis?
     private(set) var rows: [ResourceGroup] = []
     private(set) var busy = false
+    private var closeCount = 0
     // Used by the offscreen button acceptance; production always uses the shared native runtime.
     var recommendationRunner: (() throws -> CareRunResult)?
     var operationOutcome: String { outcome.stringValue }
@@ -27,7 +28,11 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     }
     func activateRecommendationsForTest() { batchButton.performClick(nil) }
     var recommendationsWithoutSelection: Bool { !advice.stringValue.isEmpty && table.selectedRow == -1 }
+    var adviceText: String { advice.stringValue }
+    var batchTitle: String { batchButton.title }
     var batchWithoutSelection: Bool { batchButton.isEnabled && table.selectedRow == -1 }
+    var automaticSwitchOn: Bool { autoSwitch.state == .on }
+    var automaticStateText: String { autoState.stringValue }
     private var selectedGroup: ResourceGroup? { rows.indices.contains(table.selectedRow) ? rows[table.selectedRow] : nil }
 
     override func loadView() {
@@ -47,8 +52,9 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         sortControl.selectedSegment = 0; sortControl.target = self; sortControl.action = #selector(sortChanged)
         refreshButton.target = self; refreshButton.action = #selector(refresh)
         refreshButton.keyEquivalent = "r"; refreshButton.keyEquivalentModifierMask = .command
-        autoButton.target = self; autoButton.action = #selector(toggleAutomatic)
-        browserButton.target = self; browserButton.action = #selector(allowBrowserClosing)
+        autoSwitch.target = self; autoSwitch.action = #selector(toggleAutomatic); autoSwitch.controlSize = .small
+        settingsButton.target = self; settingsButton.action = #selector(openSettings)
+        let autoLabel = NSTextField(labelWithString: "内存超预算时自动处理"); autoLabel.font = .systemFont(ofSize: 13)
         batchButton.target = self; batchButton.action = #selector(runRecommendations)
         autoState.font = .systemFont(ofSize: 11); autoState.textColor = .secondaryLabelColor
         let toolbar = NSStackView(views: [sortControl, NSView(), refreshButton]); toolbar.orientation = .horizontal
@@ -62,10 +68,10 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         let scroll = NSScrollView(); scroll.documentView = table; scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
-        let buttons = NSStackView(views: [autoButton, browserButton, batchButton, NSView()]); buttons.orientation = .horizontal
-        let note = NSTextField(wrappingLabelWithString: "浏览器处理会正常关闭并保持关闭，不再打开；下载和页面任务可能中断，保存提示由浏览器处理。aTrust 和其他工作应用保留。进程计账内存不能相加当作物理 RAM。")
+        let buttons = NSStackView(views: [autoSwitch, autoLabel, NSView(), settingsButton, batchButton]); buttons.orientation = .horizontal
+        let note = NSTextField(wrappingLabelWithString: "关闭只发正常退出请求，不强制结束；下载和页面任务可能中断，保存提示由应用处理。终端、Claude、Codex、Shadowrocket、Karabiner、输入法、系统界面和保护名单内的应用不会被关闭（litegauge care protect list）。回收期间读数短暂升高。进程计账内存不能相加当作物理 RAM。")
         note.font = .systemFont(ofSize: 10); note.textColor = .tertiaryLabelColor
-        let stack = NSStackView(views: [heading, summary, buttons, outcome, autoState, advice, toolbar, scroll, detail, status, note])
+        let stack = NSStackView(views: [heading, summary, buttons, autoState, outcome, advice, toolbar, scroll, detail, status, note])
         stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(stack)
@@ -123,20 +129,22 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         do {
             let report = try careReport ?? CareRuntime.preview(value, batch: true)
             advice.stringValue = report.lines.prefix(5).joined(separator: "\n")
-            autoButton.title = report.enabled ? "暂停自动处理" : "开启自动处理…"
             let policy = try carePolicy ?? CareStore().policy()
-            batchButton.isEnabled = !busy && policy.canHandleManually
-            batchButton.title = report.ready.isEmpty ? "复查并处理" : "按建议处理（\(report.ready.count) 项）"
-            batchButton.toolTip = report.ready.isEmpty ? "重新检查最新状态。" + report.noActionMessage : "关闭已允许的 Dia / Chrome 并保持关闭；同时处理异常后台服务。无需逐个选择。"
-            let browsers = policy.canCloseBrowsers && policy.services.contains(.dia) && policy.services.contains(.chrome)
-            browserButton.title = browsers ? "暂停关闭浏览器" : "允许关闭浏览器…"
-            browserButton.isEnabled = !busy
-            autoState.stringValue = report.enabled ? "自动处理已开启 · 关闭浏览器\(browsers ? "已允许" : "未允许") · 你空闲时处理，无需逐个点选" : "后台自动处理已暂停 · \(policy.canHandleManually ? "手动复查仍可使用" : "处理尚未允许")"
+            batchButton.isEnabled = !busy
+            closeCount = report.closeCount
+            batchButton.title = report.closeCount > 0 ? "按建议处理（关闭 \(report.closeCount) 个应用并回收）" : "按建议处理（回收内存）"
+            batchButton.toolTip = "正常关闭未受保护的应用（不强制，有未保存内容的会停在保存提示），清理空闲系统后台并做一次受控回收，约 1 分钟。终端、Claude、Codex 等受保护应用不会被关闭。"
+            autoSwitch.state = policy.memoryBudgetBytes != nil ? .on : .off
+            autoState.stringValue = policy.memoryBudgetBytes.map { "预算 \(MemoryBudget.label($0))，超过后自动\(policy.automaticSummary)。可在「设置…」里调整。" }
+                ?? "已关闭：只在点击「按建议处理」时处理。"
             if careReport == nil, let journal = try? CareStore().journal(), journal.checkedAt != nil {
                 let clock = DateFormatter(); clock.dateFormat = "HH:mm:ss"
-                status.stringValue = "当前建议：" + (report.ready.isEmpty ? report.noActionMessage : "可处理 \(report.ready.count) 项。")
+                status.stringValue = "当前建议：" + (report.closeCount > 0 ? "可关闭 \(report.closeCount) 个未受保护的应用并回收内存。" : "没有可关闭的应用，可回收内存。")
                 status.toolTip = status.stringValue
-                if outcome.stringValue.isEmpty, let event = journal.events.last {
+                if outcome.stringValue.isEmpty, let reclaim = journal.reclaims?.last,
+                   reclaim.at >= (journal.events.last?.at ?? .distantPast) {
+                    outcome.stringValue = "历史处理 \(clock.string(from: reclaim.at))：" + reclaim.headline + "。"
+                } else if outcome.stringValue.isEmpty, let event = journal.events.last {
                     let running = value.groups.contains { CarePlanner.service($0) == event.service }
                     var result = !event.ok && !running ? "\(event.service.name)：上次处理未完成；当前未运行。" : "\(event.service.name)：\(event.message)"
                     if let before = event.systemBeforeBytes, let after = event.systemAfterBytes {
@@ -158,9 +166,8 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     }
     private func setBusy(_ value: Bool) {
         busy = value; refreshButton.isEnabled = !value; sortControl.isEnabled = !value
-        autoButton.isEnabled = !value
-        browserButton.isEnabled = !value
-        batchButton.isEnabled = !value && ((try? CareStore().policy().canHandleManually) == true)
+        autoSwitch.isEnabled = !value
+        batchButton.isEnabled = !value
         updateSelection()
     }
     @objc func refresh() {
@@ -172,23 +179,25 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         }
     }
     @objc private func sortChanged() { if let diagnosis { apply(diagnosis) } }
+    /// The same switch as the menu and the settings window.
     @objc private func toggleAutomatic() {
-        guard !busy else { return }
-        do {
-            let store = CareStore()
-            if try store.policy().enabled { try store.setEnabled(false); if let diagnosis { apply(diagnosis) }; return }
-            guard let window = view.window else { return }
-            let alert = NSAlert(); alert.messageText = "允许后台自动处理？"
-            alert.informativeText = "一次允许 Shadowrocket 重连隧道、OrbStack 正常重启虚拟机后台；网络或容器会短暂中断。仅在持续高占用、内存压力偏高且你空闲时执行，完成后复查并保留结果。aTrust、工作应用和正常占用保留。"
-            alert.addButton(withTitle: "允许自动处理"); alert.addButton(withTitle: "取消")
-            alert.beginSheetModal(for: window) { [weak self] response in
-                guard response == .alertFirstButtonReturn, let self else { return }
-                do { try store.setEnabled(true); if let diagnosis = self.diagnosis { self.apply(diagnosis) } }
-                catch { self.status.stringValue = error.localizedDescription }
-            }
-        } catch { status.stringValue = (error as? ResourceActionError)?.message ?? error.localizedDescription }
+        do { try CareStore().setBudgetEnabled(autoSwitch.state == .on); if let diagnosis { apply(diagnosis) } }
+        catch { status.stringValue = "设置未保存：" + ((error as? ResourceActionError)?.message ?? error.localizedDescription) }
     }
+    @objc private func openSettings() { AppLifecycleUI.shared.show() }
+    /// The button closes apps, so a real click is confirmed first with the count. The offscreen acceptance injects a
+    /// runner and has no sheet to answer.
     @objc private func runRecommendations() {
+        guard !busy else { return }
+        guard recommendationRunner == nil, closeCount > 0, let window = view.window else { performRecommendations(); return }
+        let alert = NSAlert(); alert.messageText = "正常关闭 \(closeCount) 个应用并回收内存？"
+        alert.informativeText = "未受保护的应用都会收到正常退出请求，有未保存内容的会停在保存提示，不强制结束。终端、Claude、Codex、Shadowrocket、输入与窗口工具和系统界面不会被关闭。随后清理空闲系统后台并做一次受控回收，约 1 分钟。"
+        alert.addButton(withTitle: "关闭并回收"); alert.addButton(withTitle: "取消")
+        alert.beginSheetModal(for: window) { [weak self] response in
+            if response == .alertFirstButtonReturn { self?.performRecommendations() }
+        }
+    }
+    private func performRecommendations() {
         guard !busy else { return }
         setBusy(true); outcome.stringValue = "正在按建议处理并复查…"; outcome.textColor = .labelColor
         status.stringValue = outcome.stringValue
@@ -205,30 +214,16 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
                 guard let self else { return }; self.setBusy(false); self.apply(fresh)
                 switch result {
                 case .success(let value):
+                    let reclaimed = value.reclaim?.acted == true
                     self.outcome.stringValue = value.actions.isEmpty ? value.message : "已处理 \(value.performedCount) 项。\n" + value.displayMessage
-                    self.outcome.textColor = value.performedCount > 0 ? .labelColor : .systemOrange
-                    self.status.stringValue = value.actions.isEmpty ? "本次未执行操作，具体原因见上方。" : "已完成逐项复查；关闭的浏览器保持关闭，不重新打开。"
+                    self.outcome.textColor = value.performedCount > 0 || reclaimed ? .labelColor : .systemOrange
+                    self.status.stringValue = value.actions.isEmpty ? (reclaimed ? "已完成关闭与内存回收并复查。" : "本次未执行操作，具体原因见上方。")
+                        : "已完成逐项复查；关闭的应用保持关闭，不重新打开。"
                 case .failure(let error):
                     self.outcome.stringValue = "本次处理 0 项。" + ((error as? ResourceActionError)?.message ?? error.localizedDescription)
                     self.outcome.textColor = .systemOrange; self.status.stringValue = self.outcome.stringValue
                 }
             }
-        }
-    }
-    @objc private func allowBrowserClosing() {
-        guard !busy, let window = view.window else { return }
-        if (try? CareStore().policy().canCloseBrowsers) == true {
-            do { try CareStore().retainBrowsers(); if let diagnosis { apply(diagnosis) } }
-            catch { status.stringValue = error.localizedDescription }
-            return
-        }
-        let alert = NSAlert(); alert.messageText = "允许正常关闭 Dia / Chrome？"
-        alert.informativeText = "关闭后保持关闭，不再打开。主动按建议处理会关闭已允许的浏览器，不受内存阈值限制；下载和页面任务会中断，保存或离开页面提示由浏览器处理。后台仍只在持续高压力、高占用且你空闲 2 分钟、浏览器不在前台、低负载时执行。aTrust 和其他工作应用保留。"
-        alert.addButton(withTitle: "允许关闭浏览器"); alert.addButton(withTitle: "取消")
-        alert.beginSheetModal(for: window) { [weak self] response in
-            guard response == .alertFirstButtonReturn, let self else { return }
-            do { try CareStore().allowBrowsers(); if let diagnosis = self.diagnosis { self.apply(diagnosis) } }
-            catch { self.status.stringValue = error.localizedDescription }
         }
     }
 }

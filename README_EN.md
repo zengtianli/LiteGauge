@@ -1,12 +1,16 @@
 # LiteGauge
 
+Version 0.7.0 adds three connection lanes: native direct, EasyTier and VPS. Each menu-bar column shows smoothed SSH response latency and actual synchronization throughput. The panel separates incoming/outgoing rates, the automatically selected route for new connections, and the route carrying the existing synchronization stream. Unused lanes show unknown speed; an idle connected lane reports zero. The existing Air connection service selects the lowest smoothed response time with two consecutive candidate observations and a 15-second switch interval. Live forwarded streams wait 60 seconds of lower measured latency before moving; a busy probe alone cannot terminate a healthy stream. LiteGauge reads existing loopback counters and Air-owned local snapshots, without another sampler, SSH process or speed-test traffic.
+
 “Check for Updates…” queries this product's GitHub Release on demand and offers an upgrade. No metrics are uploaded and no background update polling is added. Automatic-care policy and results stay local; “使用 iCloud 记住配置” in Settings is off by default, and when you turn it on only the protection list is copied to your own iCloud Drive.
 
 [中文](README.md) | **English**
 
-A native macOS dual-Mac monitor: **56 points per Mac**, 116 points including the separator, plus a compact 48-point direct/transit speed column (164 points overall).
+A native macOS dual-Mac monitor: **56 points per Mac**, 116 points including the separator, plus three compact route columns. Version 0.7.1 reduces the total to **204 points**, preserving the existing resource layout and load-based colours.
 
-From 0.6.1, fixed `直` (direct) and `转` (transit) rows show the Air ↔ Mini file-sync send/receive rate combined, with the current route highlighted. Away from home, unavailable direct links show `—` while transit shows its measured rate. This reads Syncthing's existing loopback statistics; it generates no speed-test traffic and never changes routes. Missing, stale, switched or reset counters stay unknown until a second valid sample. The menu, panel, Settings and `litegauge link on|off` share one switch; `link status --json` exposes both routes.
+The menu, panel, Settings and `litegauge link on|off` share one monitoring switch. `link status --json` exposes all three lanes, `selectedRoute`, `syncRoute` and freshness. Missing, stale, switched or reset counters stay unknown until a second valid sample.
+
+Connection values carry their own state colours: latency is green through 100ms, yellow above 100ms through 300ms, and red above 300ms. Observed nonzero transfer rates are green from 1MB/s, yellow from 100KB/s to below 1MB/s, and red below 100KB/s, using decimal bytes. Idle zeroes, unknown and stale readings are grey; confirmed route-probe failures are red. Route selection has a separate marker and keeps the numbers' quality colours. Incoming and outgoing rates are graded independently, using the same `latencyLevel`, `speedLevel`, `incomingSpeedLevel` and `outgoingSpeedLevel` values exposed by the CLI. The menu omits the millisecond suffix and rounds seconds to one decimal; the panel keeps full units and precision.
 
 The panel compares Air and Mini side by side: CPU, used/total memory, pressure, swap and free disk capacity. The peer is read from Cadence's original device cache, using the original sample time and configured interval/TTL. Paused, disconnected or expired sources show unknown readings for that Mac. Sampling and task admission stay with their existing owners.
 
@@ -14,11 +18,11 @@ Agents can use `litegauge resources status --json`: `air` and `mini` contain eac
 
 [Website and guide](https://litegauge.tianli.cyou) · [Download](https://github.com/zengtianli/LiteGauge/releases/latest) · [Report an issue](https://github.com/zengtianli/LiteGauge/issues)
 
-<img src="docs/media/menubar.png" width="328" alt="Air and Mini resources and AI activity, with direct and transit speeds">
+<img src="docs/media/menubar.png" width="408" alt="204-point sample menu bar: Air and Mini resources and AI, plus direct, EasyTier and VPS latency and speed in green, yellow and red">
 
-<img src="docs/media/panel.png" width="304" alt="CPU, memory pressure, swap usage, and free disk space">
+<img src="docs/media/panel.png" width="360" alt="Sample panel: both Macs' resources and AI, plus direct, EasyTier and VPS latency and independently coloured incoming and outgoing rates">
 
-These are sample-value renders of the app's own AppKit interface. The [24-second demo](docs/media/demo.mp4) shows that native renderer and live sampling; it is not a recording of mouse interactions.
+These are sample-value renders of the 0.7.1 app's own AppKit interface; the menu bar is shown at twice its actual width. The three route examples use 83/180/1570ms and 4.2MB/s, 320KB/s and 4.2KB/s to illustrate green, yellow and red. They are not measured rates or simultaneous traffic across three transports. The retained [24-second demo](docs/media/demo.mp4) is from 0.6.2 and shows its earlier connection layout with live resource sampling; it is not a recording of mouse interactions.
 
 From 0.6.0, Air and Mini have fixed separate groups. Each shows CPU, memory and disk bars, and working/open main AI sessions for that Mac. There is no combined AI count. Either Mac can be unavailable without clearing the other's valid readings; incomplete coverage shows working/? for that Mac only. The order remains Air, Mini when running on Mini. Each resource changes colour with load; AI remains neutral. CPU turns yellow at 60% and red at 90%; memory follows system pressure; disk turns yellow above 90% used and red at 97%. Unknown resources are grey. Click for exact readings and per-Mac AI summaries.
 
@@ -197,7 +201,7 @@ These are measurements on the listed device and refresh settings, not a guarante
 
 **Why does free disk space differ from Finder?** LiteGauge reads the startup Data volume's APFS container capacity and currently available blocks. It does not add capacities across shared volumes or include purgeable space. Disk values use decimal GB. The bar shows used capacity; the detail panel shows available space.
 
-**Does it monitor network, temperature, fans, or individual processes?** Air ↔ Mini file-sync direct/transit speeds and per-process CPU/memory advice are included. General internet speed, sensors, fan control, disk throughput and history charts are not included.
+**Does it monitor network, temperature, fans, or individual processes?** Air ↔ Mini direct, EasyTier and VPS response latency and file-sync rates, plus per-process CPU/memory advice, are included. General internet speed, sensors, fan control, disk throughput and history charts are not included.
 
 **Can I keep Stats installed too?** Yes. They have different names and bundle identifiers. Running both adds their resource use together; keep both installed and run one at a time if you prefer.
 

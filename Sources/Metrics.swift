@@ -58,8 +58,17 @@ enum MetricLevel: String {
 }
 
 enum MetricThresholds {
+    static let cpuWarnPercent: Double = 60
+    static let cpuCriticalPercent: Double = 90
     /// The panel's disk bar turns orange above this used percentage.
     static let diskWarnPercent: Double = 90
+    static let diskCriticalPercent: Double = 97
+
+    static func cpuLevel(usedPercent: Double) -> MetricLevel? {
+        guard usedPercent.isFinite, (0...100).contains(usedPercent) else { return nil }
+        if usedPercent >= cpuCriticalPercent { return .critical }
+        return usedPercent >= cpuWarnPercent ? .warning : .normal
+    }
 
     static func memoryLevel(_ pressure: PressureLevel) -> MetricLevel {
         switch pressure {
@@ -69,7 +78,10 @@ enum MetricThresholds {
         }
     }
 
-    static func diskLevel(usedPercent: Double) -> MetricLevel { usedPercent > diskWarnPercent ? .warning : .normal }
+    static func diskLevel(usedPercent: Double) -> MetricLevel {
+        if usedPercent >= diskCriticalPercent { return .critical }
+        return usedPercent > diskWarnPercent ? .warning : .normal
+    }
 }
 
 /// Collection failures. `label` is what the panel and text output show; `rawValue` is the stable code.
@@ -98,13 +110,17 @@ struct MemoryReading: Encodable {
     let compressedBytes: UInt64
     let swapUsedBytes: UInt64?
     let pressureLevel: PressureLevel
+    /// Kernel and driver memory that cannot be paged or compressed; part of `usedBytes`. nil in fixtures.
+    let wiredBytes: UInt64?
 
-    init(totalBytes: UInt64, usedBytes: UInt64, compressedBytes: UInt64, swapUsedBytes: UInt64?, pressureLevel: PressureLevel) {
+    init(totalBytes: UInt64, usedBytes: UInt64, compressedBytes: UInt64, swapUsedBytes: UInt64?, pressureLevel: PressureLevel,
+         wiredBytes: UInt64? = nil) {
         self.totalBytes = totalBytes
         self.usedBytes = usedBytes
         self.compressedBytes = compressedBytes
         self.swapUsedBytes = swapUsedBytes
         self.pressureLevel = pressureLevel
+        self.wiredBytes = wiredBytes
     }
 
     /// Display-label form, kept for the media fixture (scripts/capture/main.swift).
@@ -116,9 +132,11 @@ struct MemoryReading: Encodable {
     var pressure: String { pressureLevel.label }
     var percent: Double { Double(usedBytes) / Double(totalBytes) * 100 }
     var level: MetricLevel { MetricThresholds.memoryLevel(pressureLevel) }
+    /// A missing pressure observation must not present a healthy green indicator.
+    var displayLevel: MetricLevel? { pressureLevel == .unknown ? nil : level }
 
     private enum Keys: String, CodingKey {
-        case totalBytes, usedBytes, compressedBytes, swapUsedBytes, pressure, pressureLevel, percent, level
+        case totalBytes, usedBytes, compressedBytes, wiredBytes, swapUsedBytes, pressure, pressureLevel, percent, level, displayLevel
     }
 
     func encode(to encoder: Encoder) throws {
@@ -126,11 +144,13 @@ struct MemoryReading: Encodable {
         try c.encode(totalBytes, forKey: .totalBytes)
         try c.encode(usedBytes, forKey: .usedBytes)
         try c.encode(compressedBytes, forKey: .compressedBytes)
+        try c.encode(wiredBytes, forKey: .wiredBytes)
         try c.encode(swapUsedBytes, forKey: .swapUsedBytes)
         try c.encode(pressure, forKey: .pressure)
         try c.encode(pressureLevel.rawValue, forKey: .pressureLevel)
         try c.encode(percent, forKey: .percent)
         try c.encode(level.rawValue, forKey: .level)
+        try c.encode(displayLevel?.rawValue, forKey: .displayLevel)
     }
 }
 
@@ -145,7 +165,7 @@ struct DiskReading: Encodable {
     var level: MetricLevel { MetricThresholds.diskLevel(usedPercent: usedPercent) }
 
     private enum Keys: String, CodingKey {
-        case volume, mountPoint, totalBytes, availableBytes, usedPercent, level, warnAbovePercent, sampledAt
+        case volume, mountPoint, totalBytes, availableBytes, usedPercent, level, warnAbovePercent, criticalAtPercent, sampledAt
     }
 
     func encode(to encoder: Encoder) throws {
@@ -157,6 +177,7 @@ struct DiskReading: Encodable {
         try c.encode(usedPercent, forKey: .usedPercent)
         try c.encode(level.rawValue, forKey: .level)
         try c.encode(MetricThresholds.diskWarnPercent, forKey: .warnAbovePercent)
+        try c.encode(MetricThresholds.diskCriticalPercent, forKey: .criticalAtPercent)
         try c.encode(sampledAt, forKey: .sampledAt)
     }
 }
@@ -167,10 +188,12 @@ struct MetricsSnapshot: Encodable {
     let memory: MemoryReading?
     let disk: DiskReading?
     let errors: [String]
+    var link: PairLinkReading? = nil
 
     var ok: Bool { errors.isEmpty }
+    var cpuLevel: MetricLevel? { cpuPercent.flatMap { MetricThresholds.cpuLevel(usedPercent: $0) } }
 
-    private enum Keys: String, CodingKey { case ok, sampledAt, cpuPercent, memory, disk, errors, errorCodes }
+    private enum Keys: String, CodingKey { case ok, sampledAt, cpuPercent, cpuLevel, memory, disk, errors, errorCodes, link }
 
     // Missing readings are written as null, so every key is always present.
     func encode(to encoder: Encoder) throws {
@@ -178,10 +201,12 @@ struct MetricsSnapshot: Encodable {
         try c.encode(ok, forKey: .ok)
         try c.encode(sampledAt, forKey: .sampledAt)
         try c.encode(cpuPercent, forKey: .cpuPercent)
+        try c.encode(cpuLevel?.rawValue, forKey: .cpuLevel)
         try c.encode(memory, forKey: .memory)
         try c.encode(disk, forKey: .disk)
         try c.encode(errors, forKey: .errors)
         try c.encode(errors.map { MetricError(label: $0)?.rawValue ?? "unknown" }, forKey: .errorCodes)
+        try c.encodeIfPresent(link, forKey: .link)
     }
 }
 
@@ -202,15 +227,16 @@ final class MetricsSampler {
     private var cachedDisk: DiskReading?
     private var lastDiskRead: TimeInterval = -.infinity
     private var diskError: String?
+    private var linkSampler: PairLinkSampler?
     /// CPU/memory cadence of the running App (and `watch`'s default); disk capacity is cached for `diskInterval`.
     static let sampleInterval: TimeInterval = 2
     static let diskInterval: TimeInterval = 60
 
     deinit { mach_port_deallocate(mach_task_self_, host) }
 
-    func resetCPU() { previous = nil }
+    func resetCPU() { previous = nil; linkSampler?.reset() }
 
-    func sample(forceDisk: Bool = false) -> MetricsSnapshot {
+    func sample(forceDisk: Bool = false, includeLink: Bool = false) -> MetricsSnapshot {
         var errors: [String] = []
         let now = Date()
         let ticks = readCPU()
@@ -226,7 +252,12 @@ final class MetricsSampler {
             lastDiskRead = uptime
         }
         if let diskError { errors.append(diskError) }
-        return MetricsSnapshot(sampledAt: now, cpuPercent: cpu, memory: memory, disk: cachedDisk, errors: errors)
+        var snapshot = MetricsSnapshot(sampledAt: now, cpuPercent: cpu, memory: memory, disk: cachedDisk, errors: errors)
+        if includeLink {
+            if linkSampler == nil { linkSampler = PairLinkSampler() }
+            snapshot.link = linkSampler?.sample()
+        } else { linkSampler?.reset() }
+        return snapshot
     }
 
     private func readCPU() -> CPUTicks? {
@@ -264,7 +295,8 @@ final class MetricsSampler {
         let swapOK = sysctlbyname("vm.swapusage", &swap, &swapSize, nil, 0) == 0
         return MemoryReading(totalBytes: total, usedBytes: used,
             compressedBytes: UInt64(stats.compressor_page_count) * pageSize,
-            swapUsedBytes: swapOK ? swap.xsu_used : nil, pressureLevel: PressureLevel(kernelLevel: pressureOK ? pressure : nil))
+            swapUsedBytes: swapOK ? swap.xsu_used : nil, pressureLevel: PressureLevel(kernelLevel: pressureOK ? pressure : nil),
+            wiredBytes: UInt64(stats.wire_count) * pageSize)
     }
 
     private func readDisk(now: Date) -> DiskReading? {

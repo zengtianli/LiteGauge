@@ -5,11 +5,11 @@
   "command": "bash scripts/accept/recovery.sh",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-01T10:38:25.686332+08:00",
-  "finished_at": "2026-10-01T10:38:47.614098+08:00",
-  "input_sha256": "805da561764e5001a31f438131ffee93fcb036fa32157d5f57d4cf726478eb08",
-  "log": "perf/acceptance/recovery.log",
-  "log_sha256": "4c96eaf39d546fa0afa7cb3cf4ae9e73f0388f9d7ae841d51556d4a44b2a08ec",
+  "started_at": "2026-10-09T17:43:56.442872+08:00",
+  "finished_at": "2026-10-09T17:43:57.776966+08:00",
+  "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
+  "log": "perf/acceptance/run-to19bzhx/recovery.log",
+  "log_sha256": "c7d433c61524663d5afbbe4361b26936e391549a3aa054647fe354fdd9c00f13",
   "summary": "非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过",
   "detail": {
     "summary": "非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过",
@@ -18,7 +18,7 @@
       "invalid_args_1_exit2_no_stdout": true,
       "invalid_args_2_exit2_no_stdout": true,
       "invalid_args_3_exit2_no_stdout": true,
-      "invalid_args_4_exit2_no_stdout": true,
+      "json_invalid_args_exit2_structured_usage": true,
       "duplicate_instance_exits": true,
       "pause_resume_baseline_tests": true
     },
@@ -27,5 +27,11 @@
       "real sleep/wake cycle",
       "injected sampler read failure"
     ]
-  }
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/recovery/20261009T174356442202+0800-g9jp4_wp",
+    "manifest_sha256": "5258d02a0f7b6227dc04cc8c55f0ffa3dc20f31ff0fc490210027b47651af1ad"
+  },
+  "run_id": "run-to19bzhx",
+  "evidence_file": "perf/acceptance/run-to19bzhx/recovery.json"
 }

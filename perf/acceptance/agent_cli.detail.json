@@ -1,8 +1,8 @@
 {
-  "summary": "界面功能对照 37 项：命令 34 项，只能真人或只在窗口 3 项，暂缺 0 项；读回 litegauge care status",
+  "summary": "界面功能对照 40 项：命令 37 项，只能真人或只在窗口 3 项，暂缺 0 项；读回 litegauge care status",
   "passed": true,
   "registered": true,
-  "digest": "33f3900849a465578bf8fe51e61a6aa93313d7a9a3bf5ea65c56848058391817",
+  "digest": "c0a100bfeb82560d40029107bde70926b7760bf8b02f767704311c7b512a8bdb",
   "form": "mac",
   "readback": "litegauge care status",
   "readback_found": true,
@@ -10,8 +10,8 @@
     "exit_code": 0
   },
   "counts": {
-    "total": 37,
-    "command": 34,
+    "total": 40,
+    "command": 37,
     "human": 3,
     "device": 0,
     "missing": 0
@@ -39,7 +39,7 @@
       "exit_code": 0,
       "has_json": true,
       "has_exit_codes": true,
-      "summary": "轻仪 LiteGauge 0.5.5 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+      "summary": "轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
       "error": null
     }
   },
@@ -57,7 +57,13 @@
       "found": true
     },
     {
-      "name": "AI 会话摘要（主会话、子 agent、状态与过期未知）",
+      "name": "Air 与 Mini 各自资源（CPU、内存压力、磁盘、原采样时间与独立离线未知）",
+      "kind": "command",
+      "value": "litegauge resources status",
+      "found": true
+    },
+    {
+      "name": "Air 与 Mini 各自 AI 摘要（主会话、子 agent、状态与独立过期未知，不显示合计）",
       "kind": "command",
       "value": "litegauge sessions status",
       "found": true
@@ -66,6 +72,18 @@
       "name": "点击 AI 会话进入 Cadence 会话页",
       "kind": "command",
       "value": "litegauge sessions open",
+      "found": true
+    },
+    {
+      "name": "Air 与 Mini 直连／中转的文件同步速率和当前路径",
+      "kind": "command",
+      "value": "litegauge link status",
+      "found": true
+    },
+    {
+      "name": "两机速度监测开关（菜单、详情、设置同源）",
+      "kind": "command",
+      "value": "litegauge link on|off",
       "found": true
     },
     {

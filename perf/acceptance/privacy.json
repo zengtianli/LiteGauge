@@ -5,30 +5,36 @@
   "command": "bash scripts/accept/privacy.sh",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-01T10:38:25.685963+08:00",
-  "finished_at": "2026-10-01T10:39:54.227655+08:00",
-  "input_sha256": "805da561764e5001a31f438131ffee93fcb036fa32157d5f57d4cf726478eb08",
-  "log": "perf/acceptance/privacy.log",
-  "log_sha256": "a938611e9a187f70fabff60696b4edcee8e51ac10efbcf6ea61282a078da0015",
-  "summary": "隐私边界 8/8 项通过（运行实例无网络套接字）",
+  "started_at": "2026-10-09T17:43:24.362749+08:00",
+  "finished_at": "2026-10-09T17:43:24.909464+08:00",
+  "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
+  "log": "perf/acceptance/run-1knut6ww/privacy.log",
+  "log_sha256": "bf2635e0b6b0bb18498753ff9ae5512985711a88fdc5210c78b6ab1c89a242e7",
+  "summary": "隐私边界 6/6 项通过（运行实例无网络套接字）",
   "detail": {
-    "summary": "隐私边界 8/8 项通过（运行实例无网络套接字）",
+    "summary": "隐私边界 6/6 项通过（运行实例无网络套接字）",
     "checks": {
       "system_libraries_only": true,
-      "no_network_symbols": true,
-      "no_embedded_urls": true,
+      "metric_modules_network_confined": true,
+      "link_api_loopback_only_no_redirect_or_proxy": true,
+      "embedded_update_urls_whitelisted": true,
       "no_entitlements": true,
-      "no_privacy_usage_strings": true,
-      "source_no_network_process_defaults": true,
-      "running_instance_no_sockets": true,
-      "no_preferences_or_support_files": true
+      "no_privacy_usage_strings": true
     },
     "findings": {
       "non_system_libs": "",
-      "network_symbols": "",
-      "urls": "",
+      "network_symbols": "_OBJC_CLASS_$_NSURLSession\n_OBJC_CLASS_$_NSURLSessionConfiguration",
+      "urls": "https://itunes.apple.com/lookup?id=\nhttps://api.github.com/repos/",
       "source_hits": "",
-      "running_sockets": "0"
-    }
-  }
+      "running_sockets": "0",
+      "existing_product_preference_paths": "1"
+    },
+    "scope": "Metric/diagnostic collection uses native libproc, offline. Opt-in automatic care keeps its policy and at most 20 results locally in the owner-only LiteGauge support folder. Memory reclaim (0.5.0) sends one SIGTERM to allowlisted idle system agents of the current user and starts the system's /usr/bin/memory_pressure directly (posix_spawn, fixed arguments, no shell, empty environment). Since 0.5.1 a reclaim also asks unprotected apps to quit through NSRunningApplication.terminate (never forced) and reads the process table and argv locally (sysctl) to find apps hosting claude / codex commands; nothing leaves the machine. OrbStack restart invokes its bundled official CLI without a shell; Shadowrocket restart uses the local OS connection API. Lifecycle update requests can create sockets and UI preferences; metric samples are never uploaded."
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/privacy/20261009T174324361897+0800-68s3abbv",
+    "manifest_sha256": "7f6e2942b57be5320747c8a7cddecd4e0f5b2d7b3e3b0a66c0d8a82133316158"
+  },
+  "run_id": "run-1knut6ww",
+  "evidence_file": "perf/acceptance/run-1knut6ww/privacy.json"
 }

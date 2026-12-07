@@ -1,11 +1,11 @@
 {
-  "summary": "1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.1/24s）",
+  "summary": "1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.0/24s）",
   "passed": true,
   "local_videos": [
     {
       "path": "docs/media/demo.mp4",
-      "bytes": 293211,
-      "sha256": "dbe5c61e04465f5a78af3c01da739d7ead6263941a6277ea69e6deadfe6174a2",
+      "bytes": 277303,
+      "sha256": "1cb8d7370f69bad0b0d0629ce8ecfbe991a2a0c970c7e71ec39de10924f80437",
       "duration": 24.0,
       "codec": "h264",
       "size": [
@@ -23,7 +23,7 @@
       "src": "https://litegauge.tianli.cyou/media/demo.mp4",
       "ready_state": 4,
       "duration": 24,
-      "current_time": 1.113367,
+      "current_time": 1.035247,
       "paused": false,
       "error": null,
       "video_width": 1280,
@@ -36,12 +36,12 @@
   "page_title": "轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态",
   "page_screenshot": "perf/acceptance/media_playback.png",
   "browser": {
-    "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell",
-    "kind": "headless_shell",
-    "version": "Google Chrome for Testing 151.0.7922.34"
+    "binary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "kind": "chrome_headless",
+    "version": "Google Chrome 155.0.8059.40"
   },
   "local_sha256": [
-    "dbe5c61e04465f5a78af3c01da739d7ead6263941a6277ea69e6deadfe6174a2"
+    "1cb8d7370f69bad0b0d0629ce8ecfbe991a2a0c970c7e71ec39de10924f80437"
   ],
   "method": "ffprobe/ffmpeg 全量解码 + 隔离无界面浏览器静音播放（readyState/currentTime/duration）",
   "limits": [
