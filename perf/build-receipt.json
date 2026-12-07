@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-07T13:07:36+08:00",
+  "built_at": "2026-12-07T13:15:06+08:00",
   "artifact": {
     "bundle_id": "cyou.tianli.litegauge",
     "version": "0.8.0",
     "build": "25",
     "executable": "Contents/MacOS/LiteGauge",
-    "sha256": "3e24a0ed2c6d8abe7b17ad2e61fadab9e89b9749fb6b031ff728261e19920b6c",
+    "sha256": "44a11e0773839ec447924841d373f17f20faf48a73ac699fb132546629e6c0c1",
     "icon": {
       "path": "Contents/Resources/AppIcon.icns",
       "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
@@ -35,7 +35,7 @@
       "Dockerfile",
       "compose.yaml"
     ],
-    "sha256": "282fc78f6dbf08ece5511d58280faf5082f1423837bcb29f7032f51cdd3ae6a3",
+    "sha256": "d77e539ab62c233f2918d0dfb6fb28b062e4b1957bca364029ecdb611c48e9d8",
     "file_count": 46,
     "files": {
       "Sources/PageFind.swift": "b2bf6598240d887c3a83eb586d2d287ccfb54b5e6e49818ce28cef5916379539",
@@ -79,13 +79,13 @@
       "Tests/MiniResourcesTests.swift": "af591ae24465d426a15bcd45b0cd8aa6493db73c1252e3090766acead037599a",
       "Tests/SessionSummaryTests.swift": "2b472ff38e57eb050a62269d5e91b21af2432f90584b97b8ac19a8aa34f5ba5b",
       "Tests/test_accept_build_cache.py": "0b499dadb829121edfb37756555d3109da84d06742c26f60aea8260d2dd7ca60",
-      "Tests/main.swift": "c13a3b466fe2d792eb24aace765bafcd64560f143ce6a2f85ef02e93ab6514f4",
+      "Tests/main.swift": "c78712aa67b6c1cae6055a010e9599564cda2dd4d095fdf34f72869ca0ca1153",
       "Tests/PairLinkTests.swift": "638eb7efd2ef86e6c8fb0e3b62ea9e234e008903b9003c6f3aa414490bde3410",
       "Info.plist": "46f8cf22ae648839f348875c202f28881dc12837fa91ad078246d808198b4db0",
       "icon/AppIcon.icns": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f",
       "build.sh": "577a9b3afb9192cdd503c4330a6d7713c0cea3eafb4bb01671be9039e42ee8e3"
     },
-    "commit": "7015a1bb272f9dfbc5e2859097d75690495bbd02",
+    "commit": "4e1ca88a081b7080ece134763ec100817ba58a64",
     "dirty_scope": "组件当前 Git 工作树；跨仓/软链输入的实际内容由 sha256 核验",
     "dirty": false
   },
