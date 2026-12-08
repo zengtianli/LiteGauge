@@ -2,7 +2,7 @@
   "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
   "passed": true,
   "registered": true,
-  "digest": "d0d8ba125e5fafea755add52efce092e7352b6e8c611b4355c1dad81a2e75934",
+  "digest": "ab51f65fd46f2a4553062595763ac48b94d2fb3787029e3728cb40c30ffd9829",
   "form": "mac",
   "readback": "litegauge care status",
   "readback_found": true,
@@ -95,9 +95,9 @@
       "found": true
     },
     {
-      "name": "菜单栏显示开关：东八区时间、Air（菜单、设置同源）",
+      "name": "菜单栏显示开关：东八区时间、Air、Mini（菜单、面板、设置同源）",
       "kind": "command",
-      "value": "litegauge menubar clock|air on|off",
+      "value": "litegauge menubar clock|air|mini on|off",
       "found": true
     },
     {

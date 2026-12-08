@@ -5,17 +5,17 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-07T13:07:51.090705+08:00",
-  "finished_at": "2026-12-07T13:07:51.239494+08:00",
-  "input_sha256": "208f93c59084feedcf8b1f982f00a2d57a47b52c334e63c1f4af68d423bf863b",
-  "log": "perf/acceptance/run-g032qcoi/agent_cli.log",
+  "started_at": "2026-12-08T17:37:56.633187+08:00",
+  "finished_at": "2026-12-08T17:37:56.821637+08:00",
+  "input_sha256": "0992791dc19855ccfcea887c2507a97a5c11f96d9ae2cef6644d9fb4270e9c81",
+  "log": "perf/acceptance/run-ims35fwk/agent_cli.log",
   "log_sha256": "66c5bc5afdb77cdabcf992fd2d0e04c1cd319d7f7200c66f273bb359e417f651",
   "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
   "detail": {
     "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
     "passed": true,
     "registered": true,
-    "digest": "d0d8ba125e5fafea755add52efce092e7352b6e8c611b4355c1dad81a2e75934",
+    "digest": "ab51f65fd46f2a4553062595763ac48b94d2fb3787029e3728cb40c30ffd9829",
     "form": "mac",
     "readback": "litegauge care status",
     "readback_found": true,
@@ -108,9 +108,9 @@
         "found": true
       },
       {
-        "name": "菜单栏显示开关：东八区时间、Air（菜单、设置同源）",
+        "name": "菜单栏显示开关：东八区时间、Air、Mini（菜单、面板、设置同源）",
         "kind": "command",
-        "value": "litegauge menubar clock|air on|off",
+        "value": "litegauge menubar clock|air|mini on|off",
         "found": true
       },
       {
@@ -375,9 +375,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/agent_cli/20261207T130751063290+0800-ifyiuxn_",
-    "manifest_sha256": "f5d39ac35f10d23fe142cb46c9a49d50bbfe3b504ff65d79e780926b585ea3e7"
+    "path": "perf/acceptance/attempts/agent_cli/20261208T173756553839+0800-9rck_8a8",
+    "manifest_sha256": "4e7b83d065cbb676fea568499534a2928be7ab1cef538ed4ff9342ba4ea84408"
   },
-  "run_id": "run-g032qcoi",
-  "evidence_file": "perf/acceptance/run-g032qcoi/agent_cli.json"
+  "run_id": "run-ims35fwk",
+  "evidence_file": "perf/acceptance/run-ims35fwk/agent_cli.json"
 }

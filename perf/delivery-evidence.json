@@ -105,10 +105,10 @@
       "result": "passed",
       "scope": "agent_cli",
       "method": "real_product",
-      "checked_at": "2026-12-07T13:07:51.239494+08:00",
-      "input_sha256": "208f93c59084feedcf8b1f982f00a2d57a47b52c334e63c1f4af68d423bf863b",
-      "evidence": "perf/acceptance/run-g032qcoi/agent_cli.json",
-      "evidence_sha256": "196ffc563080209fdd7251522d03e3c4b34cbcf864cba71d31f61c6d9008917a",
+      "checked_at": "2026-12-08T17:37:56.821637+08:00",
+      "input_sha256": "0992791dc19855ccfcea887c2507a97a5c11f96d9ae2cef6644d9fb4270e9c81",
+      "evidence": "perf/acceptance/run-ims35fwk/agent_cli.json",
+      "evidence_sha256": "94a325c904bcd7000fd6f3eb6905b320b3da6e13d5192358451f2ca9af963b28",
       "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status"
     },
     "product_basics": {
@@ -192,5 +192,5 @@
       }
     }
   },
-  "updated_at": "2026-12-07T13:11:10.738993+08:00"
+  "updated_at": "2026-12-08T17:37:56.876954+08:00"
 }
