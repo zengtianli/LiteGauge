@@ -104,9 +104,15 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
             stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 20),
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -18),
             scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 150),
-            decisionsView.heightAnchor.constraint(greaterThanOrEqualToConstant: 300),
+            decisionsView.heightAnchor.constraint(greaterThanOrEqualToConstant: 240),
             detail.heightAnchor.constraint(equalToConstant: 50), status.heightAnchor.constraint(greaterThanOrEqualToConstant: 34)
         ])
+        // The list scrolls inside its own area, so the host reports no size of its own: SwiftUI measures its wrapping
+        // texts at no width (one character a line) and that stretched the window past the screen. Height = the
+        // 240pt floor below plus whatever the window has spare.
+        decisionsView.sizingOptions = []
+        decisionsView.setContentHuggingPriority(.defaultLow - 1, for: .vertical)
+        decisionsView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         for sub in [summary, advice, decisionsView, toolbar, scroll, detail, buttons, autoState, status, outcome, note] {
             sub.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }

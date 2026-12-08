@@ -46,8 +46,8 @@
     }
   ],
   "panel": {
-    "version": "0.7.1",
-    "recorded_at": "2026-10-11T12:22:59.658895+08:00",
+    "version": "0.8.0",
+    "recorded_at": "2026-12-08T01:04:45.546053-08:00",
     "method": "Complete production GaugePanelView rendered offscreen in a never-ordered AppKit window.",
     "coverage": "Production dual-Mac resource and AI panel, three direct/EasyTier/VPS routes with latency and independently coloured incoming/outgoing rates, budget switch and original actions; explicitly labelled example values.",
     "route_examples": {
@@ -69,31 +69,42 @@
       "Actual app opening or quit"
     ],
     "sources_sha256": {
-      "Sources/PanelUI.swift": "c84768e68a27fa08c186821c542ea30784f378ce98c39d72f7deec62b778c66b",
-      "Sources/PairLink.swift": "f4f00060baf2a2177435c6fb4ebfbec7df14670e7b0bafd2a8d1633c15e66737",
-      "Sources/Metrics.swift": "8a37dd80a2cc222b7e5c1fdf1cab202e8eb668fa95b205730d2af3f28045a993",
-      "Sources/SessionSummaryUI.swift": "ba5818e6ba297134316babf932eb200db21c74fbd3a871493bbc223593ecfad0",
-      "Sources/SessionSummary.swift": "260cb1103d569e08721ae91701dacef65c934f466605e7f301c5e3c9256cb911",
-      "Sources/MiniResources.swift": "4560eb7ec84293ed690b2ea38d771596bbbb9236765b301c1f18c7ffc790908d",
-      "Sources/App.swift": "55ff87f0687386a23685c6cf140a343d2786333448ddfaf33f489a9a7e65847f",
-      "scripts/capture/main.swift": "de76c67513d79a978ebe49ba33c2b0872ae3f8e3134681040c2358597ad33aec"
+      "Sources/PanelUI.swift": "ca7cf365ee0dacc734db737d6acf9300e324de91e673130f8250c027ccfba092",
+      "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
+      "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
+      "Sources/SessionSummaryUI.swift": "61e24a81eeff57350576cbea420533f7d1104a0ebf43cd6d2bbc9ae16c88bdd4",
+      "Sources/SessionSummary.swift": "76943130abe3616880f5e0e486fc6ff77b636aaf057bb18f1c14183497214bc2",
+      "Sources/MiniResources.swift": "7e9e89d062662b87383819df17815fd64a4bed99a4df696c281df352f6ed70fa",
+      "Sources/App.swift": "d8030bc48b7a41de7173277a74f5845e40f26d594723a5f6dd232343176235fa",
+      "scripts/capture/main.swift": "725cf7988a35eedd1094758120d32c76338141ffc0ef15b1a83049d3f529c634"
     },
-    "image_sha256": "6b079362f6b1f687ecc3ec2874023253e057a3661519dc51b52d8d10d1b9284c"
+    "image_sha256": "4e1caf29637d9a7a54441db9eb8bdc978ae710ff4cb563fa26b54c149d1872cd"
   },
   "metadata_scope": "Top-level version/time and video coverage describe the retained video; panel and menubar below record the current screenshots independently.",
   "menubar": {
-    "version": "0.7.1",
-    "recorded_at": "2026-10-11T12:22:59.658895+08:00",
+    "version": "0.8.0",
+    "recorded_at": "2026-12-08T01:04:45.546053-08:00",
     "method": "Production StatusRenderer rendered offscreen with the same explicit example model as panel.",
     "width_points": 204,
     "resource_width_points": 116,
     "coverage": "Original Air/Mini resource layout and load colours, plus compact direct/EasyTier/VPS latency and throughput; green/yellow/red quality values with a separate neutral route marker.",
     "sources_sha256": {
-      "Sources/PairLink.swift": "f4f00060baf2a2177435c6fb4ebfbec7df14670e7b0bafd2a8d1633c15e66737",
-      "Sources/Metrics.swift": "8a37dd80a2cc222b7e5c1fdf1cab202e8eb668fa95b205730d2af3f28045a993",
-      "Sources/App.swift": "55ff87f0687386a23685c6cf140a343d2786333448ddfaf33f489a9a7e65847f",
-      "scripts/capture/main.swift": "de76c67513d79a978ebe49ba33c2b0872ae3f8e3134681040c2358597ad33aec"
+      "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
+      "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
+      "Sources/App.swift": "d8030bc48b7a41de7173277a74f5845e40f26d594723a5f6dd232343176235fa",
+      "scripts/capture/main.swift": "725cf7988a35eedd1094758120d32c76338141ffc0ef15b1a83049d3f529c634"
     },
-    "image_sha256": "5588b39a10c9641daa69c59a50f20ddf3bb4d7b753603b32c91d78e6ae1fb1bb"
+    "image_sha256": "a738b6c6117a73738a2ef0f880ef01d80befe1c51ec58a7833df24d08cb31248"
+  },
+  "diagnosis": {
+    "version": "0.8.0",
+    "recorded_at": "2026-12-08T01:14:02.137887-08:00",
+    "method": "Production diagnosis AppKit view rendered offscreen with deterministic sample values.",
+    "coverage": "One-click permitted browser closure and leave-closed advice; no real actions or synthetic clicks.",
+    "sources_sha256": {
+      "Sources/DiagnosticsUI.swift": "a1cb9b9b29f17ca50bb689d5442f7d73309bb4c841ffa8f47e435bfab67c2932",
+      "Sources/ResourceCare.swift": "9cc9d2884f8cdf1ce72cd44c139a9b78703411f01ae9a6405c6b0398e11627fa",
+      "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
+    }
   }
 }

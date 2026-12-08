@@ -127,3 +127,17 @@ enum ShortcutCommand {
         }
     }
 }
+
+// Shared CLI output helpers; kept outside main.swift so the offscreen media tool (no main.swift) links too.
+func fail(_ message: String, code: Int32) -> Never {
+    CLIOutput.write(message + "\n", to: .standardError)
+    exit(code)
+}
+
+func writeJSONObject(_ object: [String: Any]) {
+    let options: JSONSerialization.WritingOptions = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+    guard let data = try? JSONSerialization.data(withJSONObject: object, options: options) else {
+        fail(String(localized: "无法生成 JSON"), code: 1)
+    }
+    CLIOutput.write(String(decoding: data, as: UTF8.self) + "\n")
+}

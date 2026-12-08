@@ -3,19 +3,6 @@ import AppKit
 // Entry point for both the menu-bar App and the `litegauge` command line. Parsing, help and readings live in
 // CLI.swift / Metrics.swift; this file only dispatches and adds the AppKit-backed `app` commands.
 
-func fail(_ message: String, code: Int32) -> Never {
-    CLIOutput.write(message + "\n", to: .standardError)
-    exit(code)
-}
-
-func writeJSONObject(_ object: [String: Any]) {
-    let options: JSONSerialization.WritingOptions = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    guard let data = try? JSONSerialization.data(withJSONObject: object, options: options) else {
-        fail(String(localized: "无法生成 JSON"), code: 1)
-    }
-    CLIOutput.write(String(decoding: data, as: UTF8.self) + "\n")
-}
-
 /// `--json` result of a command: printed as encoded when it succeeded; a failed one also carries the shared
 /// `error` object next to the keys it always had.
 func writeResult<T: Encodable>(_ value: T, ok: Bool, code: String, message: String) throws {

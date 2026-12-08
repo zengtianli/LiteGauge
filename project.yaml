@@ -81,7 +81,8 @@ sop:
     sample: /Users/tianli/Apps/handoffs/litegauge-诊断列表样板-20261207.html
     kit: Sources/BatchList.swift
     space: {use: preview, decided: '2026-11-27'}
-    note: 资源建议窗口的「可以关 / 你加的保护」两组。样板含本机应用名，放私有 Apps 仓（本仓公开）；本人看过样板后补 decided。
+    decided: '2026-12-08'
+    note: 资源建议窗口的「可以关 / 你加的保护」两组。样板含本机应用名，放私有 Apps 仓（本仓公开）；本人 2026-12-08 看过样板认可。
   promo: true
   promo_url: https://litegauge.tianli.cyou/
   media:

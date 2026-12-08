@@ -87,6 +87,25 @@ let screenshotPolicy = CarePolicy(enabled: true, services: CareService.allCases,
 let careReport = CarePlanner.report(diagnosis, policy: screenshotPolicy, journal: CareJournal(),
     context: CareContext(userID: UInt32.max, idleSeconds: 180, foregroundBundle: nil), batch: true)
 diagnosticView.apply(diagnosis, careReport: careReport, carePolicy: screenshotPolicy)
+// The decision list loads when the window opens; offscreen it gets the same public examples through the stub engine.
+// No app bundle here, so the shared list kit is told the screenshot language (Chinese) instead of reading Bundle.main.
+BatchText.chinese = { true }
+let listExamples = StubDiagnosisEngine()
+func exampleDecision(_ id: String, _ name: String, _ mib: UInt64, _ reason: String) -> AppDecision {
+    AppDecision(pid: Int32(24100 + name.count), name: name, bundleID: id, footprintBytes: mib << 20,
+                role: reason == "all" ? "target" : "protected", reason: reason,
+                detail: reason == "all" ? "未受保护" : reason == "user" ? "用户添加" : "内置：终端", result: reason == "all" ? "candidate" : nil)
+}
+listExamples.running = [exampleDecision("com.google.Chrome", "Google Chrome", 2480, "all"),
+                        exampleDecision("dev.kdrag0n.MacVirt", "OrbStack", 1290, "all"),
+                        exampleDecision("com.apple.Music", "Music", 210, "all")]
+listExamples.protected = [exampleDecision("com.apple.Notes", "Notes", 86, "user"),
+                          exampleDecision("com.apple.Terminal", "Terminal", 64, "builtin")]
+let listPlan = try listExamples.plan()
+MainActor.assumeIsolated {
+    diagnosticView.decisions.engine = listExamples
+    diagnosticView.decisions.apply(listPlan)
+}
 diagnosticWindow.window?.contentView?.layoutSubtreeIfNeeded()
 diagnosticView.view.layoutSubtreeIfNeeded()
 RunLoop.current.run(until: Date().addingTimeInterval(0.1))
