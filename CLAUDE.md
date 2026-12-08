@@ -1,5 +1,7 @@
 # LiteGauge · 极简菜单栏监控
 
+2026-12-08 本人：菜单栏 Air、Mini 两组各自开关。新增 `CarePolicy.menuBarMiniEnabled`（默认开），菜单勾选、面板开关、设置窗口「菜单栏」组与 `litegauge menubar mini on|off` 同源；绘制按显示的组从左排（Air、Mini、时钟），三项都关时保留 Mini 一组。下一段「只留 Mini 一组」里 Mini 不可关的部分以本段为准。
+
 2026-10-25 本人改定菜单栏：只留 Mini 一组资源（56pt：CPU、内存条、磁盘条、Mini AI）＋4pt 分隔＋东八区第二时钟（本人双时区：小字 `UTC+8` 加 13pt 单行 `Mon Oct 26 9:44 AM`，大小格式对齐系统时钟，固定 Asia/Shanghai，宽度按最宽星期×月份固定）；三路线不再上菜单栏，仍在弹出面板。2026-10-26 加两个显示开关：东八区时间（默认开）、Air 组（默认关，开后排在 Mini 左侧，宽度随开关变），存 `CarePolicy.menuBarClockEnabled/menuBarAirEnabled`，菜单勾选、设置窗口「菜单栏」组与 `litegauge menubar clock|air on|off` 同源。时钟随原 2 秒采样刷新，不另起定时器。下文 116/204pt 菜单栏描述为历史。
 
 2026-10-11 用户授权增强三路线连接界面和最低延迟自动选路，随后选定独立HTML的 C 款。0.7.1(24)：Air/Mini 资源仍116pt，4pt间隔及26/28/30pt三路线，总204pt（原0.7.0为284pt）。菜单毫秒省单位、秒一位小数；PanelUI三行保留完整响应延迟及收发速率，选路与同步实际路线分别回读。PairLinkThresholds统一延迟<=100ms绿、<=300ms黄、以上红；有效非零传输>=1MB/s绿、>=100KB/s黄、其余红，空闲/未知/过期灰，明确探测失败红；菜单、面板、CLI共用等级及原资源色板，选中仅加中性短线、不盖状态色。PairLink只读原network.json（Air）、network-air.json（Mini，Air沿已认证探测连接镜像）和本机Syncthing；原network_gate按平滑SSH响应耗时最低值、连续两次候选与15秒换路间隔选路，data-forward按实际更快候选持续60秒迁移存活连接，保留45秒无应答预算。LiteGauge不另起SSH、shell、采集器或定时器。文案单源Resources/connection-words.json，可在本人support目录同名文件覆盖，损坏回落。

@@ -909,7 +909,7 @@ let runningApps = [
     app(11, "Claude", "com.anthropic.claudefordesktop", "/Applications/Claude.app", mb: 600),
     app(12, "ChatGPT", "com.openai.codex", "/Applications/Codex.app", mb: 400),
     app(13, "Shadowrocket", "com.liguangming.Shadowrocket", "/Applications/Shadowrocket.app", kind: "accessory", mb: 80),
-    app(14, "轻仪", AppIdentity.bundleID, "/Applications/LiteGauge.app", kind: "accessory", mb: 17),
+    app(14, "轻仪", AppIdentity.bundleID, "/Volumes/Any/LiteGauge.app", kind: "accessory", mb: 17),
     app(15, "Karabiner-Menu", "org.pqrs.Karabiner-Menu", "/Library/Application Support/org.pqrs/Karabiner-Elements/Karabiner-Menu.app", kind: "accessory", mb: 20),
     app(16, "aTrust", "com.sangfor.aTrust", "/Applications/aTrust.app", mb: 150),
     app(17, "Finder", "com.apple.finder", "/System/Library/CoreServices/Finder.app", mb: 100),
