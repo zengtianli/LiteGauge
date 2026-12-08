@@ -34,7 +34,9 @@ enum StatusRenderer {
     /// Default layout (Mini + clock); the live width follows the switches through size(for:).
     static let size = NSSize(width: resourceWidth + 4 + clockWidth, height: 18)
     static func size(for values: Values) -> NSSize {
-        NSSize(width: (values.air == nil ? 0 : 60) + resourceWidth + (values.clock == nil ? 0 : 4 + clockWidth), height: 18)
+        let groups = CGFloat([values.air, values.mini].compactMap { $0 }.count)
+        let resources = groups == 0 ? 0 : groups * (resourceWidth + 4) - 4
+        return NSSize(width: resources + (values.clock == nil ? 0 : (groups == 0 ? 0 : 4) + clockWidth), height: 18)
     }
     private static let labelFont = NSFont.systemFont(ofSize: 5.5, weight: .medium)
     private static let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .medium)
@@ -64,15 +66,17 @@ enum StatusRenderer {
     }
     struct Values: Equatable {
         let air: Group?
-        let mini: Group
+        let mini: Group?
         let clock: String?
         let dark: Bool
-        var ratio: String { mini.ratio }
-        /// air nil = Air group hidden; showsClock false = no clock.
-        init(air: MiniResources? = nil, mini: MiniResources, sessions: SessionSummary, dark: Bool,
+        var ratio: String { mini?.ratio ?? air?.ratio ?? "—" }
+        /// air nil = Air group hidden; showsMini false = Mini group hidden; showsClock false = no clock.
+        /// With everything switched off the Mini group stays, so the status item never disappears.
+        init(air: MiniResources? = nil, mini: MiniResources, showsMini: Bool = true, sessions: SessionSummary, dark: Bool,
              showsClock: Bool = true, now: Date = Date()) {
             self.air = air.map { Group(resources: $0, sessions: sessions.forHost("air")) }
-            self.mini = Group(resources: mini, sessions: sessions.forHost("mini"))
+            let keepMini = showsMini || (air == nil && !showsClock)
+            self.mini = keepMini ? Group(resources: mini, sessions: sessions.forHost("mini")) : nil
             clock = showsClock ? StatusRenderer.clockText(now) : nil
             self.dark = dark
         }
@@ -175,18 +179,21 @@ enum StatusRenderer {
             centeredText(value.ratio, font: valueFont, baseline: 1.5, center: 46.7, width: 17.5, color: neutral)
             context.restoreGState()
         }
+        // Groups left to right (Air, then Mini), 4 pt apart with a hairline; the clock follows the last one.
         var x: CGFloat = 0
-        if let air = values.air {
-            group(air, name: "Air", x: 0)
+        let shown = [(values.air, "Air"), (values.mini, "Mini")].compactMap { g, name in g.map { ($0, name) } }
+        func divider(at x: CGFloat) {
             context.setFillColor(neutral.withAlphaComponent(0.22).cgColor)
-            context.fill(CGRect(x: 57.5, y: 3, width: 0.5, height: 12))
-            x = 60
+            context.fill(CGRect(x: x - 2.5, y: 3, width: 0.5, height: 12))
         }
-        group(values.mini, name: "Mini", x: x)
+        for (index, item) in shown.enumerated() {
+            if index > 0 { divider(at: x) }
+            group(item.0, name: item.1, x: x)
+            x += resourceWidth + 4
+        }
         guard let clock = values.clock else { return }
-        context.setFillColor(neutral.withAlphaComponent(0.22).cgColor)
-        context.fill(CGRect(x: x + 57.5, y: 3, width: 0.5, height: 12))
-        let clockX = x + resourceWidth + 4
+        if !shown.isEmpty { divider(at: x) }
+        let clockX = x
         centeredText(clockTag, font: clockTagFont, baseline: 5.5, center: clockX + clockTagWidth / 2,
                      width: clockTagWidth, color: neutral.withAlphaComponent(0.6))
         let timeLeft = clockX + clockTagWidth + 4
@@ -258,6 +265,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var lastDataRefresh = Date.distantPast   // touched on the sampler queue only
     private var showsClock = true
     private var showsAir = false
+    private var showsMini = true
+    private var miniItem: NSMenuItem?
     private var careSettings: CareSettings?
     private var quitAfterCare = false
 
@@ -330,6 +339,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         clock.target = self; clockItem = clock; menu.addItem(clock)
         let air = NSMenuItem(title: String(localized: "菜单栏显示 Air"), action: #selector(toggleMenuBarAir), keyEquivalent: "")
         air.target = self; airItem = air; menu.addItem(air)
+        let miniToggle = NSMenuItem(title: String(localized: "菜单栏显示 Mini"), action: #selector(toggleMenuBarMini), keyEquivalent: "")
+        miniToggle.target = self; miniItem = miniToggle; menu.addItem(miniToggle)
         let dock = NSMenuItem(title: String(localized: "在程序坞显示"), action: #selector(toggleDockIcon), keyEquivalent: "")
         dock.target = self; dockItem = dock; menu.addItem(dock)
         let careStatus = NSMenuItem(title: String(localized: "超预算自动处理已关闭"), action: nil, keyEquivalent: "")
@@ -361,9 +372,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let linkOn = policy?.monitorsLinkSpeeds ?? false
         linkItem?.state = linkOn ? .on : .off; summary.setLinkEnabled(linkOn)
         showsClock = policy?.showsMenuBarClock ?? true; showsAir = policy?.showsMenuBarAir ?? false
-        clockItem?.state = showsClock ? .on : .off; airItem?.state = showsAir ? .on : .off
+        showsMini = policy?.showsMenuBarMini ?? true
+        clockItem?.state = showsClock ? .on : .off; airItem?.state = showsAir ? .on : .off; miniItem?.state = showsMini ? .on : .off
         dockItem?.state = (policy?.showsDockIcon ?? true) ? .on : .off
-        summary.setMenuBar(clock: showsClock, air: showsAir)
+        summary.setMenuBar(clock: showsClock, air: showsAir, mini: showsMini)
         renderStatus()
         if let care = automaticCare {
             autoItem?.state = care.budgetOn ? .on : .off
@@ -421,13 +433,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let policy = try? CareStore().policy()
         let linkOn = policy?.monitorsLinkSpeeds ?? false
         let clockOn = policy?.showsMenuBarClock ?? true, airOn = policy?.showsMenuBarAir ?? false
+        let miniOn = policy?.showsMenuBarMini ?? true
         var snapshot = sampler.sample(forceDisk: forceDisk, includeLink: linkOn)
         if !linkOn { snapshot.link = PairLinkReading(state: "paused") }
         let sessions = SessionSummary.read()
         let peer = MiniResources.read(host: localRole == "air" ? "mini" : "air")
         DispatchQueue.main.async { [weak self] in
             self?.latestPeer = peer
-            self?.showsClock = clockOn; self?.showsAir = airOn
+            self?.showsClock = clockOn; self?.showsAir = airOn; self?.showsMini = miniOn
             self?.apply(snapshot, sessions: sessions)
         }
     }
@@ -438,7 +451,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let mini = localRole == "mini" ? local : latestPeer
         let air: MiniResources? = showsAir ? (localRole == "air" ? local : latestPeer) : nil
         let now = Date()
-        let values = StatusRenderer.Values(air: air, mini: mini, sessions: latestSessions,
+        let values = StatusRenderer.Values(air: air, mini: mini, showsMini: showsMini, sessions: latestSessions,
                                           dark: StatusRenderer.isDark(button?.effectiveAppearance ?? NSApp.effectiveAppearance),
                                           showsClock: showsClock, now: now)
         if values != lastImageValues {
@@ -446,7 +459,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             statusItem?.length = StatusRenderer.size(for: values).width
             button?.image = StatusRenderer.image(values)
         }
-        var shown: [(String, MiniResources)] = [("Mini", mini)]
+        var shown: [(String, MiniResources)] = values.mini == nil ? [] : [("Mini", mini)]
         if let air { shown.insert(("Air", air), at: 0) }
         let title = shown.map { name, resource in
             name + "：CPU " + MetricFormat.percent(resource.cpuPercent)
@@ -500,6 +513,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     }
     @objc private func toggleMenuBarAir() {
         try? CareStore().setMenuBarAir(!showsAir)
+        refreshCarePresentation(); requestSample(forceDisk: false)
+    }
+    @objc private func toggleMenuBarMini() {
+        try? CareStore().setMenuBarMini(!showsMini)
         refreshCarePresentation(); requestSample(forceDisk: false)
     }
     @objc private func toggleLinkSpeeds() {
@@ -754,7 +771,7 @@ extension AppDelegate {
         checks["partial_keeps_known_without_false_total"] = summary.sessions.displayedText.contains(String(localized: "已核 5")) && summary.sessions.displayedText.contains("Mini")
             && summary.sessions.value.forHost("air").mainSessions == nil && summary.sessions.value.forHost("mini").mainSessions == 5
         checks["full_container_and_actions"] = summary.material == .popover && popover.contentSize == GaugePanelView.size
-            && summary.buttons.count == 7 && summary.keyControls.count == 12 && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
+            && summary.buttons.count == 7 && summary.keyControls.count == 13 && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
         checks["primary_button_available_and_emphasized"] = summary.sessions.button.isEnabled == (SessionNavigation.availability() == nil) && summary.sessions.button.prominent
         summary.sessions.button.isEnabled = false
         checks["primary_button_disabled_renders"] = png(summary, "native-ui-primary-disabled.png") > 1000
@@ -903,6 +920,8 @@ extension AppDelegate {
         checks["status_appearance_probe_preserves_clicks"] = appearanceProbe.hitTest(NSPoint(x: 10, y: 10)) == nil
         appearanceWindow.close()
         let navigationFixture = outDir.appendingPathComponent("navigation-fixture.app/Contents", isDirectory: true)
+        // A rerun into the same folder must start without the previous run's Info.plist, or "missing" never shows.
+        try? FileManager.default.removeItem(at: navigationFixture.deletingLastPathComponent())
         try? FileManager.default.createDirectory(at: navigationFixture, withIntermediateDirectories: true)
         let fixtureApp = navigationFixture.deletingLastPathComponent()
         let infoURL = navigationFixture.appendingPathComponent("Info.plist")
@@ -951,8 +970,9 @@ extension AppDelegate {
             && summary.linkSwitch.target as? NSObject === self
         checks["menubar_panel_switches_wired"] = summary.clockSwitch.action == clockItem?.action && clockItem?.action != nil
             && summary.airSwitch.action == airItem?.action && airItem?.action != nil
+            && summary.miniSwitch.action == miniItem?.action && miniItem?.action != nil && summary.miniSwitch.target as? NSObject === self
             && summary.clockSwitch.target as? NSObject === self && summary.airSwitch.target as? NSObject === self
-            && summary.clockSwitch.state == (showsClock ? .on : .off) && summary.airSwitch.state == (showsAir ? .on : .off)
+            && summary.clockSwitch.state == (showsClock ? .on : .off) && summary.airSwitch.state == (showsAir ? .on : .off) && summary.miniSwitch.state == (showsMini ? .on : .off)
             && summary.clockSwitch.frame.maxY < summary.linkSwitch.frame.minY
         for dark in [false, true] {
             summary.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -986,7 +1006,7 @@ extension AppDelegate {
             sessions: changedPair, dark: false, now: clockAt)
         let miniOffline = StatusRenderer.Values(mini: MiniResources(state: "stale"),
             sessions: SessionSummary(hosts: ["air": threeOfSix]), dark: false, now: clockAt)
-        checks["mini_offline_clears_slot_keeps_clock"] = miniOffline.ratio == "—" && miniOffline.mini.cpuText == "—"
+        checks["mini_offline_clears_slot_keeps_clock"] = miniOffline.ratio == "—" && miniOffline.mini?.cpuText == "—"
             && miniOffline.clock == "Thu Jan 1 8:00 AM"
         let withAir = StatusRenderer.Values(air: .local(normalStatus), mini: .local(mixedStatus), sessions: pairSessions,
             dark: false, now: clockAt)
@@ -994,7 +1014,19 @@ extension AppDelegate {
         checks["menubar_air_switch_widens_and_keeps_mini"] = StatusRenderer.size(for: withAir).width == StatusRenderer.size.width + 60
             && withAir.air?.ratio == "3/6" && withAir.mini == miniBase.mini && miniBase.air == nil
         checks["menubar_clock_switch_drops_clock"] = noClock.clock == nil && StatusRenderer.size(for: noClock).width == 56
-        for (name, values) in [("mini", miniBase), ("mini-offline", miniOffline), ("with-air", withAir), ("no-clock", noClock)] {
+        // Mini switch (本人 2026-12-08): Air only, Air + clock, and the never-empty fallback.
+        let airOnly = StatusRenderer.Values(air: .local(normalStatus), mini: .local(mixedStatus), showsMini: false,
+            sessions: pairSessions, dark: false, showsClock: false)
+        let airClock = StatusRenderer.Values(air: .local(normalStatus), mini: .local(mixedStatus), showsMini: false,
+            sessions: pairSessions, dark: false, now: clockAt)
+        let clockOnly = StatusRenderer.Values(mini: .local(mixedStatus), showsMini: false, sessions: pairSessions, dark: false, now: clockAt)
+        let nothing = StatusRenderer.Values(mini: .local(mixedStatus), showsMini: false, sessions: pairSessions, dark: false, showsClock: false)
+        checks["menubar_mini_switch_drops_mini"] = airOnly.mini == nil && airOnly.air?.ratio == "3/6"
+            && StatusRenderer.size(for: airOnly).width == 56 && StatusRenderer.size(for: airClock).width == StatusRenderer.size.width
+            && clockOnly.mini == nil && StatusRenderer.size(for: clockOnly).width == StatusRenderer.size.width - 60
+            && nothing.mini == miniBase.mini && StatusRenderer.size(for: nothing).width == 56
+        for (name, values) in [("mini", miniBase), ("mini-offline", miniOffline), ("with-air", withAir), ("no-clock", noClock),
+                               ("air-only", airOnly), ("air-clock", airClock), ("clock-only", clockOnly)] {
             let rep = StatusRenderer.image(values).representations.compactMap { $0 as? NSBitmapImageRep }.first!
             try? rep.representation(using: .png, properties: [:])?.write(to: outDir.appendingPathComponent("status-\(name).png"))
             checks["status_\(name)_renders"] = rep.pixelsWide == Int(StatusRenderer.size(for: values).width * 2)
@@ -1151,11 +1183,12 @@ extension AppDelegate {
             && (try? scratch.policy())?.memoryBudgetBytes == nil
         settings.setLinkForTest(true)
         checks["settings_link_switch_on_same_policy"] = settings.linkOn && (try? scratch.policy())?.monitorsLinkSpeeds == true
-        checks["settings_menubar_defaults"] = settings.clockOn && !settings.airOn
-        settings.setClockForTest(false); settings.setAirForTest(true)
-        checks["settings_menubar_switches_same_policy"] = !settings.clockOn && settings.airOn
+        checks["settings_menubar_defaults"] = settings.clockOn && !settings.airOn && settings.miniOn
+        settings.setClockForTest(false); settings.setAirForTest(true); settings.setMiniForTest(false)
+        checks["settings_menubar_switches_same_policy"] = !settings.clockOn && settings.airOn && !settings.miniOn
             && (try? scratch.policy())?.showsMenuBarClock == false && (try? scratch.policy())?.showsMenuBarAir == true
-        settings.setClockForTest(true); settings.setAirForTest(false)
+            && (try? scratch.policy())?.showsMenuBarMini == false
+        settings.setClockForTest(true); settings.setAirForTest(false); settings.setMiniForTest(true)
         settings.setAutomaticForTest(true)
         var stored = try? scratch.policy()
         checks["settings_switch_on_uses_half_memory"] = stored?.memoryBudgetBytes == 8 * gib && settings.automaticOn && settings.budgetTitle == "8 GiB"

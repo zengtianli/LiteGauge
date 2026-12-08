@@ -911,6 +911,22 @@
         }
       }
     },
+    "Mini 的 CPU、内存、磁盘和 AI。三项都关时仍留 Mini 一组，菜单栏图标不会消失。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini 的 CPU、内存、磁盘和 AI。三项都关时仍留 Mini 一组，菜单栏图标不会消失。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini's CPU, memory, disk and AI. With all three switched off the Mini group stays, so the menu bar icon never disappears."
+          }
+        }
+      }
+    },
     "Mini 资源右侧显示 UTC+8 的日期和时间，大小同系统时钟。": {
       "localizations": {
         "zh-Hans": {
@@ -4770,6 +4786,22 @@
         }
       }
     },
+    "显示 Mini": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 Mini"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Mini"
+          }
+        }
+      }
+    },
     "显示东八区时间": {
       "localizations": {
         "zh-Hans": {
@@ -6807,6 +6839,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show Air in Menu Bar"
+          }
+        }
+      }
+    },
+    "菜单栏显示 Mini": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏显示 Mini"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Mini in Menu Bar"
           }
         }
       }

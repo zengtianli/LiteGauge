@@ -123,8 +123,8 @@ sop:
       command: litegauge link status
     - name: 两机速度监测开关（菜单、详情、设置同源）
       command: litegauge link on|off
-    - name: 菜单栏显示开关：东八区时间、Air（菜单、设置同源）
-      command: litegauge menubar clock|air on|off
+    - name: 菜单栏显示开关：东八区时间、Air、Mini（菜单、面板、设置同源）
+      command: litegauge menubar clock|air|mini on|off
     - name: 读数每 2 秒自动更新
       command: litegauge watch
     - name: 立即刷新（⌘R）

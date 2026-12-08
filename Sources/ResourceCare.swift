@@ -36,8 +36,11 @@ struct CarePolicy: Codable {
     /// Menu-bar display switches (2026-10-26): the UTC+8 clock defaults on, the Air group defaults off.
     var menuBarClockEnabled: Bool? = nil
     var menuBarAirEnabled: Bool? = nil
+    /// 本人 2026-12-08：Mini 一组也能关（Air、Mini 两组各自开关），默认开。
+    var menuBarMiniEnabled: Bool? = nil
     var showsMenuBarClock: Bool { menuBarClockEnabled ?? true }
     var showsMenuBarAir: Bool { menuBarAirEnabled ?? false }
+    var showsMenuBarMini: Bool { menuBarMiniEnabled ?? true }
     /// 程序坞与 ⌘Tab (本人 2026-12-07 定：常驻 App 要看得见、退得掉，默认开；关掉就只在菜单栏，开着窗口时临时出现).
     var dockIconEnabled: Bool? = nil
     var showsDockIcon: Bool { dockIconEnabled ?? true }
@@ -404,6 +407,10 @@ struct CareStore {
     }
     func setMenuBarAir(_ shown: Bool) throws {
         var policy = try self.policy(); policy.menuBarAirEnabled = shown
+        try commit(policy)
+    }
+    func setMenuBarMini(_ shown: Bool) throws {
+        var policy = try self.policy(); policy.menuBarMiniEnabled = shown
         try commit(policy)
     }
     func setDockIcon(_ shown: Bool) throws {

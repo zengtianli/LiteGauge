@@ -48,7 +48,7 @@ final class PanelBudgetSwitch: NSSwitch {
 
 /// The whole production popover content: one material, one view tree, all original operations.
 final class GaugePanelView: NSVisualEffectView {
-    static let size = NSSize(width: 360, height: 876)
+    static let size = NSSize(width: 360, height: 904)
     let resources = SummaryView(frame: NSRect(x: 20, y: 250, width: 320, height: 145))
     let sessions = SessionSummaryRow(frame: NSRect(x: 20, y: 60, width: 320, height: 166))
     let budgetSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 620, width: 36, height: 22))
@@ -57,6 +57,7 @@ final class GaugePanelView: NSVisualEffectView {
     /// Menu-bar display switches (2026-10-26), the same policy as the menu items, settings window and `menubar`.
     let clockSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 415, width: 36, height: 22))
     let airSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 443, width: 36, height: 22))
+    let miniSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 471, width: 36, height: 22))
     private let careStatus = NSTextField(wrappingLabelWithString: String(localized: "超预算自动处理已关闭"))
     private(set) var buttons: [String: PanelActionButton] = [:]
     var dismiss: (() -> Void)?
@@ -100,13 +101,15 @@ final class GaugePanelView: NSVisualEffectView {
         let quit = action(String(localized: "退出轻仪"), y: 778, frame: NSRect(x: 226, y: 778, width: 114, height: 24))
         quit.title = String(localized: "退出轻仪  ⌘Q"); quit.alignment = .right; quit.font = .systemFont(ofSize: 11)
         quit.contentTintColor = .secondaryLabelColor
-        // Make room under the resources for the two menu-bar switches; everything from 两机连接 down moves 60 pt.
-        for view in subviews where view.frame.minY >= 405 { view.frame.origin.y += 60 }
+        // Make room under the resources for the three menu-bar switches; everything from 两机连接 down moves 88 pt.
+        for view in subviews where view.frame.minY >= 405 { view.frame.origin.y += 88 }
         separator(407)
         label(String(localized: "菜单栏显示东八区时间"), frame: NSRect(x: 20, y: 416, width: 270, height: 20), size: 12)
         clockSwitch.setAccessibilityLabel(String(localized: "菜单栏显示东八区时间")); addSubview(clockSwitch)
         label(String(localized: "菜单栏显示 Air"), frame: NSRect(x: 20, y: 444, width: 270, height: 20), size: 12)
         airSwitch.setAccessibilityLabel(String(localized: "菜单栏显示 Air")); addSubview(airSwitch)
+        label(String(localized: "菜单栏显示 Mini"), frame: NSRect(x: 20, y: 472, width: 270, height: 20), size: 12)
+        miniSwitch.setAccessibilityLabel(String(localized: "菜单栏显示 Mini")); addSubview(miniSwitch)
         rebuildKeyLoop()
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -146,6 +149,9 @@ final class GaugePanelView: NSVisualEffectView {
         if let item = items.first(where: { $0.title == String(localized: "菜单栏显示 Air") }) {
             airSwitch.target = item.target; airSwitch.action = item.action
         }
+        if let item = items.first(where: { $0.title == String(localized: "菜单栏显示 Mini") }) {
+            miniSwitch.target = item.target; miniSwitch.action = item.action
+        }
         if let item = items.first(where: { $0.title == String(localized: "两机速度监测") }) {
             linkSwitch.target = item.target; linkSwitch.action = item.action
             setLinkEnabled(item.state == .on)
@@ -153,7 +159,7 @@ final class GaugePanelView: NSVisualEffectView {
         rebuildKeyLoop()
     }
     var keyControls: [NSView] {
-        let controls: [NSView?] = [buttons[String(localized: "立即刷新")], sessions.button, clockSwitch, airSwitch, linkSwitch, buttons[String(localized: "资源建议与自动处理…")], budgetSwitch,
+        let controls: [NSView?] = [buttons[String(localized: "立即刷新")], sessions.button, clockSwitch, airSwitch, miniSwitch, linkSwitch, buttons[String(localized: "资源建议与自动处理…")], budgetSwitch,
          buttons[String(localized: "打开活动监视器…")], buttons[String(localized: "设置…")], buttons[String(localized: "检查更新…")], buttons[String(localized: "刷新")], buttons[String(localized: "退出轻仪")]]
         return controls.compactMap { $0 }
     }
@@ -169,7 +175,9 @@ final class GaugePanelView: NSVisualEffectView {
     }
     func updateSessions() { sessions.update(SessionSummary.read()) }
     func setLinkEnabled(_ enabled: Bool) { linkSwitch.state = enabled ? .on : .off }
-    func setMenuBar(clock: Bool, air: Bool) { clockSwitch.state = clock ? .on : .off; airSwitch.state = air ? .on : .off }
+    func setMenuBar(clock: Bool, air: Bool, mini: Bool = true) {
+        clockSwitch.state = clock ? .on : .off; airSwitch.state = air ? .on : .off; miniSwitch.state = mini ? .on : .off
+    }
     func setCare(text: String, enabled: Bool) {
         careStatus.stringValue = text; careStatus.toolTip = text
         budgetSwitch.state = enabled ? .on : .off

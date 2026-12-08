@@ -180,11 +180,13 @@ case .menubar(let item, let on, let json):
         let store = CareStore()
         if item == "clock" { try store.setMenuBarClock(on) }
         if item == "air" { try store.setMenuBarAir(on) }
+        if item == "mini" { try store.setMenuBarMini(on) }
         if item == "dock" { try store.setDockIcon(on) }
         let policy = try store.policy()
-        if json { writeJSONObject(["ok": true, "clock": policy.showsMenuBarClock, "air": policy.showsMenuBarAir, "dock": policy.showsDockIcon]) }
+        if json { writeJSONObject(["ok": true, "clock": policy.showsMenuBarClock, "air": policy.showsMenuBarAir, "mini": policy.showsMenuBarMini, "dock": policy.showsDockIcon]) }
         else { CLIOutput.write(String(localized: "菜单栏：东八区时间") + (policy.showsMenuBarClock ? String(localized: "显示") : String(localized: "隐藏"))
                                + "，Air " + (policy.showsMenuBarAir ? String(localized: "显示") : String(localized: "隐藏"))
+                               + "，Mini " + (policy.showsMenuBarMini ? String(localized: "显示") : String(localized: "隐藏"))
                                + String(localized: "；程序坞") + (policy.showsDockIcon ? String(localized: "显示") : String(localized: "隐藏")) + "\n") }
         exit(0)
     } catch { fail(String(localized: "菜单栏设置读写失败"), code: 1) }

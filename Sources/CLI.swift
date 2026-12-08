@@ -77,7 +77,7 @@ enum CLI {
       litegauge data status | data refresh [--json]
           热更新的数据（阈值 thresholds.json、连接与 AI 会话文案）：status 列出每份正在用的来源（support 本地 / bundled 随包）；
           refresh 从 iCloud 私有渠道 data/ 取新发布的文件，用生产解析器校验后才换上，校验不过的保留上一份。App 启动、检查更新和每 30 分钟也做同一件事。
-      litegauge menubar status | menubar clock on|off | menubar air on|off | menubar dock on|off [--json]
+      litegauge menubar status | menubar clock on|off | menubar air on|off | menubar mini on|off | menubar dock on|off [--json]
           菜单栏显示开关：东八区时间（默认开）、Air 一组（默认关）；dock 是程序坞与 ⌘Tab（默认开，关掉后只在开着窗口时出现）。与菜单及设置窗口「菜单栏」同源。
       litegauge sessions status [--json] | sessions open [--dry-run] [--json]
           status 分别输出 Air 与 Mini 各自 AI 计数，不显示合计。只读 Cadence 派生摘要。
@@ -157,7 +157,7 @@ enum CLI {
       配置与更新（litegauge 之后接下面的子命令）：
     \(lifecycle.read)
     写命令（与菜单、设置窗口改的是同一份设置；改完用 care status 读回）：
-      litegauge data refresh、shortcuts on|off|bind、care reopen、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|dock on|off
+      litegauge data refresh、shortcuts on|off|bind、care reopen、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|mini|dock on|off
       配置与更新（改完用 litegauge config status、update check 读回）：
     \(lifecycle.write)
     有真实后果的写命令（必须显式 --yes，缺了按参数错误退出 2）：
@@ -273,8 +273,8 @@ enum CLI {
             if rest.first == "status" {
                 return options(Array(rest.dropFirst()), switches: ["--json"]).map { .menubar(item: nil, on: false, json: $0["--json"] != nil) }
             }
-            guard rest.count >= 2, ["clock", "air", "dock"].contains(rest[0]), ["on", "off"].contains(rest[1]) else {
-                return fail("menubar 需要 status、clock on|off、air on|off 或 dock on|off")
+            guard rest.count >= 2, ["clock", "air", "mini", "dock"].contains(rest[0]), ["on", "off"].contains(rest[1]) else {
+                return fail("menubar 需要 status、clock on|off、air on|off、mini on|off 或 dock on|off")
             }
             return options(Array(rest.dropFirst(2)), switches: ["--json"]).map {
                 .menubar(item: rest[0], on: rest[1] == "on", json: $0["--json"] != nil)
