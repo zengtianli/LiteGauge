@@ -15,7 +15,7 @@ macOS 原生极简 App，仅显示 CPU、内存、启动磁盘容量。用户于
 - 内存回收（0.5.0 起）与默认全关（0.5.1 起，用户 2026-10-05：“什么都可以关，就是不可以关 claude codex 这些终端”）：回收时正常关闭所有应用，只保留受保护的。纯逻辑在 `Sources/AppClosure.swift`（保护规则、claude/codex 宿主应用、选目标）与 `Sources/MemoryReclaim.swift`（白名单后台只发一次 SIGTERM、`memory_pressure` 子进程各路径必被结束、预算判定），都只用 Foundation 并进核心测试；退出应用在 `ResourceCareRuntime.swift` 的 `AppCloser`，只用 `NSRunningApplication.terminate()`，绝不强制。终端、Claude、Codex、Shadowrocket、Karabiner/yabai/skhd、输入法、轻仪自身、系统界面为锁定保护，不得做成可移除；aTrust、ASM 默认保护可移除。自动（预算）只关不在前台且超过空闲阈值没到过前台的。保护、预算、空闲阈值存 `CarePolicy`，结果存 `CareJournal.reclaims`，不另建存储；新增源码文件须同时加进 `build.sh` 两处与 `scripts/capture-media.sh` 的编译清单（只用 AppKit 的界面文件如 `SettingsUI.swift` 不进核心测试那一处）。
 - 自动做的事必须是用户看得见、关得掉的开关（用户 2026-10-05：“可以控制的才是 toggle”）：超预算自动处理、自动关闭闲置应用、异常恢复都是 `CarePolicy` 里的开关，菜单勾选项、设置窗口（`Sources/SettingsUI.swift` 的 `CareSettings`）和 `care budget on|off|keep-apps|close-apps` 改的是同一份。新增自动行为时同时给这三处入口，不做只能用命令行关的自动行为，也不用会变标题的按钮表示状态。
 - 设置窗口的外壳、分组卡片和更新一组在共享的 `Sources/AppLifecycleUI.swift`（原版 `~/Dev/tools/dev/lib/tools/macapp/swift-shared/`，`build.sh` 每次构建从原版覆盖本地副本，所以改它要改原版）；轻仪自己的分组经 `AppLifecycleUI.shared.productGroups` 接入。
-- 构建 `bash build.sh`，产物 `build/LiteGauge.app`；测试 `bash build.sh --test-only`。
+- 构建 `bash build.sh`，产物 `build/LiteGauge.app`；测试 `bash build.sh --test-only`。构建和自检一律 `nice -n 15` 后台跑：正常约 1 分钟，超过 2–3 分钟就查 swift-frontend 卡在哪个文件、按自己的 PID 结束，不干等（本人 2026-10-25 在 Mini 上被 9 分钟编译拖进 swap：“你要害死我啊，直接卡爆了”）。起因是 Swift 闭包内多段 `+` 字符串拼接触发类型检查爆炸，改用插值或显式循环。（这条 11-18 记在归档副本里，12-07 从 Air 备份重建时丢了，12-09 补回。）
 - 实测 `perf/lightweight.json`；当前状态 `handoffs/current.md`。
 - 对外入口：`https://github.com/zengtianli/LiteGauge`、`https://litegauge.tianli.cyou`；中英文 README、产品主页、目录卡片消费同一实测证据。下载包在 `build/release/`，公开截图与视频在 `docs/media/`。
 - 视频若由同源 AppKit 离屏渲染生成，明确标注覆盖范围，不能称为用户点击的实机屏幕录制。
