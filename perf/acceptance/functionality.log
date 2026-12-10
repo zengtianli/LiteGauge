@@ -1,9 +1,67 @@
-swift-driver version: 1.168.6 swift-driver version: 1.168.6 ld: warning: search path '/opt/homebrew/opt/llvm/lib' not found
-PASS 348 checks
+swift-driver version: 1.168.6 swift-driver version: 1.168.6 PASS 406 checks
 Lifecycle sources distributed: /Users/tianli/Apps/litegauge/Sources
-ld: warning: search path '/opt/homebrew/opt/llvm/lib' not found
+Sources/DiagnosisList.swift:101:46: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+ 97 |     func reload() {
+ 98 |         let engine = self.engine
+ 99 |         work.async {
+    |                    |- note: 'self' implicitly strongly captured here
+    |                    `- note: add 'self' as a capture list item to silence
+100 |             let plan = try? engine.plan()
+101 |             DispatchQueue.main.async { [weak self] in if let plan { self?.apply(plan) } }
+    |                                              |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                              `- note: explicitly assign the capture list item to silence
+102 |         }
+103 |     }
+
+Sources/DiagnosisList.swift:100:29: warning: capture of 'engine' with non-Sendable type 'any DiagnosisEngine' in a '@Sendable' closure [#SendableClosureCaptures]
+ 12 | 
+ 13 | /// What the list asks of the engine. The app uses `LiveDiagnosisEngine`; the offscreen self-test a stub with the same shapes.
+ 14 | protocol DiagnosisEngine {
+    |          `- note: protocol 'DiagnosisEngine' does not conform to the 'Sendable' protocol
+ 15 |     func plan() throws -> ReclaimResult
+ 16 |     func close(_ bundleIDs: [String]) throws -> ReclaimResult
+    :
+ 98 |         let engine = self.engine
+ 99 |         work.async {
+100 |             let plan = try? engine.plan()
+    |                             `- warning: capture of 'engine' with non-Sendable type 'any DiagnosisEngine' in a '@Sendable' closure [#SendableClosureCaptures]
+101 |             DispatchQueue.main.async { [weak self] in if let plan { self?.apply(plan) } }
+102 |         }
+
+Sources/DiagnosisList.swift:181:46: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+176 |         busy = true; log.append("close " + ids.joined(separator: " "))
+177 |         let engine = self.engine
+178 |         work.async {
+    |                    |- note: 'self' implicitly strongly captured here
+    |                    `- note: add 'self' as a capture list item to silence
+179 |             let result = Result { try engine.close(ids) }
+180 |             let plan = try? engine.plan()
+181 |             DispatchQueue.main.async { [weak self] in
+    |                                              |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                              `- note: explicitly assign the capture list item to silence
+182 |                 guard let self else { return }
+183 |                 self.busy = false
+
+Sources/DiagnosisList.swift:179:39: warning: capture of 'engine' with non-Sendable type 'any DiagnosisEngine' in a '@Sendable' closure [#SendableClosureCaptures]
+ 12 | 
+ 13 | /// What the list asks of the engine. The app uses `LiveDiagnosisEngine`; the offscreen self-test a stub with the same shapes.
+ 14 | protocol DiagnosisEngine {
+    |          `- note: protocol 'DiagnosisEngine' does not conform to the 'Sendable' protocol
+ 15 |     func plan() throws -> ReclaimResult
+ 16 |     func close(_ bundleIDs: [String]) throws -> ReclaimResult
+    :
+177 |         let engine = self.engine
+178 |         work.async {
+179 |             let result = Result { try engine.close(ids) }
+    |                                       `- warning: capture of 'engine' with non-Sendable type 'any DiagnosisEngine' in a '@Sendable' closure [#SendableClosureCaptures]
+180 |             let plan = try? engine.plan()
+181 |             DispatchQueue.main.async { [weak self] in
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+{"ok": true, "app": "build/LiteGauge.app", "file": "LiteGauge", "display_name": "LiteGauge · 轻仪", "languages": ["en", "zh-Hans"]}
 build/LiteGauge.app: replacing existing signature
-LiteGauge 0.6.2
+LiteGauge 0.8.0
 Built: /Users/tianli/Apps/litegauge/build/LiteGauge.app
 具体建议与统一处理预览 4/4 项通过（未操作应用）
 资源诊断/动作身份核验 4/4 项通过

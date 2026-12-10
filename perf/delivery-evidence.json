@@ -45,11 +45,36 @@
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-10-09T17:41:54.800147+08:00",
-      "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
-      "evidence": "perf/acceptance/run-9tkksaf3/functionality.json",
-      "evidence_sha256": "70fa26381d2632c7424dedbc922c14cd12fcebc7c2044be8a6a96534750698ba",
-      "detail": "sop.accept：bash scripts/accept/functionality.sh → 当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过"
+      "checked_at": "2026-12-10T19:27:05.212017+08:00",
+      "input_sha256": "06be71622a4e446d6e84849eb80e777241713326e01d0d9905242de8e6e35932",
+      "evidence": "perf/acceptance/run-lhtb9ctj/functionality.json",
+      "evidence_sha256": "7b81ca6086c421a7a1361abfe6b21a0336307c026793ca0d826e786b69e93dc7",
+      "detail": "sop.accept：bash scripts/accept/functionality.sh → 当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过",
+      "acceptance_target": {
+        "scope": "candidate",
+        "installed": false,
+        "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+        "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
+        "artifact": {
+          "bundle_id": "cyou.tianli.litegauge",
+          "version": "0.8.0",
+          "build": "25",
+          "executable": "Contents/MacOS/LiteGauge",
+          "sha256": "53ab2d93b47e7043a0ed6772bc4c04330b289098d9fdef13b9d30079c597cb71",
+          "icon": {
+            "path": "Contents/Resources/AppIcon.icns",
+            "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
+          }
+        },
+        "receipt_sha256": "5b992a4c8de38937eaf517c9dc9e589ab9a197853b6955d15809a550543c72cd",
+        "source_sha256": "c503e0c1071b27b87b823887580aae11ba619a72b57f09b3b2bd25685114fec0",
+        "version": "0.8.0",
+        "build": "25",
+        "built": false,
+        "reused": true,
+        "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+        "registered": true
+      }
     },
     "recovery": {
       "result": "passed",
@@ -95,20 +120,20 @@
       "result": "passed",
       "scope": "cli_entry",
       "method": "real_product",
-      "checked_at": "2026-10-09T17:50:41.756218+08:00",
-      "input_sha256": "0af536785f1d06f30834e266c2e81136038ff4f577443b6de854287b9a0c9616",
-      "evidence": "perf/acceptance/run-w7b887sp/cli_entry.json",
-      "evidence_sha256": "9179f5f1cf9292c65f4169316a5c08f0945e21c7521668b195edb480222e95fb",
-      "detail": "builtin:cli_entry：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py → 命令行在 App 里：litegauge — 轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）"
+      "checked_at": "2026-12-10T18:29:54.880191+08:00",
+      "input_sha256": "0aea6ff4b563c1bdcabb46d05ed4ec02922e7073520b44e7eea811dde778f8d5",
+      "evidence": "perf/acceptance/run-bgk0m2cb/cli_entry.json",
+      "evidence_sha256": "a39402de77ca7b5579b08f28ad47a864e164b535554f181af85d9b3d033ec402",
+      "detail": "builtin:cli_entry：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py → 命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）"
     },
     "agent_cli": {
       "result": "passed",
       "scope": "agent_cli",
       "method": "real_product",
-      "checked_at": "2026-12-08T17:37:56.821637+08:00",
-      "input_sha256": "0992791dc19855ccfcea887c2507a97a5c11f96d9ae2cef6644d9fb4270e9c81",
-      "evidence": "perf/acceptance/run-ims35fwk/agent_cli.json",
-      "evidence_sha256": "94a325c904bcd7000fd6f3eb6905b320b3da6e13d5192358451f2ca9af963b28",
+      "checked_at": "2026-12-10T18:29:54.193027+08:00",
+      "input_sha256": "e282f78368dd8239dfcc7198826f654b9ad1071f726062345d7943c2b1929c90",
+      "evidence": "perf/acceptance/run-gmlf5pck/agent_cli.json",
+      "evidence_sha256": "891ad22a7b0b846b66070d42c8bbd5e395d91a3f397fafd188fdcc7d60d6e0f6",
       "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status"
     },
     "product_basics": {
@@ -192,5 +217,5 @@
       }
     }
   },
-  "updated_at": "2026-12-08T17:37:56.876954+08:00"
+  "updated_at": "2026-12-10T19:27:05.463791+08:00"
 }

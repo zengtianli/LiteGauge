@@ -5,11 +5,11 @@
   "command": "bash scripts/accept/functionality.sh",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-09T17:41:04.247805+08:00",
-  "finished_at": "2026-10-09T17:41:54.800147+08:00",
-  "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
-  "log": "perf/acceptance/run-9tkksaf3/functionality.log",
-  "log_sha256": "a187babe9662675e4d4e99de3769312d8540febdfc22a98085926e60a8cfbdf6",
+  "started_at": "2026-12-10T19:20:43.549055+08:00",
+  "finished_at": "2026-12-10T19:27:05.212017+08:00",
+  "input_sha256": "06be71622a4e446d6e84849eb80e777241713326e01d0d9905242de8e6e35932",
+  "log": "perf/acceptance/run-lhtb9ctj/functionality.log",
+  "log_sha256": "958a608730bd2795e3d6486d018fbade8f28835c32685e3c5e3123187c548255",
   "summary": "当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过",
   "detail": {
     "summary": "当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过",
@@ -31,112 +31,112 @@
     },
     "status": {
       "cpuLevel": "normal",
-      "cpuPercent": 36.61971830985916,
+      "cpuPercent": 54.90494296577947,
       "disk": {
-        "availableBytes": 1514005082112,
+        "availableBytes": 1029562540032,
         "criticalAtPercent": 97,
         "level": "normal",
         "mountPoint": "/System/Volumes/Data",
-        "sampledAt": "2026-10-09T09:41:47Z",
+        "sampledAt": "2026-12-10T11:26:50Z",
         "totalBytes": 1995165736960,
-        "usedPercent": 24.116325071877796,
-        "volume": "启动磁盘",
+        "usedPercent": 48.397142104057636,
+        "volume": "Startup disk",
         "warnAbovePercent": 90
       },
       "errorCodes": [],
       "errors": [],
       "memory": {
-        "compressedBytes": 4235624448,
+        "compressedBytes": 4496687104,
         "displayLevel": "normal",
         "level": "normal",
-        "percent": 70.86715698242188,
-        "pressure": "正常",
+        "percent": 78.51152420043945,
+        "pressure": "Normal",
         "pressureLevel": "normal",
-        "swapUsedBytes": 1440350208,
+        "swapUsedBytes": 7219249152,
         "totalBytes": 17179869184,
-        "usedBytes": 12174884864,
-        "wiredBytes": 2386378752
+        "usedBytes": 13488177152,
+        "wiredBytes": 4353212416
       },
       "ok": true,
-      "sampledAt": "2026-10-09T09:41:49Z"
+      "sampledAt": "2026-12-10T11:26:51Z"
     },
     "watch": [
       {
         "cpuLevel": "normal",
-        "cpuPercent": 30.849358974358974,
+        "cpuPercent": 52.851711026615966,
         "disk": {
-          "availableBytes": 1514005078016,
+          "availableBytes": 1029559119872,
           "criticalAtPercent": 97,
           "level": "normal",
           "mountPoint": "/System/Volumes/Data",
-          "sampledAt": "2026-10-09T09:41:49Z",
+          "sampledAt": "2026-12-10T11:26:52Z",
           "totalBytes": 1995165736960,
-          "usedPercent": 24.116325277174035,
-          "volume": "启动磁盘",
+          "usedPercent": 48.397313526408006,
+          "volume": "Startup disk",
           "warnAbovePercent": 90
         },
         "errorCodes": [],
         "errors": [],
         "memory": {
-          "compressedBytes": 4235296768,
+          "compressedBytes": 4469456896,
           "displayLevel": "normal",
           "level": "normal",
-          "percent": 70.91064453125,
-          "pressure": "正常",
+          "percent": 80.28650283813477,
+          "pressure": "Normal",
           "pressureLevel": "normal",
-          "swapUsedBytes": 1440350208,
+          "swapUsedBytes": 7219249152,
           "totalBytes": 17179869184,
-          "usedBytes": 12182355968,
-          "wiredBytes": 2386427904
+          "usedBytes": 13793116160,
+          "wiredBytes": 4489756672
         },
         "ok": true,
-        "sampledAt": "2026-10-09T09:41:50Z"
+        "sampledAt": "2026-12-10T11:26:53Z"
       },
       {
         "cpuLevel": "normal",
-        "cpuPercent": 26.705012325390303,
+        "cpuPercent": 52.113758647194466,
         "disk": {
-          "availableBytes": 1514005078016,
+          "availableBytes": 1029559119872,
           "criticalAtPercent": 97,
           "level": "normal",
           "mountPoint": "/System/Volumes/Data",
-          "sampledAt": "2026-10-09T09:41:49Z",
+          "sampledAt": "2026-12-10T11:26:52Z",
           "totalBytes": 1995165736960,
-          "usedPercent": 24.116325277174035,
-          "volume": "启动磁盘",
+          "usedPercent": 48.397313526408006,
+          "volume": "Startup disk",
           "warnAbovePercent": 90
         },
         "errorCodes": [],
         "errors": [],
         "memory": {
-          "compressedBytes": 4234739712,
+          "compressedBytes": 4491116544,
           "displayLevel": "normal",
           "level": "normal",
-          "percent": 70.9263801574707,
-          "pressure": "正常",
+          "percent": 79.76083755493164,
+          "pressure": "Normal",
           "pressureLevel": "normal",
-          "swapUsedBytes": 1440350208,
+          "swapUsedBytes": 7219249152,
           "totalBytes": 17179869184,
-          "usedBytes": 12185059328,
-          "wiredBytes": 2386690048
+          "usedBytes": 13702807552,
+          "wiredBytes": 4520542208
         },
         "ok": true,
-        "sampledAt": "2026-10-09T09:41:51Z"
+        "sampledAt": "2026-12-10T11:26:54Z"
       }
     ],
     "app_status": {
-      "running": true,
-      "instances": 1
+      "running": false,
+      "instances": 0
     },
     "reference": {
       "df_k": [
         "/dev/disk3s5",
         "1948404040",
-        "420855820",
-        "1478520584",
-        "23%",
-        "4211917",
-        "14785205840",
+        "887803612",
+        "1005428828",
+        "47%",
+        "8492846",
+        "10054288280",
         "0%",
         "/System/Volumes/Data"
       ],
@@ -144,10 +144,36 @@
       "pressure_level": 1
     }
   },
-  "previous_observation": {
-    "path": "perf/acceptance/attempts/functionality/20261009T174104246974+0800-vs348cul",
-    "manifest_sha256": "6fb81b03ec0b5476accb83be995be0263cf6c4bb66c27ce6d14fed7c0030a8a6"
+  "acceptance_target": {
+    "scope": "candidate",
+    "installed": false,
+    "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+    "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
+    "artifact": {
+      "bundle_id": "cyou.tianli.litegauge",
+      "version": "0.8.0",
+      "build": "25",
+      "executable": "Contents/MacOS/LiteGauge",
+      "sha256": "53ab2d93b47e7043a0ed6772bc4c04330b289098d9fdef13b9d30079c597cb71",
+      "icon": {
+        "path": "Contents/Resources/AppIcon.icns",
+        "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
+      }
+    },
+    "receipt_sha256": "5b992a4c8de38937eaf517c9dc9e589ab9a197853b6955d15809a550543c72cd",
+    "source_sha256": "c503e0c1071b27b87b823887580aae11ba619a72b57f09b3b2bd25685114fec0",
+    "version": "0.8.0",
+    "build": "25",
+    "built": false,
+    "reused": true,
+    "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+    "registered": true
   },
-  "run_id": "run-9tkksaf3",
-  "evidence_file": "perf/acceptance/run-9tkksaf3/functionality.json"
+  "executed_command": "bash scripts/accept/functionality.sh",
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/functionality/20261210T192042611236+0800-bj2uagp8",
+    "manifest_sha256": "9fb3d532a19f75a1b8789db858a2e5e52829867736c385fc9a62535266932c45"
+  },
+  "run_id": "run-lhtb9ctj",
+  "evidence_file": "perf/acceptance/run-lhtb9ctj/functionality.json"
 }

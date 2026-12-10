@@ -5,14 +5,14 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-09T17:50:41.632152+08:00",
-  "finished_at": "2026-10-09T17:50:41.756218+08:00",
-  "input_sha256": "0af536785f1d06f30834e266c2e81136038ff4f577443b6de854287b9a0c9616",
-  "log": "perf/acceptance/run-w7b887sp/cli_entry.log",
-  "log_sha256": "02b37a3357794bf5485033eec2def8e88061641462c3b5c451e163583646b64d",
-  "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+  "started_at": "2026-12-10T18:29:53.715630+08:00",
+  "finished_at": "2026-12-10T18:29:54.880191+08:00",
+  "input_sha256": "0aea6ff4b563c1bdcabb46d05ed4ec02922e7073520b44e7eea811dde778f8d5",
+  "log": "perf/acceptance/run-bgk0m2cb/cli_entry.log",
+  "log_sha256": "be1d4c4a5d4c9016cf59f244b2c6cff7e0c1da71fc191f47da682b90865c94c4",
+  "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
   "detail": {
-    "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+    "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
     "passed": true,
     "commands": [
       "litegauge"
@@ -21,7 +21,7 @@
     "host_app": "/Applications/LiteGauge.app",
     "target": "/Applications/LiteGauge.app/Contents/MacOS/LiteGauge",
     "inside_app": true,
-    "help_summary": "轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+    "help_summary": "轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
     "entries": [
       {
         "command": "litegauge",
@@ -30,15 +30,15 @@
         "inside_app": true,
         "executable": true,
         "exit_code": 0,
-        "summary": "轻仪 LiteGauge 0.6.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+        "summary": "轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
         "error": null
       }
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/cli_entry/20261009T175041631436+0800-wfd2y0d8",
-    "manifest_sha256": "287283afb74fd4abaa2eaedee935b600277a49c7ac7c871f58f63ed001b0035a"
+    "path": "perf/acceptance/attempts/cli_entry/20261210T182953586677+0800-58hoqefo",
+    "manifest_sha256": "ef49b08ad20fdd3620cad956658ff6ae890518ad27520a1231f00135e498dc36"
   },
-  "run_id": "run-w7b887sp",
-  "evidence_file": "perf/acceptance/run-w7b887sp/cli_entry.json"
+  "run_id": "run-bgk0m2cb",
+  "evidence_file": "perf/acceptance/run-bgk0m2cb/cli_entry.json"
 }

@@ -62,7 +62,7 @@ checks = {
     "cpu_in_range": s["cpuPercent"] is not None and 0 <= s["cpuPercent"] <= 100,
     "memory_total_matches_hw_memsize": m["totalBytes"] == mem,
     "memory_used_within_total": 0 < m["usedBytes"] <= m["totalBytes"],
-    "pressure_matches_sysctl": m["pressure"] == {1: "正常", 2: "偏高", 4: "紧张"}.get(press, "未知"),
+    "pressure_matches_sysctl": m["pressure"] in {1: ("正常", "Normal"), 2: ("偏高", "Elevated"), 4: ("紧张", "Tight")}.get(press, ("未知", "Unknown")),
     "disk_total_matches_df": abs(d["totalBytes"] - total) <= 1 << 20,
     "disk_available_matches_df": abs(d["availableBytes"] - avail) <= 512 << 20,
     "ok_and_error_codes": s["ok"] is True and s["errorCodes"] == [],

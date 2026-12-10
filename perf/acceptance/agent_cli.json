@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-08T17:37:56.633187+08:00",
-  "finished_at": "2026-12-08T17:37:56.821637+08:00",
-  "input_sha256": "0992791dc19855ccfcea887c2507a97a5c11f96d9ae2cef6644d9fb4270e9c81",
-  "log": "perf/acceptance/run-ims35fwk/agent_cli.log",
+  "started_at": "2026-12-10T18:29:53.744602+08:00",
+  "finished_at": "2026-12-10T18:29:54.193027+08:00",
+  "input_sha256": "e282f78368dd8239dfcc7198826f654b9ad1071f726062345d7943c2b1929c90",
+  "log": "perf/acceptance/run-gmlf5pck/agent_cli.log",
   "log_sha256": "66c5bc5afdb77cdabcf992fd2d0e04c1cd319d7f7200c66f273bb359e417f651",
   "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
   "detail": {
@@ -375,9 +375,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/agent_cli/20261208T173756553839+0800-9rck_8a8",
-    "manifest_sha256": "4e7b83d065cbb676fea568499534a2928be7ab1cef538ed4ff9342ba4ea84408"
+    "path": "perf/acceptance/attempts/agent_cli/20261210T182953592178+0800-mm1vjkch",
+    "manifest_sha256": "654621bb35667078ec29c8ff665bd79be3b30f0e858da29b03f3ddcc0699162e"
   },
-  "run_id": "run-ims35fwk",
-  "evidence_file": "perf/acceptance/run-ims35fwk/agent_cli.json"
+  "run_id": "run-gmlf5pck",
+  "evidence_file": "perf/acceptance/run-gmlf5pck/agent_cli.json"
 }

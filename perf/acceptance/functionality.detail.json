@@ -18,112 +18,112 @@
   },
   "status": {
     "cpuLevel": "normal",
-    "cpuPercent": 36.61971830985916,
+    "cpuPercent": 54.90494296577947,
     "disk": {
-      "availableBytes": 1514005082112,
+      "availableBytes": 1029562540032,
       "criticalAtPercent": 97,
       "level": "normal",
       "mountPoint": "/System/Volumes/Data",
-      "sampledAt": "2026-10-09T09:41:47Z",
+      "sampledAt": "2026-12-10T11:26:50Z",
       "totalBytes": 1995165736960,
-      "usedPercent": 24.116325071877796,
-      "volume": "启动磁盘",
+      "usedPercent": 48.397142104057636,
+      "volume": "Startup disk",
       "warnAbovePercent": 90
     },
     "errorCodes": [],
     "errors": [],
     "memory": {
-      "compressedBytes": 4235624448,
+      "compressedBytes": 4496687104,
       "displayLevel": "normal",
       "level": "normal",
-      "percent": 70.86715698242188,
-      "pressure": "正常",
+      "percent": 78.51152420043945,
+      "pressure": "Normal",
       "pressureLevel": "normal",
-      "swapUsedBytes": 1440350208,
+      "swapUsedBytes": 7219249152,
       "totalBytes": 17179869184,
-      "usedBytes": 12174884864,
-      "wiredBytes": 2386378752
+      "usedBytes": 13488177152,
+      "wiredBytes": 4353212416
     },
     "ok": true,
-    "sampledAt": "2026-10-09T09:41:49Z"
+    "sampledAt": "2026-12-10T11:26:51Z"
   },
   "watch": [
     {
       "cpuLevel": "normal",
-      "cpuPercent": 30.849358974358974,
+      "cpuPercent": 52.851711026615966,
       "disk": {
-        "availableBytes": 1514005078016,
+        "availableBytes": 1029559119872,
         "criticalAtPercent": 97,
         "level": "normal",
         "mountPoint": "/System/Volumes/Data",
-        "sampledAt": "2026-10-09T09:41:49Z",
+        "sampledAt": "2026-12-10T11:26:52Z",
         "totalBytes": 1995165736960,
-        "usedPercent": 24.116325277174035,
-        "volume": "启动磁盘",
+        "usedPercent": 48.397313526408006,
+        "volume": "Startup disk",
         "warnAbovePercent": 90
       },
       "errorCodes": [],
       "errors": [],
       "memory": {
-        "compressedBytes": 4235296768,
+        "compressedBytes": 4469456896,
         "displayLevel": "normal",
         "level": "normal",
-        "percent": 70.91064453125,
-        "pressure": "正常",
+        "percent": 80.28650283813477,
+        "pressure": "Normal",
         "pressureLevel": "normal",
-        "swapUsedBytes": 1440350208,
+        "swapUsedBytes": 7219249152,
         "totalBytes": 17179869184,
-        "usedBytes": 12182355968,
-        "wiredBytes": 2386427904
+        "usedBytes": 13793116160,
+        "wiredBytes": 4489756672
       },
       "ok": true,
-      "sampledAt": "2026-10-09T09:41:50Z"
+      "sampledAt": "2026-12-10T11:26:53Z"
     },
     {
       "cpuLevel": "normal",
-      "cpuPercent": 26.705012325390303,
+      "cpuPercent": 52.113758647194466,
       "disk": {
-        "availableBytes": 1514005078016,
+        "availableBytes": 1029559119872,
         "criticalAtPercent": 97,
         "level": "normal",
         "mountPoint": "/System/Volumes/Data",
-        "sampledAt": "2026-10-09T09:41:49Z",
+        "sampledAt": "2026-12-10T11:26:52Z",
         "totalBytes": 1995165736960,
-        "usedPercent": 24.116325277174035,
-        "volume": "启动磁盘",
+        "usedPercent": 48.397313526408006,
+        "volume": "Startup disk",
         "warnAbovePercent": 90
       },
       "errorCodes": [],
       "errors": [],
       "memory": {
-        "compressedBytes": 4234739712,
+        "compressedBytes": 4491116544,
         "displayLevel": "normal",
         "level": "normal",
-        "percent": 70.9263801574707,
-        "pressure": "正常",
+        "percent": 79.76083755493164,
+        "pressure": "Normal",
         "pressureLevel": "normal",
-        "swapUsedBytes": 1440350208,
+        "swapUsedBytes": 7219249152,
         "totalBytes": 17179869184,
-        "usedBytes": 12185059328,
-        "wiredBytes": 2386690048
+        "usedBytes": 13702807552,
+        "wiredBytes": 4520542208
       },
       "ok": true,
-      "sampledAt": "2026-10-09T09:41:51Z"
+      "sampledAt": "2026-12-10T11:26:54Z"
     }
   ],
   "app_status": {
-    "running": true,
-    "instances": 1
+    "running": false,
+    "instances": 0
   },
   "reference": {
     "df_k": [
       "/dev/disk3s5",
       "1948404040",
-      "420855820",
-      "1478520584",
-      "23%",
-      "4211917",
-      "14785205840",
+      "887803612",
+      "1005428828",
+      "47%",
+      "8492846",
+      "10054288280",
       "0%",
       "/System/Volumes/Data"
     ],
