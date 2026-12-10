@@ -52,7 +52,7 @@
   "metadata_scope": "Top-level version/time and video coverage describe the retained video; panel and menubar below record the current screenshots independently.",
   "panel": {
     "version": "0.8.0",
-    "recorded_at": "2026-12-10T00:38:36.208799-08:00",
+    "recorded_at": "2026-12-10T00:42:05.096008-08:00",
     "method": "Complete production GaugePanelView rendered offscreen in a never-ordered AppKit window.",
     "coverage": "Production dual-Mac resource and AI panel, three direct/EasyTier/VPS routes with latency and independently coloured incoming/outgoing rates, budget switch and original actions; explicitly labelled example values.",
     "route_examples": {
@@ -87,17 +87,16 @@
   },
   "menubar": {
     "version": "0.8.0",
-    "recorded_at": "2026-12-10T00:38:36.208799-08:00",
+    "recorded_at": "2026-12-10T00:42:05.096008-08:00",
     "method": "Production StatusRenderer rendered offscreen with the same explicit example model as panel.",
-    "width_points": 204,
-    "resource_width_points": 116,
-    "coverage": "Original Air/Mini resource layout and load colours, plus compact direct/EasyTier/VPS latency and throughput; green/yellow/red quality values with a separate neutral route marker.",
+    "width_points": 237,
+    "coverage": "Default menu bar since 2026-10-25: the Mini resource group (CPU, memory and disk bars, Mini AI) in load colours, a 4-point separator and the UTC+8 second clock. The Air group and the clock are separate switches; the three connection routes live in the panel, not the menu bar.",
     "sources_sha256": {
       "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
       "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
       "Sources/App.swift": "8be53bb330e8c8cfcff69c1993b86fd04b5a997634c44bc3fb770c5f1bba17da",
       "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
     },
-    "image_sha256": "3e51e1c790904f5436ddd23123d8b9b565cb4c7a6bb3d55a26c1e14699ea61b9"
+    "image_sha256": "d304e611863cb0c34a63822bd3f0925f4c716b6d9b5fd0ac0ea31243189133ff"
   }
 }

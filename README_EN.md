@@ -1,12 +1,12 @@
 # LiteGauge
 
-Version 0.7.0 adds three connection lanes: native direct, EasyTier and VPS. Each menu-bar column shows smoothed SSH response latency and actual synchronization throughput. The panel separates incoming/outgoing rates, the automatically selected route for new connections, and the route carrying the existing synchronization stream. Unused lanes show unknown speed; an idle connected lane reports zero. The existing Air connection service selects the lowest smoothed response time with two consecutive candidate observations and a 15-second switch interval. Live forwarded streams wait 60 seconds of lower measured latency before moving; a busy probe alone cannot terminate a healthy stream. LiteGauge reads existing loopback counters and Air-owned local snapshots, without another sampler, SSH process or speed-test traffic.
+Version 0.7.0 added three connection lanes: native direct, EasyTier and VPS. Since 2026-10-25 they live in the panel rather than the menu bar, showing smoothed SSH response latency and actual synchronization throughput. The panel separates incoming/outgoing rates, the automatically selected route for new connections, and the route carrying the existing synchronization stream. Unused lanes show unknown speed; an idle connected lane reports zero. The existing Air connection service selects the lowest smoothed response time with two consecutive candidate observations and a 15-second switch interval. Live forwarded streams wait 60 seconds of lower measured latency before moving; a busy probe alone cannot terminate a healthy stream. LiteGauge reads existing loopback counters and Air-owned local snapshots, without another sampler, SSH process or speed-test traffic.
 
-“Check for Updates…” queries this product's GitHub Release on demand and offers an upgrade. No metrics are uploaded and no background update polling is added. Automatic-care policy and results stay local; “使用 iCloud 记住配置” in Settings is off by default, and when you turn it on only the protection list is copied to your own iCloud Drive.
+From 0.8.0, “Check for Updates…” reads the author's own private iCloud update channel on demand; other Macs do not have that channel, so download new versions from [GitHub Releases](https://github.com/zengtianli/LiteGauge/releases/latest). No metrics are uploaded and no background update polling is added. Automatic-care policy and results stay local; “使用 iCloud 记住配置” in Settings is off by default, and when you turn it on only the protection list is copied to your own iCloud Drive.
 
 [中文](README.md) | **English**
 
-A native macOS dual-Mac monitor: **56 points per Mac**, 116 points including the separator, plus three compact route columns. Version 0.7.1 reduces the total to **204 points**, preserving the existing resource layout and load-based colours.
+A native macOS dual-Mac monitor. By default the menu bar shows only the Mini group (CPU, memory and disk bars, Mini AI; **56 points**), then a 4-point gap and a UTC+8 second clock. The Air group and the clock each have a switch; the Air group appears left of Mini when on. Latency and speed for the direct, EasyTier and VPS routes are in the panel.
 
 The menu, panel, Settings and `litegauge link on|off` share one monitoring switch. `link status --json` exposes all three lanes, `selectedRoute`, `syncRoute` and freshness. Missing, stale, switched or reset counters stay unknown until a second valid sample.
 
@@ -18,11 +18,11 @@ Agents can use `litegauge resources status --json`: `air` and `mini` contain eac
 
 [Website and guide](https://litegauge.tianli.cyou) · [Download](https://github.com/zengtianli/LiteGauge/releases/latest) · [Report an issue](https://github.com/zengtianli/LiteGauge/issues)
 
-<img src="docs/media/menubar.png" width="408" alt="204-point sample menu bar: Air and Mini resources and AI, plus direct, EasyTier and VPS latency and speed in green, yellow and red">
+<img src="docs/media/menubar.png" width="474" alt="Sample menu bar: the Mini group with CPU, memory, disk and AI, plus the UTC+8 clock">
 
 <img src="docs/media/panel.png" width="360" alt="Sample panel: both Macs' resources and AI, plus direct, EasyTier and VPS latency and independently coloured incoming and outgoing rates">
 
-These are sample-value renders of the 0.7.1 app's own AppKit interface; the menu bar is shown at twice its actual width. The three route examples use 83/180/1570ms and 4.2MB/s, 320KB/s and 4.2KB/s to illustrate green, yellow and red. They are not measured rates or simultaneous traffic across three transports. The retained [24-second demo](docs/media/demo.mp4) is from 0.6.2 and shows its earlier connection layout with live resource sampling; it is not a recording of mouse interactions.
+These are offscreen sample-value renders of the 0.8.0 app's own AppKit interface (re-captured 2026-12-10); the menu bar is shown at twice its actual width. The three route examples use 83/180/1570ms and 4.2MB/s, 320KB/s and 4.2KB/s to illustrate green, yellow and red. They are not measured rates or simultaneous traffic across three transports. The [24-second demo](docs/media/demo.mp4) was re-recorded with 0.8.0 on 2026-12-09 and shows the same native interface with live resource sampling; peer, AI and route readings are labelled examples, and it is not a recording of mouse interactions.
 
 From 0.6.0, Air and Mini have fixed separate groups. Each shows CPU, memory and disk bars, and working/open main AI sessions for that Mac. There is no combined AI count. Either Mac can be unavailable without clearing the other's valid readings; incomplete coverage shows working/? for that Mac only. The order remains Air, Mini when running on Mini. Each resource changes colour with load; AI remains neutral. CPU turns yellow at 60% and red at 90%; memory follows system pressure; disk turns yellow above 90% used and red at 97%. Unknown resources are grey. Click for exact readings and per-Mac AI summaries.
 
@@ -34,7 +34,7 @@ From 0.6.0, Air and Mini have fixed separate groups. Each shows CPU, memory and 
 
 ## 0.8.0 (2026-12-07)
 
-In the Dock and ⌘Tab, quits with ⌘Q (switchable under Settings › Menu Bar); bilingual name “LiteGauge · 轻仪” and English / Chinese interface; the resource advice window lets you tick apps and quit, protect or unprotect them in one go, with undo; the Refresh shortcut can be turned off or changed; thresholds and wording update without a new build (`litegauge data`); update checks read the private iCloud channel. Screenshots and the menu bar description below are still from 0.7.1.
+In the Dock and ⌘Tab, quits with ⌘Q (switchable under Settings › Menu Bar); bilingual name “LiteGauge · 轻仪” and English / Chinese interface; the resource advice window lets you tick apps and quit, protect or unprotect them in one go, with undo; the Refresh shortcut can be turned off or changed; thresholds and wording update without a new build (`litegauge data`); update checks read the private iCloud channel. Screenshots and the demo video have been re-captured for 0.8.0.
 
 ## Download and install
 

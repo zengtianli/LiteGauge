@@ -32,8 +32,8 @@ manifest['panel'] = {
 manifest['menubar'] = {
     'version': manifest['panel']['version'], 'recorded_at': manifest['panel']['recorded_at'],
     'method': 'Production StatusRenderer rendered offscreen with the same explicit example model as panel.',
-    'width_points': 204, 'resource_width_points': 116,
-    'coverage': 'Original Air/Mini resource layout and load colours, plus compact direct/EasyTier/VPS latency and throughput; green/yellow/red quality values with a separate neutral route marker.',
+    'width_points': __import__('struct').unpack('>I', (root/'docs/media/menubar.png').read_bytes()[16:20])[0] // 2,
+    'coverage': 'Default menu bar since 2026-10-25: the Mini resource group (CPU, memory and disk bars, Mini AI) in load colours, a 4-point separator and the UTC+8 second clock. The Air group and the clock are separate switches; the three connection routes live in the panel, not the menu bar.',
     'sources_sha256': {key: value for key, value in manifest['panel']['sources_sha256'].items() if key in ['Sources/App.swift', 'Sources/PairLink.swift', 'Sources/Metrics.swift', 'scripts/capture/main.swift']},
     'image_sha256': hashlib.sha256((root/'docs/media/menubar.png').read_bytes()).hexdigest()
 }
