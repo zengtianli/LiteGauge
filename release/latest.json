@@ -1,22 +1,22 @@
 {
-  "version": "0.4.1",
-  "filename": "LiteGauge-0.4.1-arm64.zip",
-  "sha256": "783e576570d01d6270c6c07902857da54839e8b6f2a920fc7ad4e2420a2bf4d7",
-  "bytes": 1942638,
-  "download_url": "https://github.com/zengtianli/LiteGauge/releases/download/v0.4.1/LiteGauge-0.4.1-arm64.zip",
+  "version": "0.8.0",
+  "filename": "LiteGauge-0.8.0-arm64.zip",
+  "sha256": "c91b2a89ce3a4ca46ed39018fad75ca3b9899828f8ea5a1e69cbae4da75a7522",
+  "bytes": 2999438,
+  "download_url": "https://github.com/zengtianli/LiteGauge/releases/download/v0.8.0/LiteGauge-0.8.0-arm64.zip",
   "notarized": true,
   "minimum_macos": "14.0",
   "architecture": "arm64",
   "signing": "Developer ID Application with hardened runtime",
-  "notarization_id": "1f5dfad9-6831-4389-bed3-31aeefd85d63",
+  "notarization_id": "70aa7bf2-2136-4706-88ab-c9219a0c693e",
   "dmg": {
-    "filename": "LiteGauge-0.4.1-arm64.dmg",
-    "sha256": "007533f7ffe48adfa98fca93d648f3a716d890a2b4a0f27eca3afec235544fb9",
-    "bytes": 2318599,
-    "download_url": "https://github.com/zengtianli/LiteGauge/releases/download/v0.4.1/LiteGauge-0.4.1-arm64.dmg",
-    "notarization_id": "c270b341-e9f3-49bf-8773-c297c887e60a"
+    "filename": "LiteGauge-0.8.0-arm64.dmg",
+    "sha256": "97461e769ebfbe27534b723cba4683a5d3edf4798923ef7fbf1ef28d945ae045",
+    "bytes": 3495554,
+    "download_url": "https://github.com/zengtianli/LiteGauge/releases/download/v0.8.0/LiteGauge-0.8.0-arm64.dmg",
+    "notarization_id": "af628e13-b690-4ef1-adee-cc679939a8e5"
   },
-  "build": "8",
-  "source_commit": "dbd2d2e93ccce2c8c7da993a7fb5955eba477dbb",
-  "executable_sha256": "acc4e3379ffc65a453d630a0af9698e02f48f34ae3030dce782e97eed43e7e5f"
+  "build": "25",
+  "source_commit": "c39142f777cc87af5736e673fbe7a9dc6804615c",
+  "executable_sha256": "53ab2d93b47e7043a0ed6772bc4c04330b289098d9fdef13b9d30079c597cb71"
 }
