@@ -1,10 +1,11 @@
 {
-  "version": "0.6.2",
-  "recorded_at": "2026-10-09T17:54:08.316851+08:00",
+  "version": "0.8.0",
+  "recorded_at": "2026-12-09T17:59:19.313727+08:00",
   "method": "Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.",
-  "screenshots": "Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free. Same production renderer. Video local resources are live samples; peer, AI and link speeds are explicitly labelled example values.",
+  "screenshots": "Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.",
   "coverage": [
-    "164-point Air/Mini status indicator including direct/relay speed rows",
+    "204-point Air/Mini status indicator preserving the 116-point resource block and adding compact direct/EasyTier/VPS quality columns",
+    "Latency and independent throughput green/yellow/red levels",
     "CPU updates at 2-second cadence",
     "Memory pressure and swap",
     "Disk remaining capacity",
@@ -17,14 +18,17 @@
     "Actual automated restarts and their outcomes"
   ],
   "sources_sha256": {
-    "Sources/App.swift": "b45d75ee320fd077d7288bb6256206d54963df81b040b24b51ae654f83e45bf1",
-    "Sources/Metrics.swift": "8a37dd80a2cc222b7e5c1fdf1cab202e8eb668fa95b205730d2af3f28045a993",
-    "Sources/Diagnostics.swift": "e2071e86f6ec4ac1a4041f72859a486e1e33fdd09772d0b051017f650f280d9b",
-    "Sources/DiagnosticsUI.swift": "75394b8152be8100f5215f1cbfaba428a06a80ebc1e1a6dfa9fd5ca9b51b17a6",
-    "Sources/ResourceActions.swift": "fa33e2656bbebc55d02f82c10ed3fc29d035cc94459d46582de78295009daa24",
-    "Sources/ResourceCare.swift": "444868b155203c7d457efca6463b22b5f17b35ee90ed9b5666494e93ba002cd8",
-    "Sources/ResourceCareRuntime.swift": "f09c097d2bef9a36718fd82d6631a021e7a71bc538ca8cd5798a8fb96aeb36ff",
-    "Sources/BrowserRecovery.swift": "627171f0884d57c0a5f8f72c9af4576134af0cc30d5068e6e0d161a4a9a3f66e"
+    "Sources/App.swift": "8be53bb330e8c8cfcff69c1993b86fd04b5a997634c44bc3fb770c5f1bba17da",
+    "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
+    "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
+    "Sources/PanelUI.swift": "29b1c2878c6b3c89e67a47240e507e045272a9f42ff810bfa275758d398751d3",
+    "Sources/Diagnostics.swift": "3fa0b02afd03b768b5eced3532732f0d1d40a029ac710f03fb72ce834a840bcc",
+    "Sources/DiagnosticsUI.swift": "a1cb9b9b29f17ca50bb689d5442f7d73309bb4c841ffa8f47e435bfab67c2932",
+    "Sources/ResourceActions.swift": "07c83eb52290b01bb4c78e2a132d1cbb5a780dd35bf341b94832e83b688073ae",
+    "Sources/ResourceCare.swift": "b23a9071b9c037e46b22749f12e70d2b56208b403be250e54e40020cbd91dce6",
+    "Sources/ResourceCareRuntime.swift": "88896c0e137e15a9dd29fdfcab9f58cfdd532ef2e004b011a8479f267e575fa3",
+    "Sources/BrowserRecovery.swift": "e44f95a6c7e837743e5b4ad2b8d613011f4802538b97e4cdf8a155b508eccec5",
+    "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
   },
   "raw": "build/media/frames/",
   "samples": "build/media/samples.json",
@@ -45,9 +49,10 @@
       "topic": "Disk remaining capacity"
     }
   ],
+  "metadata_scope": "Top-level version/time and video coverage describe the retained video; panel and menubar below record the current screenshots independently.",
   "panel": {
     "version": "0.8.0",
-    "recorded_at": "2026-12-08T01:04:45.546053-08:00",
+    "recorded_at": "2026-12-10T00:38:36.208799-08:00",
     "method": "Complete production GaugePanelView rendered offscreen in a never-ordered AppKit window.",
     "coverage": "Production dual-Mac resource and AI panel, three direct/EasyTier/VPS routes with latency and independently coloured incoming/outgoing rates, budget switch and original actions; explicitly labelled example values.",
     "route_examples": {
@@ -69,21 +74,20 @@
       "Actual app opening or quit"
     ],
     "sources_sha256": {
-      "Sources/PanelUI.swift": "ca7cf365ee0dacc734db737d6acf9300e324de91e673130f8250c027ccfba092",
+      "Sources/PanelUI.swift": "29b1c2878c6b3c89e67a47240e507e045272a9f42ff810bfa275758d398751d3",
       "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
       "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
       "Sources/SessionSummaryUI.swift": "61e24a81eeff57350576cbea420533f7d1104a0ebf43cd6d2bbc9ae16c88bdd4",
       "Sources/SessionSummary.swift": "76943130abe3616880f5e0e486fc6ff77b636aaf057bb18f1c14183497214bc2",
       "Sources/MiniResources.swift": "7e9e89d062662b87383819df17815fd64a4bed99a4df696c281df352f6ed70fa",
-      "Sources/App.swift": "d8030bc48b7a41de7173277a74f5845e40f26d594723a5f6dd232343176235fa",
-      "scripts/capture/main.swift": "725cf7988a35eedd1094758120d32c76338141ffc0ef15b1a83049d3f529c634"
+      "Sources/App.swift": "8be53bb330e8c8cfcff69c1993b86fd04b5a997634c44bc3fb770c5f1bba17da",
+      "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
     },
-    "image_sha256": "4e1caf29637d9a7a54441db9eb8bdc978ae710ff4cb563fa26b54c149d1872cd"
+    "image_sha256": "5881183ca7754826c47e5bd3603804fe3eafe205c956656659e43f7e94966649"
   },
-  "metadata_scope": "Top-level version/time and video coverage describe the retained video; panel and menubar below record the current screenshots independently.",
   "menubar": {
     "version": "0.8.0",
-    "recorded_at": "2026-12-08T01:04:45.546053-08:00",
+    "recorded_at": "2026-12-10T00:38:36.208799-08:00",
     "method": "Production StatusRenderer rendered offscreen with the same explicit example model as panel.",
     "width_points": 204,
     "resource_width_points": 116,
@@ -91,20 +95,9 @@
     "sources_sha256": {
       "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
       "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
-      "Sources/App.swift": "d8030bc48b7a41de7173277a74f5845e40f26d594723a5f6dd232343176235fa",
-      "scripts/capture/main.swift": "725cf7988a35eedd1094758120d32c76338141ffc0ef15b1a83049d3f529c634"
-    },
-    "image_sha256": "a738b6c6117a73738a2ef0f880ef01d80befe1c51ec58a7833df24d08cb31248"
-  },
-  "diagnosis": {
-    "version": "0.8.0",
-    "recorded_at": "2026-12-08T01:14:02.137887-08:00",
-    "method": "Production diagnosis AppKit view rendered offscreen with deterministic sample values.",
-    "coverage": "One-click permitted browser closure and leave-closed advice; no real actions or synthetic clicks.",
-    "sources_sha256": {
-      "Sources/DiagnosticsUI.swift": "a1cb9b9b29f17ca50bb689d5442f7d73309bb4c841ffa8f47e435bfab67c2932",
-      "Sources/ResourceCare.swift": "9cc9d2884f8cdf1ce72cd44c139a9b78703411f01ae9a6405c6b0398e11627fa",
+      "Sources/App.swift": "8be53bb330e8c8cfcff69c1993b86fd04b5a997634c44bc3fb770c5f1bba17da",
       "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
-    }
+    },
+    "image_sha256": "3e51e1c790904f5436ddd23123d8b9b565cb4c7a6bb3d55a26c1e14699ea61b9"
   }
 }
