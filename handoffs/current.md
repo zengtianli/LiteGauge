@@ -6,7 +6,8 @@
 
 - 做了什么：`Sources/PowerInput.swift` 经 AppleSMC 读 `VD0R`（直流输入电压）、`ID0R`（电流），随原 2 秒采样；菜单栏 Mini 组右侧 32pt 一块，上行 `DC 32W`、下行 `12.48V`，12 V 轨 <12.0 黄、<11.5 红。开关「菜单栏显示供电电压」默认开（菜单、设置、`litegauge menubar power on|off`）；`litegauge status --json` 多出 `power`。
 - 验证：核心 411 项通过（新增 5 项，含本机实时读数）；`--ui-self-test` ok；装到 /Applications，运行实例 PID 62446 是 0.8.1 (26)，可执行文件哈希与构建一致；实机截图菜单栏显示 `DC 32W / 12.48V` 绿色；`scripts/promise.py` 4 项对上（Air 连不上，只核了本机）。
-- 没做：`scripts/package-release.sh` 缺 `CODE_SIGN_IDENTITY` 没跑成，没出签名公证包；`chapter l10n check` 为 retest（只因截图输入变了，字符串齐全），截图没重拍；Air 没装；公开仓没推、没发版。
+- 签名公证：`CODE_SIGN_IDENTITY="Developer ID Application: tianli Zeng (B9LJH93LA4)" bash scripts/package-release.sh`（notary 用环境里的 ASC_KEY_ID/ASC_ISSUER_ID），App 与 DMG 均 accepted 并装订，产物在 `build/release/`；公证后的构建已重装，`spctl` 认 Notarized Developer ID，运行 PID 73880。
+- 没做：`chapter l10n check` 为 retest（只因截图输入变了，字符串齐全），截图没重拍；Air 没装；公开仓没推、没发版。
 - 局限：菜单栏 2 秒刷新一次，抓不到断电那一瞬间的电压；实测这块降压板稳压很硬（30 秒内 2.1–3.1 A，电压 12.483–12.489 V），断电是突然掉没，不是慢慢降。
 
 ## 2026-12-07 · 取消归档，在 Air 上重建，0.8.0 (25) 已装机
