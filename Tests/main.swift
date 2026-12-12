@@ -32,6 +32,18 @@ check(refreshed.disk!.sampledAt > second.disk!.sampledAt, "manual refresh bypass
 sampler.resetCPU()
 check(sampler.sample().cpuPercent == nil, "wake resets CPU baseline")
 
+// DC input (2026-12-13): 12 V main rail graded, laptop adapter input neutral; live SMC read where the Mac has DC input.
+check([12.49, 12.0, 11.99, 11.5, 11.49, 20.0, 5.0].map { PowerInputThresholds.level(volts: $0) }
+      == [.normal, .normal, .warning, .warning, .critical, nil, nil], "DC input levels")
+check(PowerInputFormat.volts(PowerInputReading(volts: 12.486, amps: 2.5)) == "12.49V"
+      && PowerInputFormat.watts(PowerInputReading(volts: 12.0, amps: 2.5)) == "30W"
+      && PowerInputFormat.watts(PowerInputReading(volts: 12.0, amps: nil)) == "—W", "DC input format")
+check(SMCPowerReader.key("VD0R") == 0x56443052, "SMC key packing")
+if let live = SMCPowerReader()?.read() {
+    check(live.volts > 1 && live.volts < 30 && (live.amps ?? 0) >= 0, "live DC input plausible")
+    check(MetricsSampler().sample().power != nil, "sampler carries DC input")
+}
+
 // Shared classification: the panel colours and the CLI JSON read the same enums and thresholds.
 check([Int32(1), 2, 4, 0, 3].map { PressureLevel(kernelLevel: $0) } == [.normal, .elevated, .critical, .unknown, .unknown], "kernel pressure levels")
 check(PressureLevel(kernelLevel: nil) == .unknown, "unreadable pressure is unknown")

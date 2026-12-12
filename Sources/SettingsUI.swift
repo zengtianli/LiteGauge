@@ -8,7 +8,7 @@ final class CareSettings: NSObject {
     private let totalBytes: UInt64
     private let usedBytes: () -> UInt64?
     private let autoSwitch = NSSwitch(), closeSwitch = NSSwitch(), recoverySwitch = NSSwitch(), linkSwitch = NSSwitch()
-    private let clockSwitch = NSSwitch(), airSwitch = NSSwitch(), miniSwitch = NSSwitch(), dockSwitch = NSSwitch()
+    private let clockSwitch = NSSwitch(), airSwitch = NSSwitch(), miniSwitch = NSSwitch(), powerSwitch = NSSwitch(), dockSwitch = NSSwitch()
     private let budgetPopup = NSPopUpButton(), idlePopup = NSPopUpButton()
     private let autoDetail = AppLifecycleUI.detailLabel(), budgetDetail = AppLifecycleUI.detailLabel()
     private let protectedDetail = AppLifecycleUI.detailLabel()
@@ -25,6 +25,8 @@ final class CareSettings: NSObject {
     func setAirForTest(_ on: Bool) { airSwitch.state = on ? .on : .off; changed(airSwitch) }
     var miniOn: Bool { miniSwitch.state == .on }
     func setMiniForTest(_ on: Bool) { miniSwitch.state = on ? .on : .off; changed(miniSwitch) }
+    var powerOn: Bool { powerSwitch.state == .on }
+    func setPowerForTest(_ on: Bool) { powerSwitch.state = on ? .on : .off; changed(powerSwitch) }
     var dockOn: Bool { dockSwitch.state == .on }
     func setDockForTest(_ on: Bool) { dockSwitch.state = on ? .on : .off; changed(dockSwitch) }
     var dependentsEnabled: [Bool] { [budgetPopup.isEnabled, closeSwitch.isEnabled, idlePopup.isEnabled] }
@@ -38,7 +40,7 @@ final class CareSettings: NSObject {
          usedBytes: @escaping () -> UInt64? = { MetricsSampler().sample().memory?.usedBytes }) {
         self.store = store; self.totalBytes = totalBytes; self.usedBytes = usedBytes
         super.init()
-        for control in [autoSwitch, closeSwitch, recoverySwitch, linkSwitch, clockSwitch, airSwitch, miniSwitch, dockSwitch, budgetPopup, idlePopup] as [NSControl] {
+        for control in [autoSwitch, closeSwitch, recoverySwitch, linkSwitch, clockSwitch, airSwitch, miniSwitch, powerSwitch, dockSwitch, budgetPopup, idlePopup] as [NSControl] {
             control.target = self; control.action = #selector(changed(_:))
         }
         for popup in [budgetPopup, idlePopup] { popup.widthAnchor.constraint(equalToConstant: 150).isActive = true }
@@ -53,6 +55,7 @@ final class CareSettings: NSObject {
                 AppLifecycleUI.row(String(localized: "显示东八区时间"), detail: AppLifecycleUI.detailLabel(String(localized: "Mini 资源右侧显示 UTC+8 的日期和时间，大小同系统时钟。")), accessory: clockSwitch),
                 AppLifecycleUI.row(String(localized: "显示 Air"), detail: AppLifecycleUI.detailLabel(String(localized: "在 Mini 左侧加上 Air 的 CPU、内存、磁盘和 AI。")), accessory: airSwitch),
                 AppLifecycleUI.row(String(localized: "显示 Mini"), detail: AppLifecycleUI.detailLabel(String(localized: "Mini 的 CPU、内存、磁盘和 AI。三项都关时仍留 Mini 一组，菜单栏图标不会消失。")), accessory: miniSwitch),
+                AppLifecycleUI.row(String(localized: "显示供电电压"), detail: AppLifecycleUI.detailLabel(String(localized: "本机主板的直流输入电压和功率，每 2 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。")), accessory: powerSwitch),
                 AppLifecycleUI.row(String(localized: "在程序坞显示"), detail: AppLifecycleUI.detailLabel(String(localized: "轻仪出现在程序坞和 ⌘Tab，⌘Q 退出。关掉后只留菜单栏图标，开着窗口时临时出现。")), accessory: dockSwitch)
             ]),
             AppLifecycleUI.group(String(localized: "两机连接"), rows: [
@@ -86,6 +89,7 @@ final class CareSettings: NSObject {
         clockSwitch.state = policy.showsMenuBarClock ? .on : .off
         airSwitch.state = policy.showsMenuBarAir ? .on : .off
         miniSwitch.state = policy.showsMenuBarMini ? .on : .off
+        powerSwitch.state = policy.showsMenuBarPower ? .on : .off
         dockSwitch.state = policy.showsDockIcon ? .on : .off
         budgetPopup.isEnabled = on; closeSwitch.isEnabled = on; idlePopup.isEnabled = on && policy.closesAppsAutomatically
         let extra = policy.protection.rules.filter { $0.source == "user" }.map(\.pattern)
@@ -125,6 +129,7 @@ final class CareSettings: NSObject {
             case clockSwitch: try store.setMenuBarClock(clockSwitch.state == .on)
             case airSwitch: try store.setMenuBarAir(airSwitch.state == .on)
             case miniSwitch: try store.setMenuBarMini(miniSwitch.state == .on)
+            case powerSwitch: try store.setMenuBarPower(powerSwitch.state == .on)
             case dockSwitch: try store.setDockIcon(dockSwitch.state == .on)
             case budgetPopup: if let bytes = budgetPopup.selectedItem?.representedObject as? NSNumber { try store.setBudget(bytes.uint64Value) }
             case idlePopup: if let minutes = idlePopup.selectedItem?.representedObject as? NSNumber { try store.setIdleMinutes(minutes.doubleValue) }

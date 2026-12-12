@@ -190,11 +190,13 @@ struct MetricsSnapshot: Encodable {
     let disk: DiskReading?
     let errors: [String]
     var link: PairLinkReading? = nil
+    /// Main-board DC input (SMC VD0R/ID0R); nil when this Mac reports none (laptop on battery, key missing).
+    var power: PowerInputReading? = nil
 
     var ok: Bool { errors.isEmpty }
     var cpuLevel: MetricLevel? { cpuPercent.flatMap { MetricThresholds.cpuLevel(usedPercent: $0) } }
 
-    private enum Keys: String, CodingKey { case ok, sampledAt, cpuPercent, cpuLevel, memory, disk, errors, errorCodes, link }
+    private enum Keys: String, CodingKey { case ok, sampledAt, cpuPercent, cpuLevel, memory, disk, errors, errorCodes, link, power }
 
     // Missing readings are written as null, so every key is always present.
     func encode(to encoder: Encoder) throws {
@@ -208,6 +210,7 @@ struct MetricsSnapshot: Encodable {
         try c.encode(errors, forKey: .errors)
         try c.encode(errors.map { MetricError(label: $0)?.rawValue ?? "unknown" }, forKey: .errorCodes)
         try c.encodeIfPresent(link, forKey: .link)
+        try c.encode(power, forKey: .power)
     }
 }
 
@@ -229,6 +232,7 @@ final class MetricsSampler {
     private var lastDiskRead: TimeInterval = -.infinity
     private var diskError: String?
     private var linkSampler: PairLinkSampler?
+    private lazy var powerReader = SMCPowerReader()
     /// CPU/memory cadence of the running App (and `watch`'s default); disk capacity is cached for `diskInterval`.
     static let sampleInterval: TimeInterval = 2
     static let diskInterval: TimeInterval = 60
@@ -254,6 +258,7 @@ final class MetricsSampler {
         }
         if let diskError { errors.append(diskError) }
         var snapshot = MetricsSnapshot(sampledAt: now, cpuPercent: cpu, memory: memory, disk: cachedDisk, errors: errors)
+        snapshot.power = powerReader?.read()
         if includeLink {
             if linkSampler == nil { linkSampler = PairLinkSampler() }
             snapshot.link = linkSampler?.sample()

@@ -4818,6 +4818,22 @@
         }
       }
     },
+    "显示供电电压": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示供电电压"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show power input"
+          }
+        }
+      }
+    },
     "显示直连、EasyTier、VPS 的响应延迟与收发速率。原连接服务自动选择最低延迟路线；新连接与同步当前路线分别显示。": {
       "localizations": {
         "zh-Hans": {
@@ -5106,6 +5122,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "This Mac"
+          }
+        }
+      }
+    },
+    "本机主板的直流输入电压和功率，每 2 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机主板的直流输入电压和功率，每 2 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac's logic-board DC input voltage and power, updated every 2 seconds. The Mini normally holds about 12.5 V; below 12 V turns yellow, below 11.5 V red. Hidden on Macs with no DC input."
           }
         }
       }
@@ -6875,6 +6907,22 @@
         }
       }
     },
+    "菜单栏显示供电电压": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏显示供电电压"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Power Input in Menu Bar"
+          }
+        }
+      }
+    },
     "菜单栏设置读写失败": {
       "localizations": {
         "zh-Hans": {
@@ -7763,6 +7811,22 @@
         }
       }
     },
+    "，供电电压": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "，供电电压"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", power input "
+          }
+        }
+      }
+    },
     "，另有 %lld 个收到结束信号后仍在运行，未追加处理。": {
       "extractionState": "manual",
       "localizations": {
@@ -7842,6 +7906,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "; UTC+8 "
+          }
+        }
+      }
+    },
+    "；供电 ": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "；供电 "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; Power in "
           }
         }
       }

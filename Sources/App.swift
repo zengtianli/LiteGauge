@@ -34,9 +34,23 @@ enum StatusRenderer {
     /// Default layout (Mini + clock); the live width follows the switches through size(for:).
     static let size = NSSize(width: resourceWidth + 4 + clockWidth, height: 18)
     static func size(for values: Values) -> NSSize {
-        let groups = CGFloat([values.air, values.mini].compactMap { $0 }.count)
-        let resources = groups == 0 ? 0 : groups * (resourceWidth + 4) - 4
-        return NSSize(width: resources + (values.clock == nil ? 0 : (groups == 0 ? 0 : 4) + clockWidth), height: 18)
+        // Shown blocks left to right (Air, Mini, DC input, clock), 4 pt apart.
+        var widths = [values.air, values.mini].compactMap { $0 }.map { _ in resourceWidth }
+        if values.power != nil { widths.append(powerWidth) }
+        if values.clock != nil { widths.append(clockWidth) }
+        return NSSize(width: widths.reduce(0, +) + CGFloat(max(0, widths.count - 1)) * 4, height: 18)
+    }
+    /// 2026-12-13 DC input block: 5.5 pt "DC 31W" over 9 pt "12.49V", same rows as a resource group.
+    static let powerWidth: CGFloat = 32
+    struct Power: Equatable {
+        let voltsText: String
+        let wattsText: String
+        let level: MetricLevel?
+        init(_ reading: PowerInputReading) {
+            voltsText = PowerInputFormat.volts(reading)
+            wattsText = "DC " + PowerInputFormat.watts(reading)
+            level = reading.level
+        }
     }
     private static let labelFont = NSFont.systemFont(ofSize: 5.5, weight: .medium)
     private static let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .medium)
@@ -68,14 +82,16 @@ enum StatusRenderer {
         let air: Group?
         let mini: Group?
         let clock: String?
+        let power: Power?
         let dark: Bool
         var ratio: String { mini?.ratio ?? air?.ratio ?? "—" }
         /// air nil = Air group hidden; showsMini false = Mini group hidden; showsClock false = no clock.
         /// With everything switched off the Mini group stays, so the status item never disappears.
         init(air: MiniResources? = nil, mini: MiniResources, showsMini: Bool = true, sessions: SessionSummary, dark: Bool,
-             showsClock: Bool = true, now: Date = Date()) {
+             showsClock: Bool = true, power: PowerInputReading? = nil, now: Date = Date()) {
             self.air = air.map { Group(resources: $0, sessions: sessions.forHost("air")) }
-            let keepMini = showsMini || (air == nil && !showsClock)
+            self.power = power.map(Power.init)
+            let keepMini = showsMini || (air == nil && !showsClock && power == nil)
             self.mini = keepMini ? Group(resources: mini, sessions: sessions.forHost("mini")) : nil
             clock = showsClock ? StatusRenderer.clockText(now) : nil
             self.dark = dark
@@ -191,8 +207,16 @@ enum StatusRenderer {
             group(item.0, name: item.1, x: x)
             x += resourceWidth + 4
         }
+        if let power = values.power {
+            if !shown.isEmpty { divider(at: x) }
+            let center = x + powerWidth / 2
+            centeredText(power.wattsText, font: labelFont, baseline: 11.8, center: center, width: powerWidth, color: neutral)
+            centeredText(power.voltsText, font: valueFont, baseline: 1.5, center: center, width: powerWidth,
+                         color: color(power.level, dark: values.dark))
+            x += powerWidth + 4
+        }
         guard let clock = values.clock else { return }
-        if !shown.isEmpty { divider(at: x) }
+        if !shown.isEmpty || values.power != nil { divider(at: x) }
         let clockX = x
         centeredText(clockTag, font: clockTagFont, baseline: 5.5, center: clockX + clockTagWidth / 2,
                      width: clockTagWidth, color: neutral.withAlphaComponent(0.6))
@@ -266,7 +290,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var showsClock = true
     private var showsAir = false
     private var showsMini = true
+    private var showsPower = true
     private var miniItem: NSMenuItem?
+    private var powerItem: NSMenuItem?
     private var careSettings: CareSettings?
     private var quitAfterCare = false
 
@@ -341,6 +367,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         air.target = self; airItem = air; menu.addItem(air)
         let miniToggle = NSMenuItem(title: String(localized: "菜单栏显示 Mini"), action: #selector(toggleMenuBarMini), keyEquivalent: "")
         miniToggle.target = self; miniItem = miniToggle; menu.addItem(miniToggle)
+        let powerToggle = NSMenuItem(title: String(localized: "菜单栏显示供电电压"), action: #selector(toggleMenuBarPower), keyEquivalent: "")
+        powerToggle.target = self; powerItem = powerToggle; menu.addItem(powerToggle)
         let dock = NSMenuItem(title: String(localized: "在程序坞显示"), action: #selector(toggleDockIcon), keyEquivalent: "")
         dock.target = self; dockItem = dock; menu.addItem(dock)
         let careStatus = NSMenuItem(title: String(localized: "超预算自动处理已关闭"), action: nil, keyEquivalent: "")
@@ -373,6 +401,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         linkItem?.state = linkOn ? .on : .off; summary.setLinkEnabled(linkOn)
         showsClock = policy?.showsMenuBarClock ?? true; showsAir = policy?.showsMenuBarAir ?? false
         showsMini = policy?.showsMenuBarMini ?? true
+        showsPower = policy?.showsMenuBarPower ?? true; powerItem?.state = showsPower ? .on : .off
         clockItem?.state = showsClock ? .on : .off; airItem?.state = showsAir ? .on : .off; miniItem?.state = showsMini ? .on : .off
         dockItem?.state = (policy?.showsDockIcon ?? true) ? .on : .off
         summary.setMenuBar(clock: showsClock, air: showsAir, mini: showsMini)
@@ -433,14 +462,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let policy = try? CareStore().policy()
         let linkOn = policy?.monitorsLinkSpeeds ?? false
         let clockOn = policy?.showsMenuBarClock ?? true, airOn = policy?.showsMenuBarAir ?? false
-        let miniOn = policy?.showsMenuBarMini ?? true
+        let miniOn = policy?.showsMenuBarMini ?? true, powerOn = policy?.showsMenuBarPower ?? true
         var snapshot = sampler.sample(forceDisk: forceDisk, includeLink: linkOn)
         if !linkOn { snapshot.link = PairLinkReading(state: "paused") }
         let sessions = SessionSummary.read()
         let peer = MiniResources.read(host: localRole == "air" ? "mini" : "air")
         DispatchQueue.main.async { [weak self] in
             self?.latestPeer = peer
-            self?.showsClock = clockOn; self?.showsAir = airOn; self?.showsMini = miniOn
+            self?.showsClock = clockOn; self?.showsAir = airOn; self?.showsMini = miniOn; self?.showsPower = powerOn
             self?.apply(snapshot, sessions: sessions)
         }
     }
@@ -453,7 +482,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let now = Date()
         let values = StatusRenderer.Values(air: air, mini: mini, showsMini: showsMini, sessions: latestSessions,
                                           dark: StatusRenderer.isDark(button?.effectiveAppearance ?? NSApp.effectiveAppearance),
-                                          showsClock: showsClock, now: now)
+                                          showsClock: showsClock, power: showsPower ? latest?.power : nil, now: now)
         if values != lastImageValues {
             lastImageValues = values
             statusItem?.length = StatusRenderer.size(for: values).width
@@ -466,7 +495,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
                 + String(localized: " · 内存 ") + MetricFormat.percent(resource.memoryPercent)
                 + String(localized: " · 磁盘已用 ") + MetricFormat.percent(resource.diskUsedPercent)
                 + " · AI " + latestSessions.forHost(name.lowercased()).menuBarRatio
-        }.joined(separator: "；") + (showsClock ? String(localized: "；东八区 ") + StatusRenderer.clockText(now) : "")
+        }.joined(separator: "；") + (values.power.map { String(localized: "；供电 ") + "\($0.voltsText) \($0.wattsText.dropFirst(3))" } ?? "")
+            + (showsClock ? String(localized: "；东八区 ") + StatusRenderer.clockText(now) : "")
         if title != lastTitle {
             lastTitle = title
             button?.toolTip = String(localized: "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n") + title
@@ -513,6 +543,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     }
     @objc private func toggleMenuBarAir() {
         try? CareStore().setMenuBarAir(!showsAir)
+        refreshCarePresentation(); requestSample(forceDisk: false)
+    }
+    @objc private func toggleMenuBarPower() {
+        try? CareStore().setMenuBarPower(!showsPower)
         refreshCarePresentation(); requestSample(forceDisk: false)
     }
     @objc private func toggleMenuBarMini() {

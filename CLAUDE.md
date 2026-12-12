@@ -1,5 +1,7 @@
 # LiteGauge · 极简菜单栏监控
 
+2026-12-13 本人：菜单栏加供电电压一块（32pt，排在资源组和时钟之间，上行 `DC 31W`、下行 `12.49V`）。`Sources/PowerInput.swift` 经 AppleSMC 读主板直流输入 `VD0R`/`ID0R`（不要 root），随 MetricsSampler 原 2 秒采样，不另起定时器；12 V 轨低于 12.0 V 黄、低于 11.5 V 红，9–14 V 以外（笔记本适配器）不分级，低于 1 V 整块不显示。开关 `CarePolicy.menuBarPowerEnabled` 默认开，菜单勾选、设置「菜单栏」组、`litegauge menubar power on|off` 同源；弹出面板没加这个开关。
+
 2026-12-08 本人：菜单栏 Air、Mini 两组各自开关。新增 `CarePolicy.menuBarMiniEnabled`（默认开），菜单勾选、面板开关、设置窗口「菜单栏」组与 `litegauge menubar mini on|off` 同源；绘制按显示的组从左排（Air、Mini、时钟），三项都关时保留 Mini 一组。下一段「只留 Mini 一组」里 Mini 不可关的部分以本段为准。
 
 2026-10-25 本人改定菜单栏：只留 Mini 一组资源（56pt：CPU、内存条、磁盘条、Mini AI）＋4pt 分隔＋东八区第二时钟（本人双时区：小字 `UTC+8` 加 13pt 单行 `Mon Oct 26 9:44 AM`，大小格式对齐系统时钟，固定 Asia/Shanghai，宽度按最宽星期×月份固定）；三路线不再上菜单栏，仍在弹出面板。2026-10-26 加两个显示开关：东八区时间（默认开）、Air 组（默认关，开后排在 Mini 左侧，宽度随开关变），存 `CarePolicy.menuBarClockEnabled/menuBarAirEnabled`，菜单勾选、设置窗口「菜单栏」组与 `litegauge menubar clock|air on|off` 同源。时钟随原 2 秒采样刷新，不另起定时器。下文 116/204pt 菜单栏描述为历史。
