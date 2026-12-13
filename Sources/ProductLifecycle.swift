@@ -65,9 +65,18 @@ enum ProductLifecycle {
     }
 
     static func makeConfiguration(store: CareStore) -> AppConfiguration {
-        AppConfiguration(productID: AppIdentity.bundleID, defaultsKeys: RefreshShortcut.keys,
+        AppConfiguration(productID: AppIdentity.bundleID, defaultsKeys: RefreshShortcut.keys + MenuBarHotKey.portableKeys,
                          files: [AppConfigurationFile(url: store.directory.appendingPathComponent(policyFile), keys: portableKeys, validateValue: validate)],
-                         defaults: defaults(), validateDefault: RefreshShortcut.validate)
+                         defaults: defaults(), validateDefault: { key, value in
+                             // The panel's global shortcut (⌃⌥L by default): "" means cleared, otherwise a usable chord.
+                             if key == MenuBarHotKey.bindingKey {
+                                 guard let text = value as? String, text.isEmpty || MenuBarHotKey.Chord(text)?.isUsable == true else {
+                                     throw AppUpdateError("打开面板的快捷键须是 ⌘、⌃ 或 ⌥ 加字母、数字或 F 键，或留空表示不设。")
+                                 }
+                                 return
+                             }
+                             try RefreshShortcut.validate(key, value)
+                         })
     }
 
     /// Both portable fields are lists of bundle-id patterns. Anything else would make the whole policy unreadable, so it

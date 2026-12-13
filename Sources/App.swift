@@ -295,6 +295,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var powerItem: NSMenuItem?
     private var careSettings: CareSettings?
     private var quitAfterCare = false
+    /// The last minute of DC input, kept on disk for after a power cut. Touched on the sampler queue only.
+    private var blackBox: PowerBlackBox?
+    private var powerWindow: PowerDiagnosisWindowController?
 
     init(benchmark: String?) { self.benchmark = benchmark }
 
@@ -344,8 +347,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             automaticCare = care; care.start()
         }
         startObservingSleep()
+        if benchmark == nil {
+            queue.async { [weak self] in
+                PowerJournalStore().recordLaunch()
+                self?.blackBox = PowerBlackBox()
+            }
+            refreshPowerDiagnosis()
+            // ⌃⌥L opens or closes the panel from anywhere (本人 2026-12-13：“加一个菜单栏打开的快捷键，我不用鼠标过去点击”).
+            // The shared row in Settings records another chord or clears it.
+            MenuBarHotKey.install(default: "⌃⌥L", defaults: ProductLifecycle.defaults()) { [weak self] in self?.togglePanelFromKeyboard() }
+        }
         requestSample(forceDisk: true)
         startTimer()
+    }
+
+    private func togglePanelFromKeyboard() {
+        if !popover.isShown { NSApp.activate(ignoringOtherApps: true) }
+        togglePanel()
+    }
+
+    /// Reads wtmp, the journal, PowerLog and panic reports off the main thread; the panel and the window show the result.
+    private func refreshPowerDiagnosis() {
+        queue.async { [weak self] in
+            let diagnosis = PowerDiagnostics.read()
+            DispatchQueue.main.async {
+                self?.summary.setPower(diagnosis: diagnosis)
+                self?.powerWindow?.show(diagnosis)
+            }
+        }
+    }
+
+    @objc private func openPowerDiagnosis() {
+        if popover.isShown { popover.performClose(nil) }
+        if powerWindow == nil {
+            let window = PowerDiagnosisWindowController()
+            window.refreshRequested = { [weak self] in self?.refreshPowerDiagnosis() }
+            window.closed = { DockPresence.shared.update() }
+            powerWindow = window
+        }
+        powerWindow?.present()
+        DockPresence.shared.update()
     }
 
     private func buildMenu() {
@@ -369,6 +410,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         miniToggle.target = self; miniItem = miniToggle; menu.addItem(miniToggle)
         let powerToggle = NSMenuItem(title: String(localized: "菜单栏显示供电电压"), action: #selector(toggleMenuBarPower), keyEquivalent: "")
         powerToggle.target = self; powerItem = powerToggle; menu.addItem(powerToggle)
+        let powerCuts = NSMenuItem(title: String(localized: "断电诊断…"), action: #selector(openPowerDiagnosis), keyEquivalent: "")
+        powerCuts.target = self; menu.addItem(powerCuts)
         let dock = NSMenuItem(title: String(localized: "在程序坞显示"), action: #selector(toggleDockIcon), keyEquivalent: "")
         dock.target = self; dockItem = dock; menu.addItem(dock)
         let careStatus = NSMenuItem(title: String(localized: "超预算自动处理已关闭"), action: nil, keyEquivalent: "")
@@ -464,6 +507,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let clockOn = policy?.showsMenuBarClock ?? true, airOn = policy?.showsMenuBarAir ?? false
         let miniOn = policy?.showsMenuBarMini ?? true, powerOn = policy?.showsMenuBarPower ?? true
         var snapshot = sampler.sample(forceDisk: forceDisk, includeLink: linkOn)
+        blackBox?.record(snapshot.power)
         if !linkOn { snapshot.link = PairLinkReading(state: "paused") }
         let sessions = SessionSummary.read()
         let peer = MiniResources.read(host: localRole == "air" ? "mini" : "air")
@@ -528,6 +572,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         refreshCarePresentation()
         if let latest { summary.update(latest) }
         summary.updateSessions()
+        if GaugePanelView.showsPower { refreshPowerDiagnosis() }
         requestSample(forceDisk: true)
     }
 
@@ -694,6 +739,7 @@ func renderSnapshot(to path: String) throws {
     let delegate = AppDelegate(benchmark: nil)
     let panel = delegate.preparePanelForSnapshot()
     panel.update(sampler.sample(includeLink: linkOn)); panel.updateSessions()
+    if GaugePanelView.showsPower { panel.setPower(diagnosis: PowerDiagnostics.read()) }
     try PanelSnapshotRenderer.save(panel, to: URL(fileURLWithPath: path))
 }
 
@@ -805,7 +851,7 @@ extension AppDelegate {
         checks["partial_keeps_known_without_false_total"] = summary.sessions.displayedText.contains(String(localized: "已核 5")) && summary.sessions.displayedText.contains("Mini")
             && summary.sessions.value.forHost("air").mainSessions == nil && summary.sessions.value.forHost("mini").mainSessions == 5
         checks["full_container_and_actions"] = summary.material == .popover && popover.contentSize == GaugePanelView.size
-            && summary.buttons.count == 7 && summary.keyControls.count == 13 && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
+            && summary.buttons.count == 7 + (GaugePanelView.showsPower ? 1 : 0) && summary.keyControls.count == 13 + (GaugePanelView.showsPower ? 1 : 0) && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
         checks["primary_button_available_and_emphasized"] = summary.sessions.button.isEnabled == (SessionNavigation.availability() == nil) && summary.sessions.button.prominent
         summary.sessions.button.isEnabled = false
         checks["primary_button_disabled_renders"] = png(summary, "native-ui-primary-disabled.png") > 1000
@@ -1198,6 +1244,17 @@ extension AppDelegate {
         checks["find.diagnosis_rows"] = !found.isEmpty
         checks["dock.policy"] = DockPresence.policy(dockOn: true, windowOpen: false) == .regular
             && DockPresence.policy(dockOn: false, windowOpen: true) == .regular && DockPresence.policy(dockOn: false, windowOpen: false) == .accessory
+        // 断电诊断 (2026-12-13): the window shows the full report, the panel block the counts and verdict, both from one read.
+        let power = PowerDiagnostics.read(store: PowerJournalStore(directory: outDir.appendingPathComponent("power", isDirectory: true)))
+        let powerWindow = PowerDiagnosisWindowController(); powerWindow.show(power)
+        checks["power.window_report"] = (powerWindow.window?.contentView?.subviews.compactMap { ($0 as? NSScrollView)?.documentView as? NSTextView }.first?.string ?? "")
+            .contains(power.verdict)
+        powerWindow.close()
+        let powerPanel = GaugePanelView(frame: .zero); powerPanel.setPower(diagnosis: power)
+        checks["power.panel_block"] = !GaugePanelView.showsPower
+            || (powerPanel.powerCounts.stringValue.contains(power.countsLine) && powerPanel.powerVerdict.stringValue.hasPrefix(power.verdict)
+                && powerPanel.buttons[String(localized: "断电诊断…")] != nil && powerPanel.keyControls.contains { $0 === powerPanel.buttons[String(localized: "断电诊断…")] })
+        checks["power.menu_action"] = menu.items.contains { $0.title == String(localized: "断电诊断…") && $0.action != nil }
 
         // Settings window: the same construction as the menu action, offscreen, against a throwaway policy store.
         let scratch = CareStore(directory: outDir.appendingPathComponent("settings-policy", isDirectory: true))

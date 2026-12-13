@@ -192,6 +192,11 @@ case .menubar(let item, let on, let json):
                                + String(localized: "；程序坞") + (policy.showsDockIcon ? String(localized: "显示") : String(localized: "隐藏")) + "\n") }
         exit(0)
     } catch { fail(String(localized: "菜单栏设置读写失败"), code: 1) }
+case .power(let json):
+    let diagnosis = PowerDiagnostics.read()
+    if json { try writeResult(diagnosis, ok: true, code: "power", message: diagnosis.verdict) }
+    else { CLIOutput.write(diagnosis.lines(limit: 30).joined(separator: "\n") + "\n") }
+    exit(0)
 case .sessions(let json, let open, let dryRun):
     if open {
         var finished = false, succeeded = false

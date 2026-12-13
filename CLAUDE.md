@@ -1,5 +1,7 @@
 # LiteGauge · 极简菜单栏监控
 
+2026-12-13 本人（0.8.2）：断电原因、次数显示出来并诊断。`Sources/PowerEvents.swift`：wtmp 里前面没有 shutdown 记录的 boot 记作一次断电；原因码取内核 `kern.shutdownreason`（启动时记进 support 目录 `power-journal.json`，内核只留最近一次）、PowerLog `DeviceBootReasons`；负载取 PowerLog SMC PSTR（约 20 分钟一采）；黑匣子 `power-blackbox.json` 由原 2 秒采样每 5 次 fsync 落盘，不另起定时器。面板「供电与断电」块只在无电池的 Mac 显示（面板高 +150pt），`断电诊断…` 窗口在 `PowerEventsUI.swift`，`litegauge power status [--json]` 同源。全局快捷键 ⌃⌥L 开关面板，用共享 `MenuBarHotKey`（设置里可重录），这是本人点名要的，下文“不添加全局快捷键”以此为准。
+
 2026-12-13 本人：菜单栏加供电电压一块（32pt，排在资源组和时钟之间，上行 `DC 31W`、下行 `12.49V`）。`Sources/PowerInput.swift` 经 AppleSMC 读主板直流输入 `VD0R`/`ID0R`（不要 root），随 MetricsSampler 原 2 秒采样，不另起定时器；12 V 轨低于 12.0 V 黄、低于 11.5 V 红，9–14 V 以外（笔记本适配器）不分级，低于 1 V 整块不显示。开关 `CarePolicy.menuBarPowerEnabled` 默认开，菜单勾选、设置「菜单栏」组、`litegauge menubar power on|off` 同源；弹出面板没加这个开关。
 
 2026-12-08 本人：菜单栏 Air、Mini 两组各自开关。新增 `CarePolicy.menuBarMiniEnabled`（默认开），菜单勾选、面板开关、设置窗口「菜单栏」组与 `litegauge menubar mini on|off` 同源；绘制按显示的组从左排（Air、Mini、时钟），三项都关时保留 Mini 一组。下一段「只留 Mini 一组」里 Mini 不可关的部分以本段为准。

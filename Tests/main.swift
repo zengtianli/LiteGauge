@@ -44,6 +44,54 @@ if let live = SMCPowerReader()?.read() {
     check(MetricsSampler().sample().power != nil, "sampler carries DC input")
 }
 
+// Power cuts (2026-12-13): a cut is a boot with no shutdown record before it; the cause comes from the power
+// controller's codes (kernel now, the App's journal for earlier boots, PowerLog for a few more).
+check(PowerCutCause.classify(reason: "por rst rst_in,reset_in_fall crash,crash0_in uv,por_warn uv,vddmain_uvlo por r") == .undervoltage
+      && PowerCutCause.keyCode("por rst crash,crash0_in uv,vddmain_uvlo") == "vddmain_uvlo", "under-voltage codes")
+check(PowerCutCause.classify(reason: "crash,crash0_in,rst") == .reset && PowerCutCause.classify(reason: nil) == .unknown
+      && PowerCutCause.classify(reason: nil, panicReport: true) == .panic && PowerCutCause.classify(reason: "thermtrip") == .thermal,
+      "other power-cut causes")
+do {
+    let t0 = Date(timeIntervalSince1970: 1_797_000_000)
+    func at(_ minutes: Double) -> Date { t0.addingTimeInterval(minutes * 60) }
+    func key(_ date: Date, _ shift: Int = 0) -> String { String(Int(date.timeIntervalSince1970) + shift) }
+    let log = [BootLogEntry(at: at(205), shutdown: false), BootLogEntry(at: at(0), shutdown: false),
+               BootLogEntry(at: at(100), shutdown: false), BootLogEntry(at: at(100), shutdown: true),   // orderly restart
+               BootLogEntry(at: at(200), shutdown: false)]                                            // cuts at 200 and 205
+    var journal = PowerJournal()
+    journal.reasons[key(at(200), -3)] = "crash,crash0_in,por,rst,uv,por_warn,uv,vddmain_uvlo"
+    journal.tails[key(at(200))] = PowerTail(sessionBoot: Int(at(200).timeIntervalSince1970), lastSeenAt: at(204), lastVolts: 12.48,
+                                            lastWatts: 25, minVolts: 12.47, peakWatts: 30, samples: 30)
+    let diagnosis = PowerDiagnostics.build(now: at(210), log: log, journal: journal, currentBoot: Int(at(205).timeIntervalSince1970),
+                                           currentReason: "por uv,vddmain_uvlo", powerLogReasons: [],
+                                           loads: [LoadPoint(at: at(150), watts: 48), LoadPoint(at: at(199), watts: 8)], panics: [])
+    check(diagnosis.events.map(\.bootAt) == [at(205), at(200)] && diagnosis.orderlyCount == 1 && diagnosis.last24h == 2,
+          "power cuts are boots without a shutdown record")
+    check(diagnosis.events.map { $0.reasonSource ?? "" } == ["kernel", "journal"] && diagnosis.dominant == .undervoltage
+          && diagnosis.dominantCount == 2, "power-cut reason sources")
+    check(diagnosis.events[0].tail?.lastVolts == 12.48 && diagnosis.events[0].shortlyAfterBoot && !diagnosis.events[1].shortlyAfterBoot
+          && diagnosis.quickRepeatCount == 1, "black box of the ended session, quick repeat")
+    check(diagnosis.events[1].loadBefore?.watts == 8 && diagnosis.peakSurvived?.watts == 48
+          && diagnosis.loadNote?.hasPrefix("不是负载过重") == true, "load before the cut against the load that did not cut")
+    let calm = PowerDiagnostics.build(now: at(60 * 24 * 40), log: log, journal: journal, currentBoot: nil, currentReason: nil,
+                                      powerLogReasons: [], loads: [], panics: [])
+    check(calm.last30d == 0 && calm.level == .normal && calm.events.count == 2 && calm.advice == nil, "no recent cuts")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("litegauge-power-\(UUID().uuidString)")
+    let store = PowerJournalStore(directory: directory)
+    let box = PowerBlackBox(store: store, sessionBoot: 1000)!
+    box.record(PowerInputReading(volts: 12.48, amps: 2.0)); box.record(PowerInputReading(volts: 12.30, amps: 3.0))
+    check(store.lastBlackBox()?.lastVolts == 12.48 && store.lastBlackBox()?.sessionBoot == 1000, "black box written on the first sample")
+    box.flush()
+    check(store.lastBlackBox()?.minVolts == 12.30 && abs((store.lastBlackBox()?.peakWatts ?? 0) - 36.9) < 0.001, "black box keeps the minute's low and peak")
+    let launched = store.recordLaunch(boot: 2000, reason: "uv,vddmain_uvlo")
+    check(launched.reasons["2000"] == "uv,vddmain_uvlo" && launched.tails["1000"]?.lastVolts == 12.30 && store.load() == launched,
+          "launch keeps the shutdown reason and files the previous black box")
+    try? FileManager.default.removeItem(at: directory)
+}
+check(!PowerSources.wtmp().isEmpty && KernelBoot.bootTime() != nil, "live boot records readable without root")
+check(CLI.parse(["power", "status", "--json"], invokedAs: "litegauge") == .success(.power(json: true))
+      && CLI.parse(["power"], invokedAs: "litegauge") != .success(.power(json: false)), "power status command")
+
 // Shared classification: the panel colours and the CLI JSON read the same enums and thresholds.
 check([Int32(1), 2, 4, 0, 3].map { PressureLevel(kernelLevel: $0) } == [.normal, .elevated, .critical, .unknown, .unknown], "kernel pressure levels")
 check(PressureLevel(kernelLevel: nil) == .unknown, "unreadable pressure is unknown")

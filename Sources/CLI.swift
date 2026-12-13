@@ -3,7 +3,7 @@ import Foundation
 // Command-line surface for agents and scripts. Foundation only, so the core tests compile it without AppKit.
 // Readings come from the same MetricsSampler / MetricFormat / MetricThresholds the menu-bar App draws from.
 
-let version = "0.8.1"
+let version = "0.8.2"
 
 struct WatchOptions: Equatable {
     var interval: TimeInterval = MetricsSampler.sampleInterval
@@ -21,6 +21,7 @@ enum CLICommand: Equatable {
     case shortcuts(action: String, value: String?, json: Bool)   // status | on | off | bind <⌘R|⇧⌘R>   // status | refresh: the hot-updatable data files (HotData)
     case link(action: String, json: Bool)
     case menubar(item: String?, on: Bool, json: Bool)   // item nil = status
+    case power(json: Bool)                              // power-cut history and diagnosis (PowerEvents.swift)
     case sessions(json: Bool, open: Bool, dryRun: Bool)
     case diagnose(json: Bool, sort: DiagnosticSort, limit: Int)
     case processAction(json: Bool, dryRun: Bool, action: String, pid: Int32, token: String)
@@ -79,6 +80,10 @@ enum CLI {
           refresh 从 iCloud 私有渠道 data/ 取新发布的文件，用生产解析器校验后才换上，校验不过的保留上一份。App 启动、检查更新和每 30 分钟也做同一件事。
       litegauge menubar status | menubar clock on|off | menubar air on|off | menubar mini on|off | menubar power on|off | menubar dock on|off [--json]
           菜单栏显示开关：东八区时间（默认开）、Air 一组（默认关）；dock 是程序坞与 ⌘Tab（默认开，关掉后只在开着窗口时出现）。与菜单及设置窗口「菜单栏」同源。
+      litegauge power status [--json]
+          断电记录与诊断：从系统开关机记录（wtmp）数出每次没有正常关机就断电的时间，配上电源管理芯片的原因码
+          （kern.shutdownreason，轻仪每次启动记下；vddmain_uvlo 是主供电欠压）、PowerLog 的整机功耗和崩溃报告，
+          给出原因、依据和建议。与面板「供电与断电」和「断电诊断」窗口同源。只读，不要 root。
       litegauge sessions status [--json] | sessions open [--dry-run] [--json]
           status 分别输出 Air 与 Mini 各自 AI 计数，不显示合计。只读 Cadence 派生摘要。
           每台独立过期；缺失、损坏、过期时该机数量为未知（JSON null），退出 1。
@@ -226,7 +231,7 @@ enum CLI {
     static func wantsJSON(_ args: [String]) -> Bool { args.contains("--json") }
 
     static let usageText = """
-    用法：litegauge status [--json] | care plan|status [--json] | care reclaim (--dry-run | --yes) [--keep-apps] [--only <bundle id>]... [--keep-background] [--json] | care protect add|remove <bundle id> | care protect list|reset [--json] | care budget set <GiB>|idle <分钟>|on|off|close-apps|keep-apps|status [--json] | care run|enable|disable|browsers（已并入，见 --help） | diagnose [--sort memory|cpu] [--limit 1..50|all] [--json] | process quit|restart --pid <pid> --token <token> (--dry-run | --yes) | watch [--interval <秒>] [--count <次数>] [--json] | app status [--json] | app quit (--dry-run | --yes) [--pid <pid>] [--json] | config status | config export -o <文件> [--force] | config import <文件> --yes | config sync on|off --yes [--dry-run] | update check [--json] | update install --yes [--dry-run] | --version | --help
+    用法：litegauge status [--json] | power status [--json] | care plan|status [--json] | care reclaim (--dry-run | --yes) [--keep-apps] [--only <bundle id>]... [--keep-background] [--json] | care protect add|remove <bundle id> | care protect list|reset [--json] | care budget set <GiB>|idle <分钟>|on|off|close-apps|keep-apps|status [--json] | care run|enable|disable|browsers（已并入，见 --help） | diagnose [--sort memory|cpu] [--limit 1..50|all] [--json] | process quit|restart --pid <pid> --token <token> (--dry-run | --yes) | watch [--interval <秒>] [--count <次数>] [--json] | app status [--json] | app quit (--dry-run | --yes) [--pid <pid>] [--json] | config status | config export -o <文件> [--force] | config import <文件> --yes | config sync on|off --yes [--dry-run] | update check [--json] | update install --yes [--dry-run] | --version | --help
     litegauge 不带参数不会启动菜单栏 App；从「应用程序」打开，或 open -g -j /Applications/LiteGauge.app。
     """
 
@@ -279,6 +284,9 @@ enum CLI {
             return options(Array(rest.dropFirst(2)), switches: ["--json"]).map {
                 .menubar(item: rest[0], on: rest[1] == "on", json: $0["--json"] != nil)
             }
+        case "power":
+            guard rest.first == "status" else { return fail("power 需要 status") }
+            return options(Array(rest.dropFirst()), switches: ["--json"]).map { .power(json: $0["--json"] != nil) }
         case "sessions":
             guard let action = rest.first, ["status", "open"].contains(action) else { return fail("sessions 需要 status 或 open") }
             return options(Array(rest.dropFirst()), switches: action == "open" ? ["--json", "--dry-run"] : ["--json"]).map {

@@ -48,7 +48,10 @@ final class PanelBudgetSwitch: NSSwitch {
 
 /// The whole production popover content: one material, one view tree, all original operations.
 final class GaugePanelView: NSVisualEffectView {
-    static let size = NSSize(width: 360, height: 904)
+    /// 供电与断电 block (2026-12-13): only on a Mac without a battery, which goes off the moment its input does.
+    static let showsPower = !PowerSources.hasInternalBattery
+    static let powerHeight: CGFloat = 150
+    static let size = NSSize(width: 360, height: 904 + (showsPower ? powerHeight : 0))
     let resources = SummaryView(frame: NSRect(x: 20, y: 250, width: 320, height: 145))
     let sessions = SessionSummaryRow(frame: NSRect(x: 20, y: 60, width: 320, height: 166))
     let budgetSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 620, width: 36, height: 22))
@@ -59,6 +62,9 @@ final class GaugePanelView: NSVisualEffectView {
     let airSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 443, width: 36, height: 22))
     let miniSwitch = PanelBudgetSwitch(frame: NSRect(x: 304, y: 471, width: 36, height: 22))
     private let careStatus = NSTextField(wrappingLabelWithString: String(localized: "超预算自动处理已关闭"))
+    let powerReading = NSTextField(labelWithString: "—")
+    let powerCounts = NSTextField(labelWithString: String(localized: "正在读取断电记录…"))
+    let powerVerdict = NSTextField(wrappingLabelWithString: "")
     private(set) var buttons: [String: PanelActionButton] = [:]
     var dismiss: (() -> Void)?
     var snapshot: MetricsSnapshot? { resources.snapshot }
@@ -110,9 +116,44 @@ final class GaugePanelView: NSVisualEffectView {
         airSwitch.setAccessibilityLabel(String(localized: "菜单栏显示 Air")); addSubview(airSwitch)
         label(String(localized: "菜单栏显示 Mini"), frame: NSRect(x: 20, y: 472, width: 270, height: 20), size: 12)
         miniSwitch.setAccessibilityLabel(String(localized: "菜单栏显示 Mini")); addSubview(miniSwitch)
+        if Self.showsPower { addPowerBlock(at: 495) }
         rebuildKeyLoop()
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    /// Live DC input, power-cut counts, the diagnosis in two or three lines, and the button to the full report.
+    private func addPowerBlock(at top: CGFloat) {
+        for view in subviews where view.frame.minY >= top { view.frame.origin.y += Self.powerHeight }
+        separator(top)
+        label(String(localized: "供电与断电"), frame: NSRect(x: 20, y: top + 8, width: 140, height: 20), size: 12, weight: .semibold)
+        powerReading.frame = NSRect(x: 150, y: top + 7, width: 190, height: 20); powerReading.alignment = .right
+        powerReading.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
+        powerCounts.frame = NSRect(x: 20, y: top + 31, width: 320, height: 17)
+        powerCounts.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        powerVerdict.frame = NSRect(x: 20, y: top + 51, width: 320, height: 64)
+        powerVerdict.font = .systemFont(ofSize: 11); powerVerdict.maximumNumberOfLines = 4
+        powerVerdict.lineBreakMode = .byWordWrapping
+        for field in [powerReading, powerCounts, powerVerdict] { addSubview(field) }
+        action(String(localized: "断电诊断…"), y: top + 118)
+    }
+    /// Main-board DC input, the same reading as the menu-bar block.
+    func setPower(reading: PowerInputReading?) {
+        guard Self.showsPower else { return }
+        let dark = StatusRenderer.isDark(effectiveAppearance)
+        if let reading {
+            powerReading.stringValue = String(format: "%.2f V · ", reading.volts) + (reading.watts.map { String(format: "%.0f W", $0) } ?? "— W")
+            powerReading.textColor = reading.level.map { StatusRenderer.color($0, dark: dark) } ?? .labelColor
+        } else {
+            powerReading.stringValue = String(localized: "读不到输入电压"); powerReading.textColor = .secondaryLabelColor
+        }
+        powerReading.setAccessibilityLabel(String(localized: "供电输入 ") + powerReading.stringValue)
+    }
+    func setPower(diagnosis: PowerDiagnosis) {
+        guard Self.showsPower else { return }
+        powerCounts.stringValue = String(localized: "断电 ") + diagnosis.countsLine
+        powerCounts.textColor = StatusRenderer.color(diagnosis.level, dark: StatusRenderer.isDark(effectiveAppearance))
+        powerVerdict.stringValue = diagnosis.panelText; powerVerdict.toolTip = diagnosis.panelText
+    }
 
     private func label(_ text: String, frame: NSRect, size: CGFloat, weight: NSFont.Weight = .regular, color: NSColor = .labelColor) {
         let label = NSTextField(labelWithString: text); label.frame = frame
@@ -159,7 +200,7 @@ final class GaugePanelView: NSVisualEffectView {
         rebuildKeyLoop()
     }
     var keyControls: [NSView] {
-        let controls: [NSView?] = [buttons[String(localized: "立即刷新")], sessions.button, clockSwitch, airSwitch, miniSwitch, linkSwitch, buttons[String(localized: "资源建议与自动处理…")], budgetSwitch,
+        let controls: [NSView?] = [buttons[String(localized: "立即刷新")], sessions.button, clockSwitch, airSwitch, miniSwitch, buttons[String(localized: "断电诊断…")], linkSwitch, buttons[String(localized: "资源建议与自动处理…")], budgetSwitch,
          buttons[String(localized: "打开活动监视器…")], buttons[String(localized: "设置…")], buttons[String(localized: "检查更新…")], buttons[String(localized: "刷新")], buttons[String(localized: "退出轻仪")]]
         return controls.compactMap { $0 }
     }
@@ -169,6 +210,7 @@ final class GaugePanelView: NSVisualEffectView {
     }
     func update(_ snapshot: MetricsSnapshot) {
         resources.update(snapshot)
+        setPower(reading: snapshot.power)
         resources.updateMini(MiniResources.read(host: MacRole.peer))
         links.update(snapshot.link ?? PairLinkReading())
         setAccessibilityLabel(String(localized: "轻仪资源与会话摘要"))
