@@ -1,6 +1,6 @@
 {
-  "version": "0.8.0",
-  "recorded_at": "2026-12-09T17:59:19.313727+08:00",
+  "version": "0.8.2",
+  "recorded_at": "2026-12-15T01:14:11.127732+08:00",
   "method": "Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.",
   "screenshots": "Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.",
   "coverage": [
@@ -18,14 +18,14 @@
     "Actual automated restarts and their outcomes"
   ],
   "sources_sha256": {
-    "Sources/App.swift": "8be53bb330e8c8cfcff69c1993b86fd04b5a997634c44bc3fb770c5f1bba17da",
-    "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
+    "Sources/App.swift": "52bb5758d48006c34e7937730c3baa0d5089e1b529eb5e4ee1500906802e9cf2",
+    "Sources/Metrics.swift": "306482d9ebe636c4c5cf2b844c34a91afbfa9ed2aa6f35f8a4014451daf38c1e",
     "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
-    "Sources/PanelUI.swift": "29b1c2878c6b3c89e67a47240e507e045272a9f42ff810bfa275758d398751d3",
+    "Sources/PanelUI.swift": "fd05b820dbba04378fe7936bd0395897e0fd78106e3ecf72592f900da63f234f",
     "Sources/Diagnostics.swift": "3fa0b02afd03b768b5eced3532732f0d1d40a029ac710f03fb72ce834a840bcc",
     "Sources/DiagnosticsUI.swift": "a1cb9b9b29f17ca50bb689d5442f7d73309bb4c841ffa8f47e435bfab67c2932",
     "Sources/ResourceActions.swift": "07c83eb52290b01bb4c78e2a132d1cbb5a780dd35bf341b94832e83b688073ae",
-    "Sources/ResourceCare.swift": "b23a9071b9c037e46b22749f12e70d2b56208b403be250e54e40020cbd91dce6",
+    "Sources/ResourceCare.swift": "1b898bee6fa365e043e69ef861101edf8191dbb70d62a2e4b79943df9bbbe90e",
     "Sources/ResourceCareRuntime.swift": "88896c0e137e15a9dd29fdfcab9f58cfdd532ef2e004b011a8479f267e575fa3",
     "Sources/BrowserRecovery.swift": "e44f95a6c7e837743e5b4ad2b8d613011f4802538b97e4cdf8a155b508eccec5",
     "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
@@ -48,55 +48,5 @@
       "end": 24,
       "topic": "Disk remaining capacity"
     }
-  ],
-  "metadata_scope": "Top-level version/time and video coverage describe the retained video; panel and menubar below record the current screenshots independently.",
-  "panel": {
-    "version": "0.8.0",
-    "recorded_at": "2026-12-10T00:42:05.096008-08:00",
-    "method": "Complete production GaugePanelView rendered offscreen in a never-ordered AppKit window.",
-    "coverage": "Production dual-Mac resource and AI panel, three direct/EasyTier/VPS routes with latency and independently coloured incoming/outgoing rates, budget switch and original actions; explicitly labelled example values.",
-    "route_examples": {
-      "response_milliseconds": [
-        83,
-        180,
-        1570
-      ],
-      "total_bytes_per_second": [
-        4200000,
-        320000,
-        4200
-      ],
-      "scope": "Independent illustrative quality levels, not live measurements or simultaneous three-route traffic."
-    },
-    "not_covered": [
-      "Physical clicks",
-      "System popover presentation",
-      "Actual app opening or quit"
-    ],
-    "sources_sha256": {
-      "Sources/PanelUI.swift": "29b1c2878c6b3c89e67a47240e507e045272a9f42ff810bfa275758d398751d3",
-      "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
-      "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
-      "Sources/SessionSummaryUI.swift": "61e24a81eeff57350576cbea420533f7d1104a0ebf43cd6d2bbc9ae16c88bdd4",
-      "Sources/SessionSummary.swift": "76943130abe3616880f5e0e486fc6ff77b636aaf057bb18f1c14183497214bc2",
-      "Sources/MiniResources.swift": "7e9e89d062662b87383819df17815fd64a4bed99a4df696c281df352f6ed70fa",
-      "Sources/App.swift": "8be53bb330e8c8cfcff69c1993b86fd04b5a997634c44bc3fb770c5f1bba17da",
-      "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
-    },
-    "image_sha256": "5881183ca7754826c47e5bd3603804fe3eafe205c956656659e43f7e94966649"
-  },
-  "menubar": {
-    "version": "0.8.0",
-    "recorded_at": "2026-12-10T00:42:05.096008-08:00",
-    "method": "Production StatusRenderer rendered offscreen with the same explicit example model as panel.",
-    "width_points": 237,
-    "coverage": "Default menu bar since 2026-10-25: the Mini resource group (CPU, memory and disk bars, Mini AI) in load colours, a 4-point separator and the UTC+8 second clock. The Air group and the clock are separate switches; the three connection routes live in the panel, not the menu bar.",
-    "sources_sha256": {
-      "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
-      "Sources/Metrics.swift": "ac982e646be4edacddc47ecd21d86a96e894436a57a2deb7d13ee39a9d2c1452",
-      "Sources/App.swift": "8be53bb330e8c8cfcff69c1993b86fd04b5a997634c44bc3fb770c5f1bba17da",
-      "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
-    },
-    "image_sha256": "d304e611863cb0c34a63822bd3f0925f4c716b6d9b5fd0ac0ea31243189133ff"
-  }
+  ]
 }
