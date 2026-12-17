@@ -1011,18 +1011,18 @@
         }
       }
     },
-    "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n": {
+    "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区时间\n": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n"
+            "value": "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区时间\n"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mini: CPU, memory bar, disk bar, AI working main sessions / all main sessions; on the right, UTC+8 (Beijing time)\n"
+            "value": "Mini: CPU, memory bar, disk bar, AI working main sessions / all main sessions; on the right, UTC+8 time\n"
           }
         }
       }

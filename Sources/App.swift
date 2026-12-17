@@ -543,7 +543,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             + (showsClock ? String(localized: "；东八区 ") + StatusRenderer.clockText(now) : "")
         if title != lastTitle {
             lastTitle = title
-            button?.toolTip = String(localized: "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区（北京时间）\n") + title
+            button?.toolTip = String(localized: "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区时间\n") + title
             button?.setAccessibilityValue(title)
         }
     }
