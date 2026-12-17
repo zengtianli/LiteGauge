@@ -108,10 +108,13 @@ if [ ! -L "$LINK" ]; then
   mkdir -p "$(dirname "$LINK")"
   ln -s "$CLI_TARGET" "$LINK"
 fi
-# Optional keyboard catalog integration; it is not an app dependency.
+# Optional keyboard catalog integration; it is not an app dependency. The link goes to the installed copy, not this
+# checkout, so an install run from a temporary checkout leaves no dead link; a link to the checkout is moved over and
+# an entry that is not a link (a copy someone keeps) is left alone.
 KEYS_DIR="$HOME/.config/mackit/keys.d"
-if [ -d "$KEYS_DIR" ] && [ -f keys.json ] && [ ! -e "$KEYS_DIR/litegauge.json" ] && [ ! -L "$KEYS_DIR/litegauge.json" ]; then
-  ln -s "$PWD/keys.json" "$KEYS_DIR/litegauge.json"
+KEYS_LINK="$KEYS_DIR/litegauge.json"
+if [ -d "$KEYS_DIR" ] && [ -f "$DEST/Contents/Resources/keys.json" ] && { [ -L "$KEYS_LINK" ] || [ ! -e "$KEYS_LINK" ]; }; then
+  ln -sfn "$DEST/Contents/Resources/keys.json" "$KEYS_LINK"
 fi
 echo "Installed: $DEST ($("$CLI_TARGET" --version))"
 [ -z "$BACKUP" ] || echo "Previous app moved to: $BACKUP"

@@ -30,6 +30,8 @@ cp Info.plist "$APP/Contents/Info.plist"
 if [ -f icon/AppIcon.icns ]; then cp icon/AppIcon.icns "$APP/Contents/Resources/"; fi
 # Hot-updatable data (HotData): bundled copies, overridden by validated files from the private channel.
 cp Resources/*.json "$APP/Contents/Resources/"
+# MacKit's keyboard catalog links keys.d/litegauge.json to the installed copy of this file (scripts/install.sh).
+cp keys.json "$APP/Contents/Resources/keys.json"
 "${COMPILER[@]}" -Xlinker -dead_strip Sources/Metrics.swift Sources/PowerInput.swift Sources/PowerEvents.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/PowerEventsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/ProductBasics.swift Sources/ProductBasicsSelfTest.swift Sources/AppShortcuts.swift Sources/DiagnosisList.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift Sources/main.swift -o "$APP/Contents/MacOS/LiteGauge"
 # String Catalog (en development language, zh-Hans): swiftc has no resource phase, so compile it into en.lproj / zh-Hans.lproj.
 for CATALOG in Resources/*.xcstrings; do xcrun xcstringstool compile "$CATALOG" --output-directory "$APP/Contents/Resources"; done
