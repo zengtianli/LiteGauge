@@ -1,6 +1,6 @@
 {
   "version": "0.8.2",
-  "recorded_at": "2026-12-15T01:14:11.127732+08:00",
+  "recorded_at": "2026-12-19T02:22:57.297939+08:00",
   "method": "Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.",
   "screenshots": "Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.",
   "coverage": [
@@ -18,7 +18,7 @@
     "Actual automated restarts and their outcomes"
   ],
   "sources_sha256": {
-    "Sources/App.swift": "52bb5758d48006c34e7937730c3baa0d5089e1b529eb5e4ee1500906802e9cf2",
+    "Sources/App.swift": "f122d0b2c4a2b68bffdd10f1c28e957cfd88e43b2ba5ccb008868b54ae3aed4b",
     "Sources/Metrics.swift": "306482d9ebe636c4c5cf2b844c34a91afbfa9ed2aa6f35f8a4014451daf38c1e",
     "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
     "Sources/PanelUI.swift": "fd05b820dbba04378fe7936bd0395897e0fd78106e3ecf72592f900da63f234f",
