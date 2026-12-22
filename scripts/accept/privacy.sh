@@ -13,6 +13,9 @@ URLS="$(strings "$EXE" | grep -iE 'https?://' || true)"
 ENT="$(codesign -d --entitlements - "$APP" 2>/dev/null | grep -v '^Executable' | grep -c key || true)"
 USAGE="$(plutil -p "$APP/Contents/Info.plist" | grep -ci usage || true)"
 SRC="$(grep -nE 'URLSession|URLRequest|NSTask|Process\(|UserDefaults|NSWorkspace.shared.open\(URL\(string' Sources/*.swift | grep -vE '^Sources/(App(Lifecycle(UI|CLI)?|Configuration)|ProductLifecycle|PairLink)\.swift:|^Sources/ResourceActions\.swift:[0-9]+: *let child = Process\(\)$' || true)"
+# Settings and shortcuts keep the owner's choices in UserDefaults (settings window, 2026-12); they are not metric modules.
+# Only their UserDefaults lines are exempt (plus the self-test's child process); a network call there still fails.
+SRC="$(printf '%s\n' "$SRC" | grep -vE '^Sources/(ProductBasics|ProductBasicsSelfTest|AppShortcuts)\.swift:[0-9]+:.*UserDefaults|^Sources/ProductBasicsSelfTest\.swift:[0-9]+: *let process = Process\(\)' || true)"
 PID="$(pgrep -x LiteGauge | head -1 || true)"
 SOCK=-1; [ -n "$PID" ] && SOCK="$( (lsof -a -p "$PID" -i 2>/dev/null || true) | tail -n +2 | wc -l | tr -d ' ')"
 FILES="$( (ls -d ~/Library/Preferences/cyou.tianli.litegauge.plist ~/Library/Containers/cyou.tianli.litegauge ~/Library/Application\ Support/LiteGauge 2>/dev/null || true) | wc -l | tr -d ' ')"
