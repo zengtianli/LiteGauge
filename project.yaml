@@ -98,6 +98,11 @@ sop:
   release: release/latest.json
   site_build: python3 scripts/build-site.py
   site_deploy: bash scripts/deploy-site.sh
+  # 本机装机（chapter install --app litegauge）：回执由 Chapter 围着这次真实构建写，再换包；不升版、不公证、不发布。
+  install: >-
+    ~/Dev/.venv/bin/python ~/Apps/chapter/engine/candidate.py own-build --
+    'CODE_SIGN_IDENTITY="Developer ID Application: tianli Zeng (B9LJH93LA4)" bash build.sh'
+    && bash scripts/install.sh --restart
   test: bash build.sh --test-only
   candidate:
     build: 'CODE_SIGN_IDENTITY="Developer ID Application: tianli Zeng (B9LJH93LA4)" bash build.sh'
