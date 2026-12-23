@@ -21,6 +21,19 @@ final class StopFlag {
     var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
 }
 
+/// Handling the user started from the window (「按建议处理」, 「照办」). Quitting stops it and waits for it, as it does for
+/// the automatic controller: leaving at once would orphan the pressure tool or leave OrbStack stopped. Main thread only.
+final class WindowCare {
+    static let shared = WindowCare()
+    private var running: [StopFlag] = []
+    var isHandling: Bool { !running.isEmpty }
+    /// Called after each run has ended.
+    var finished: (() -> Void)?
+    func begin() -> StopFlag { let flag = StopFlag(); running.append(flag); return flag }
+    func end(_ flag: StopFlag) { running.removeAll { $0 === flag }; finished?() }
+    func stop() { running.forEach { $0.set() } }
+}
+
 enum ReclaimAllowlist {
     /// The executable must live under one of these system roots (proc_pidpath: the real on-disk path).
     static let roots = ["/System/", "/usr/libexec/", "/usr/sbin/"]

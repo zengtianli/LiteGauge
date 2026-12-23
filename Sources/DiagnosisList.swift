@@ -14,8 +14,10 @@ import SwiftUI
 protocol DiagnosisEngine {
     func plan() throws -> ReclaimResult
     func close(_ bundleIDs: [String]) throws -> ReclaimResult
-    func protect(_ bundleIDs: [String], add: Bool) throws
-    func reopen(_ bundleIDs: [String]) -> [String]
+    /// The user's own rules that keep these apps; a prefix rule covers more than the apps asked about.
+    func protectionRules(_ bundleIDs: [String]) throws -> [String]
+    func protect(_ patterns: [String], add: Bool) throws
+    func reopen(_ bundleIDs: [String]) -> ReopenResult
 }
 
 struct LiveDiagnosisEngine: DiagnosisEngine {
@@ -25,28 +27,56 @@ struct LiveDiagnosisEngine: DiagnosisEngine {
     func close(_ bundleIDs: [String]) throws -> ReclaimResult {
         try CareRuntime.reclaim(.init(dryRun: false, trigger: "window", keepApps: false, keepBackground: true, only: bundleIDs))
     }
-    func protect(_ bundleIDs: [String], add: Bool) throws {
+    func protectionRules(_ bundleIDs: [String]) throws -> [String] { try CareStore().policy().protection.userRules(for: bundleIDs) }
+    func protect(_ patterns: [String], add: Bool) throws {
         try CareStore().changeProtection { protection in
             var last = AppProtection.Change.added
-            for id in bundleIDs { last = try add ? protection.add(id) : protection.remove(id) }
+            for pattern in patterns { last = try add ? protection.add(pattern) : protection.remove(pattern) }
             return last
         }
     }
-    func reopen(_ bundleIDs: [String]) -> [String] { AppReopener.reopen(bundleIDs) }
+    func reopen(_ bundleIDs: [String]) -> ReopenResult { AppReopener.reopen(bundleIDs) }
 }
 
-/// Opens apps again by bundle id, in the background, without stealing focus. Returns the ids it found and asked to open.
+struct ReopenResult {
+    struct Failure { let id: String; let name: String; let message: String }
+    var opened: [String] = []
+    var missing: [String] = []
+    var failed: [Failure] = []
+    /// What the window's toast and `care reopen` say.
+    var text: String {
+        var text = String(localized: "已重新打开 \(opened.count) 个（窗口和没存的内容回不来）")
+        if !missing.isEmpty { text += String(localized: "；没装：") + missing.joined(separator: "、") }
+        if !failed.isEmpty { text += String(localized: "；没打开：") + failed.map { "\($0.name)（\($0.message)）" }.joined(separator: "、") }
+        return text
+    }
+}
+
+/// Opens apps again by bundle id, in the background, without stealing focus. Waits for the system's answer to each
+/// request: a command that exits right after asking opens nothing, and an app the system refuses is not reopened.
 enum AppReopener {
-    static func reopen(_ bundleIDs: [String]) -> [String] {
-        var opened: [String] = []
+    static let waitSeconds: Double = 20
+    static func reopen(_ bundleIDs: [String]) -> ReopenResult {
+        var outcome = ReopenResult()
+        var requests: [(id: String, name: String, answer: ResourceActions.OpenResult)] = []
         for id in bundleIDs {
-            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { continue }
+            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { outcome.missing.append(id); continue }
             let configuration = NSWorkspace.OpenConfiguration()
             configuration.activates = false
-            NSWorkspace.shared.openApplication(at: url, configuration: configuration, completionHandler: nil)
-            opened.append(id)
+            let answer = ResourceActions.OpenResult()
+            let open = {
+                NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in answer.finish(error) }
+            }
+            if Thread.isMainThread { open() } else { DispatchQueue.main.async(execute: open) }
+            requests.append((id, FileManager.default.displayName(atPath: url.path), answer))
         }
-        return opened
+        _ = ResourceActions.wait(waitSeconds) { requests.allSatisfy { $0.answer.state.0 } }
+        for request in requests {
+            let (answered, error) = request.answer.state
+            if answered && error == nil { outcome.opened.append(request.id); continue }
+            outcome.failed.append(.init(id: request.id, name: request.name, message: error ?? String(localized: "\(Int(waitSeconds)) 秒内系统没有回应")))
+        }
+        return outcome
     }
 }
 
@@ -70,6 +100,8 @@ enum AppReopener {
     var changed: (() -> Void)?
     /// The suggestion's 照办: the window's full recommended run (close these apps, end idle background, reclaim).
     var recommend: (() -> Void)?
+    /// Answers the question about removing a prefix rule; the offscreen self-test injects it, a click gets the sheet.
+    var confirmRules: (([String], @escaping () -> Void) -> Void)?
     /// Records what each action asked the engine, for the offscreen self-test.
     private(set) var log: [String] = []
     private var undoAction: (() -> Void)?
@@ -200,23 +232,55 @@ enum AppReopener {
     }
 
     func reopen(_ ids: [String]) {
-        log.append("reopen " + ids.joined(separator: " "))
-        let opened = engine.reopen(ids)
-        offer(String(localized: "已重新打开 \(opened.count) 个（窗口和没存的内容回不来）"), name: "", undo: nil)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.reload() }
+        busy = true; log.append("reopen " + ids.joined(separator: " "))
+        let engine = self.engine
+        work.async {
+            let outcome = engine.reopen(ids)
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.busy = false
+                self.offer(outcome.text, name: "", undo: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.reload() }
+            }
+        }
     }
 
     func protect(_ ids: [String], add: Bool) {
         guard !ids.isEmpty, !busy else { return }
-        log.append((add ? "protect " : "unprotect ") + ids.joined(separator: " "))
+        guard !add else { change(ids, for: ids, add: true); return }
         do {
-            try engine.protect(ids, add: add)
+            // An app kept by a prefix rule comes off only with that rule, which frees every app below the prefix: ask first.
+            let rules = try engine.protectionRules(ids), prefixes = rules.filter { $0.hasSuffix(".*") }
+            if prefixes.isEmpty { change(rules, for: ids, add: false) }
+            else { askAboutRules(prefixes) { [weak self] in self?.change(rules, for: ids, add: false) } }
+        } catch {
+            offer(String(localized: "保护名单没改成：") + ((error as? ResourceActionError)?.message ?? error.localizedDescription), name: "", undo: nil)
+        }
+    }
+
+    private func askAboutRules(_ prefixes: [String], then remove: @escaping () -> Void) {
+        if let confirmRules { confirmRules(prefixes, remove); return }
+        let alert = NSAlert(); alert.messageText = String(localized: "移除保护规则 \(prefixes.joined(separator: "、"))？")
+        alert.informativeText = String(localized: "选中的应用由这条前缀规则保护。移除后，该前缀下的应用都不再受它保护，可以被关闭。")
+        alert.addButton(withTitle: String(localized: "移除规则")); alert.addButton(withTitle: String(localized: "取消"))
+        guard let window else { if alert.runModal() == .alertFirstButtonReturn { remove() }; return }
+        alert.beginSheetModal(for: window) { response in if response == .alertFirstButtonReturn { remove() } }
+    }
+
+    /// Adds or removes these rules for the apps the user picked.
+    private func change(_ patterns: [String], for ids: [String], add: Bool) {
+        log.append((add ? "protect " : "unprotect ") + patterns.joined(separator: " "))
+        do {
+            try engine.protect(patterns, add: add)
             selection.remove(ids)
-            let text = add ? String(localized: "已把 \(ids.count) 个加入保护，以后不会关") : String(localized: "已移出保护 \(ids.count) 个，现在可以关")
+            let prefixes = patterns.filter { $0.hasSuffix(".*") }
+            let text = add ? String(localized: "已把 \(ids.count) 个加入保护，以后不会关")
+                : prefixes.isEmpty ? String(localized: "已移出保护 \(ids.count) 个，现在可以关")
+                : String(localized: "已移除保护规则 \(prefixes.joined(separator: "、"))，该前缀下的应用现在可以关")
             offer(text, name: add ? String(localized: "加入保护") : String(localized: "移出保护")) { [weak self] in
                 guard let self else { return }
-                self.log.append((add ? "unprotect " : "protect ") + ids.joined(separator: " "))
-                try? self.engine.protect(ids, add: !add)
+                self.log.append((add ? "unprotect " : "protect ") + patterns.joined(separator: " "))
+                try? self.engine.protect(patterns, add: !add)
                 self.offer(add ? String(localized: "已移出保护 \(ids.count) 个") : String(localized: "已改回保护 \(ids.count) 个"), name: "", undo: nil)
                 self.reload(); self.changed?()
             }
@@ -304,6 +368,9 @@ final class StubDiagnosisEngine: DiagnosisEngine {
     var running: [AppDecision]
     var protected: [AppDecision]
     var failClose = false
+    var failReopen = false
+    /// Stands for a user rule such as "test.notes.*"; nil means every app is listed by its own id.
+    var prefixRule: String?
     init() {
         func app(_ id: String, _ name: String, _ mib: UInt64, _ reason: String, role: String) -> AppDecision {
             AppDecision(pid: Int32(100 + name.count), name: name, bundleID: id, footprintBytes: mib << 20, role: role, reason: reason,
@@ -327,8 +394,13 @@ final class StubDiagnosisEngine: DiagnosisEngine {
         running.removeAll { ids.contains($0.bundleID) }
         return result(closed, dry: false)
     }
-    func protect(_ ids: [String], add: Bool) throws {
-        calls.append((add ? "protect " : "unprotect ") + ids.joined(separator: " "))
+    func protectionRules(_ ids: [String]) throws -> [String] {
+        guard let prefixRule else { return ids }
+        return AppProtection(userAdded: [prefixRule]).userRules(for: ids)
+    }
+    func protect(_ patterns: [String], add: Bool) throws {
+        calls.append((add ? "protect " : "unprotect ") + patterns.joined(separator: " "))
+        let ids = (running + protected).map(\.bundleID).filter { id in patterns.contains { AppProtection.matches($0, bundleID: id) } }
         if add {
             let moved = running.filter { ids.contains($0.bundleID) }
             running.removeAll { ids.contains($0.bundleID) }
@@ -339,7 +411,10 @@ final class StubDiagnosisEngine: DiagnosisEngine {
             running += moved.map { AppDecision(pid: $0.pid, name: $0.name, bundleID: $0.bundleID, footprintBytes: $0.footprintBytes, role: "target", reason: "all", detail: "未受保护", result: "candidate") }
         }
     }
-    func reopen(_ ids: [String]) -> [String] { calls.append("reopen " + ids.joined(separator: " ")); return ids }
+    func reopen(_ ids: [String]) -> ReopenResult {
+        calls.append("reopen " + ids.joined(separator: " "))
+        return failReopen ? ReopenResult(failed: ids.map { .init(id: $0, name: "示例浏览器", message: "示例：应用已损坏") }) : ReopenResult(opened: ids)
+    }
 }
 
 extension DiagnosisListModel {
@@ -373,6 +448,20 @@ extension DiagnosisListModel {
         model.apply(try! stub.plan()); model.selection.set(["test.music"])
         model.close(["test.music"]); settle()
         checks["list.failure_keeps_ticks_and_says_why"] = model.selection.contains("test.music") && model.toast?.contains("身份") == true
+        stub.failReopen = true
+        model.reopen(["test.browser"]); settle()
+        checks["list.reopen_failure_is_named"] = model.toast?.contains("示例浏览器") == true && model.toast?.contains("已损坏") == true
+        stub.prefixRule = "test.notes.*"
+        var asked: [String] = [], answer: (() -> Void)?
+        model.confirmRules = { asked = $0; answer = $1 }
+        let callsBefore = stub.calls.count
+        model.primary("test.notes")
+        checks["list.prefix_rule_asks_first"] = asked == ["test.notes.*"] && stub.calls.count == callsBefore
+        answer?(); settle()
+        checks["list.prefix_rule_comes_off"] = stub.calls.last == "unprotect test.notes.*" && model.isCloseable("test.notes")
+            && model.toast?.contains("test.notes.*") == true
+        window.undoManager?.undo(); settle()
+        checks["list.prefix_rule_undo"] = stub.calls.last == "protect test.notes.*" && !model.isCloseable("test.notes")
         checks["list.copy_and_preview_hooks"] = model.menu(["test.music"]).contains { $0.id == "copy" } && model.row("test.music") != nil
         return checks
     }

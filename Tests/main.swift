@@ -940,6 +940,21 @@ check(addedUser == .added && addedPrefix == .added && addedAgain == .alreadyProt
       && editedProtection.rule(bundleID: "com.example.Editor")?.source == "user" && editedProtection.rule(bundleID: "com.example.suite.Tool")?.source == "user"
       && editedProtection.userAdded == ["com.example.Editor", "com.example.suite.*"] && editedProtection.removedBuiltins == ["com.infogo.*"],
       "user additions, prefixes, duplicates and restoring a removed built-in")
+// An app kept by a prefix rule: name the rule instead of claiming the app is not on the list.
+var prefixRemovalMessage = ""
+do { _ = try editedProtection.remove("com.example.suite.Tool") } catch { prefixRemovalMessage = error.localizedDescription }
+check(prefixRemovalMessage.contains("com.example.suite.*") && editedProtection.userAdded == ["com.example.Editor", "com.example.suite.*"]
+      && editedProtection.userRules(for: ["com.example.suite.Tool", "COM.example.editor", "com.example.suite.Other"]) == ["com.example.Editor", "com.example.suite.*"]
+      && editedProtection.userRules(for: ["com.example.NotListed"]) == ["com.example.NotListed"], "removing an app under a prefix rule points to that rule")
+let windowCare = WindowCare()
+var windowCareFinished = 0
+windowCare.finished = { windowCareFinished += 1 }
+let windowRun = windowCare.begin()
+let windowRunSeen = windowCare.isHandling && !windowRun.isSet
+windowCare.stop()
+let windowRunStopped = windowCare.isHandling && windowRun.isSet
+windowCare.end(windowRun)
+check(windowRunSeen && windowRunStopped && !windowCare.isHandling && windowCareFinished == 1, "a quit can see, stop and wait for a run started from the window")
 var unknownRemovalRefused = false, invalidAddRefused = false
 do { _ = try editedProtection.remove("com.example.NotListed") } catch { unknownRemovalRefused = true }
 do { _ = try editedProtection.add("not a bundle id") } catch { invalidAddRefused = true }

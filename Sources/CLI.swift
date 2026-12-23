@@ -102,6 +102,7 @@ enum CLI {
           --only 只处理指定应用，可重复；指向受保护项会被拒绝。--keep-background 不做 2、3。
       litegauge care reopen <bundle id>... [--json]
           重新打开刚关掉的应用（资源建议窗口里「撤销」关闭用的就是它）：后台打开、不抢前台；窗口和没存的内容回不来。
+          等系统回应后再报结果（最长 20 秒），没装或没打开时退出码 1。
       litegauge care protect add <bundle id> | remove <bundle id> | list [--json] | reset
           保护名单：名单内的应用永不关闭。内置保护终端（Ghostty、iTerm2、Terminal、Warp、kitty、Alacritty、WezTerm）、
           Claude 与 Codex、它们的网络通道 Shadowrocket、Karabiner / yabai / skhd、输入法、轻仪自身、系统界面进程，
@@ -178,6 +179,7 @@ enum CLI {
       care plan                 {"enabled", "checkedAt", "closeCount", "suggestions": [{"name", "state", "message", …}]}
       care budget …             {"ok", "state", "budgetGiB", "pausedBudgetGiB", "closesApps", "idleMinutes", "usedBytes", "overBudget", …}
       care protect …            {"ok", "rules": [{"pattern", "source", "locked", "removed", …}], "structural": [], "agentProtectedApps": []}
+      care reopen               {"ok", "opened": […], "notInstalled": […], "failed": [{"bundleId", "message"}]}
       care reclaim、care run     {"ok", "status", "message", "apps": […], …}（status：preview、completed、not_completed、no_action、interrupted）
       care enable|disable|browsers  改后的策略对象 {"enabled", "memoryBudgetBytes", …}
       process quit|restart      {"ok", "dryRun", "status", "message", "plan", "beforeBytes", "afterBytes"}

@@ -279,16 +279,19 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         guard !busy else { return }
         setBusy(true); outcome.stringValue = String(localized: "正在按建议处理并复查…"); outcome.textColor = .labelColor
         status.stringValue = outcome.stringValue
+        let stop = WindowCare.shared.begin()
         work.async { [weak self] in
-            guard let self else { return }
+            guard let self else { DispatchQueue.main.async { WindowCare.shared.end(stop) }; return }
             let result = Result {
                 if let runner = self.recommendationRunner { return try runner() }
-                return try CareRuntime.run(batch: true, dryRun: false, progress: { [weak self] message in
+                return try CareRuntime.run(batch: true, dryRun: false, shouldContinue: { !stop.isSet }, progress: { [weak self] message in
                     DispatchQueue.main.async { guard let self, self.busy else { return }; self.outcome.stringValue = message }
                 })
             }
             let fresh = ResourceDiagnostics.collect()
             DispatchQueue.main.async { [weak self] in
+                // Also when the window is gone: a quit may be waiting for this run.
+                defer { WindowCare.shared.end(stop) }
                 guard let self else { return }; self.setBusy(false); self.apply(fresh)
                 switch result {
                 case .success(let value):

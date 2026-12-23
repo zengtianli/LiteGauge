@@ -313,6 +313,23 @@
         }
       }
     },
+    "%@ 刷新": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 刷新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Refresh"
+          }
+        }
+      }
+    },
     "%@ 在本次采样占用 %lld%% CPU；短时高占用需再次采样确认。": {
       "extractionState": "manual",
       "localizations": {
@@ -343,6 +360,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ is already protected (%@); unchanged.\n"
+          }
+        }
+      }
+    },
+    "%@ 由你加的规则 %@ 保护；移出要移除这条规则，该前缀下的应用都不再受它保护：litegauge care protect remove %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 由你加的规则 %@ 保护；移出要移除这条规则，该前缀下的应用都不再受它保护：litegauge care protect remove %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is protected by your rule %@; to take it off, remove that rule, which stops protecting every app under the prefix: litegauge care protect remove %@"
           }
         }
       }
@@ -717,6 +751,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld cut out again within 15 minutes of booting: load is high during startup, which makes a cut more likely"
+          }
+        }
+      }
+    },
+    "%lld 秒内系统没有回应": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒内系统没有回应"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No answer from the system within %lld seconds"
           }
         }
       }
@@ -1136,22 +1187,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "↓ Received"
-          }
-        }
-      }
-    },
-    "⌘R 刷新": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⌘R 刷新"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⌘R Refresh"
           }
         }
       }
@@ -4028,6 +4063,23 @@
         }
       }
     },
+    "已移除保护规则 %@，该前缀下的应用现在可以关": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除保护规则 %@，该前缀下的应用现在可以关"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed the protection rule %@; apps under that prefix can be closed now"
+          }
+        }
+      }
+    },
     "已移除内置保护 %@：匹配的应用今后可被关闭。care protect reset 可恢复。\n": {
       "extractionState": "manual",
       "localizations": {
@@ -4105,23 +4157,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Asked to restore normal tabs; tab count not verified."
-          }
-        }
-      }
-    },
-    "已请求重新打开 %lld 个": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已请求重新打开 %lld 个"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Asked to reopen %lld"
           }
         }
       }
@@ -6864,6 +6899,39 @@
         }
       }
     },
+    "移除保护规则 %@？": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除保护规则 %@？"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the protection rule %@?"
+          }
+        }
+      }
+    },
+    "移除规则": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除规则"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Rule"
+          }
+        }
+      }
+    },
     "突然断电": {
       "localizations": {
         "zh-Hans": {
@@ -6912,18 +6980,19 @@
         }
       }
     },
-    "立即刷新（⌘R）": {
+    "立即刷新（%@）": {
+      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "立即刷新（⌘R）"
+            "value": "立即刷新（%@）"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refresh Now (⌘R)"
+            "value": "Refresh Now (%@)"
           }
         }
       }
@@ -8225,6 +8294,22 @@
         }
       }
     },
+    "选中的应用由这条前缀规则保护。移除后，该前缀下的应用都不再受它保护，可以被关闭。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选中的应用由这条前缀规则保护。移除后，该前缀下的应用都不再受它保护，可以被关闭。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected apps are protected by this prefix rule. Once it is removed, no app under the prefix is protected by it any more and all of them can be closed."
+          }
+        }
+      }
+    },
     "速度显示已关闭": {
       "localizations": {
         "zh-Hans": {
@@ -8787,6 +8872,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "; top apps: "
+          }
+        }
+      }
+    },
+    "；没打开：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "；没打开："
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; didn't open: "
           }
         }
       }

@@ -312,6 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var airItem: NSMenuItem?
     private var dockItem: NSMenuItem?
     private var refreshShortcut: AppShortcuts?
+    private var refreshItem: NSMenuItem?
     private var lastDataRefresh = Date.distantPast   // touched on the sampler queue only
     private var showsClock = true
     private var showsAir = false
@@ -321,6 +322,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var powerItem: NSMenuItem?
     private var careSettings: CareSettings?
     private var quitAfterCare = false
+    /// The waiting quit came from the settings window's 立即重新打开, so the app has to be open again afterwards.
+    private var reopenAfterCare = false
     /// The last minute of DC input, kept on disk for after a power cut. Touched on the sampler queue only.
     private var blackBox: PowerBlackBox?
     private var powerWindow: PowerDiagnosisWindowController?
@@ -336,7 +339,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             // The main menu first: the shared layer inserts 设置… (⌘,) and 检查更新… into its app menu.
             MainMenu.install(quit: #selector(quit), diagnose: #selector(openDiagnosis), target: self)
             // The settings window, the portable configuration and following `litegauge config …` (ProductLifecycle.swift).
-            let side = ProductLifecycle.installApp()
+            let side = ProductLifecycle.installApp(isHandling: { [weak self] in self?.isHandlingCare == true })
             careSettings = side.settings
             // 立即刷新 in the 操作 menu, with the shortcut the settings row and `litegauge shortcuts` set (⌘R by default).
             RefreshShortcut.perform = { [weak self] in self?.refreshNow() }
@@ -366,10 +369,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             }
             care.finished = { [weak self] in
                 guard let self else { return }
-                if self.terminationDeferred { NSApp.reply(toApplicationShouldTerminate: true) }
-                else if self.quitAfterCare { NSApp.terminate(nil) }
+                if self.terminationDeferred || self.quitAfterCare { self.finishDeferredQuit() }
                 else { self.diagnosticWindow?.diagnosticView.refresh() }
             }
+            WindowCare.shared.finished = { [weak self] in self?.finishDeferredQuit() }
             automaticCare = care; care.start()
         }
         startObservingSleep()
@@ -419,7 +422,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         menu.removeAllItems()
         menu.delegate = self
         let refresh = NSMenuItem(title: String(localized: "立即刷新"), action: #selector(refreshNow), keyEquivalent: "r")
-        refresh.target = self
+        refresh.target = self; refreshItem = refresh
         menu.addItem(refresh)
         let diagnose = NSMenuItem(title: String(localized: "资源建议与自动处理…"), action: #selector(openDiagnosis), keyEquivalent: "")
         diagnose.target = self
@@ -464,7 +467,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         refreshCarePresentation()
     }
 
+    /// The panel's 立即刷新 follows the same setting as 操作 › 立即刷新: its key, its tooltip and the footer.
+    private func refreshPanelShortcut() {
+        guard let shortcut = refreshShortcut else { return }
+        let key = shortcut.enabled ? shortcut.binding.key : ""
+        refreshItem?.keyEquivalent = key; refreshItem?.keyEquivalentModifierMask = shortcut.binding.modifiers
+        summary.setRefreshShortcut(key: key, modifiers: shortcut.binding.modifiers, combo: shortcut.enabled ? shortcut.comboText : nil)
+    }
+
     private func refreshCarePresentation() {
+        refreshPanelShortcut()
         let policy = try? CareStore().policy()
         let linkOn = policy?.monitorsLinkSpeeds ?? false
         linkItem?.state = linkOn ? .on : .off; summary.setLinkEnabled(linkOn)
@@ -586,9 +598,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private func apply(_ snapshot: MetricsSnapshot, sessions: SessionSummary) {
         latest = snapshot
         latestSessions = sessions
-        automaticCare?.sample(snapshot)
+        // A quit that waits for the handling in progress must not start another one.
+        if !quitAfterCare && !terminationDeferred { automaticCare?.sample(snapshot) }
         renderStatus()
-        if menuOpen { summary.update(snapshot); summary.sessions.update(sessions) }
+        // The refresh shortcut is not part of the policy: `litegauge shortcuts` can change it while the panel is open.
+        if menuOpen { summary.update(snapshot); summary.sessions.update(sessions); refreshPanelShortcut() }
         if !didReportReady, snapshot.cpuPercent != nil {
             didReportReady = true
             if let benchmark {
@@ -683,9 +697,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))
     }
     @objc private func quit() { requestQuit() }
+    /// Automatic handling, or a run started from the window: a quit stops it and waits for it to clean up.
+    private var isHandlingCare: Bool { automaticCare?.isHandling == true || WindowCare.shared.isHandling }
+    private func stopCare() { automaticCare?.suspend(); WindowCare.shared.stop() }
+    /// Carries out a quit that was waiting, once nothing is being handled any more.
+    private func finishDeferredQuit() {
+        guard !isHandlingCare else { return }
+        if terminationDeferred { NSApp.reply(toApplicationShouldTerminate: true) }
+        else if reopenAfterCare {
+            // The instance the button opened met this one and quit (single-instance guard). Give it a moment to be gone,
+            // then open one again right before leaving.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                guard let self, self.reopenAfterCare, !self.isHandlingCare else { return }
+                self.reopenAfterCare = false; self.quitAfterCare = false
+                LifecycleLanguage.relaunch()
+            }
+        } else if quitAfterCare { NSApp.terminate(nil) }
+    }
     func requestQuit() {
-        if automaticCare?.isHandling == true {
-            quitAfterCare = true; automaticCare?.suspend()
+        reopenAfterCare = false
+        if isHandlingCare {
+            quitAfterCare = true; stopCare()
             careStatusItem?.title = String(localized: "完成后台处理后退出轻仪")
         } else { NSApp.terminate(nil) }
     }
@@ -698,10 +730,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard automaticCare?.isHandling == true else { return .terminateNow }
-        terminationDeferred = true; automaticCare?.suspend()
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        return terminationReply(systemQuit: event?.eventClass == AEEventClass(kCoreEventClass) && event?.eventID == AEEventID(kAEQuitApplication))
+    }
+    /// Only a quit event (logout, the Dock, another process) is answered later. 立即重新打开 calls `NSApp.terminate` inside a
+    /// main-queue block: `.terminateLater` would nest a run loop in that block, the main queue would never run again, and
+    /// the handling could not report its end. That quit is declined and carried out again once the handling has ended.
+    func terminationReply(systemQuit: Bool) -> NSApplication.TerminateReply {
+        guard isHandlingCare else { return .terminateNow }
+        stopCare()
         careStatusItem?.title = String(localized: "完成后台处理后退出轻仪")
-        return .terminateLater
+        if systemQuit { terminationDeferred = true; return .terminateLater }
+        quitAfterCare = true; reopenAfterCare = LifecycleLanguage.needsRelaunch
+        return .terminateCancel
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -819,6 +860,21 @@ extension AppDelegate {
             && ["立即刷新", String(localized: "退出轻仪"), String(localized: "打开活动监视器…"), String(localized: "资源建议与自动处理…")].allSatisfy { title in items.filter { $0.title == title }.count == 1 }
         checks["shortcuts_cmd_r_q"] = refresh?.keyEquivalent == "r" && quit?.keyEquivalent == "q"
             && refresh?.keyEquivalentModifierMask == .command && quit?.keyEquivalentModifierMask == .command
+        let shortcutSuite = ProductLifecycle.isolatedSuitePrefix + "panel-" + UUID().uuidString
+        if let preferences = UserDefaults(suiteName: shortcutSuite), let button = summary.buttons[String(localized: "立即刷新")],
+           let footer = summary.buttons[String(localized: "刷新")] {
+            let shortcut = RefreshShortcut.make(defaults: preferences)
+            refreshShortcut = shortcut
+            shortcut.setEnabled(false); refreshPanelShortcut()
+            checks["panel_refresh_shortcut_off"] = refresh?.keyEquivalent == "" && button.keyEquivalent == ""
+                && button.toolTip?.contains("⌘") == false && !footer.title.contains("⌘")
+            try? shortcut.setBinding(.init(key: "r", modifiers: [.command, .shift]), enable: true); refreshPanelShortcut()
+            checks["panel_refresh_shortcut_rebound"] = button.keyEquivalent == "r" && button.keyEquivalentModifierMask == [.command, .shift]
+                && button.toolTip?.contains("⇧⌘R") == true && footer.title.contains("⇧⌘R")
+            try? shortcut.setBinding(.init(key: "r", modifiers: .command)); refreshPanelShortcut()
+            refreshShortcut = nil
+            UserDefaults.standard.removePersistentDomain(forName: shortcutSuite)
+        }
         checks["actions_wired"] = [refresh, quit, activity, diagnose, auto].allSatisfy { item in
             guard let item, let action = item.action, let target = item.target as? NSObject else { return false }
             return target === self && target.responds(to: action) }
@@ -1224,6 +1280,22 @@ extension AppDelegate {
         diagnosticView.recommendationRunner = { CareRunResult(ok: false, report: report, actions: [], message: String(localized: "本次处理 0 项。示例条件已变化。")) }
         diagnosticView.activateRecommendationsForTest()
         checks["recommendation_zero_actions_explained"] = wait(5) { !diagnosticView.busy } && diagnosticView.operationOutcome.contains(String(localized: "处理 0 项"))
+        // Quitting during a run started from the window waits for it instead of leaving its pressure tool behind.
+        diagnosticView.apply(diagnosis, careReport: report)
+        let gate = DispatchSemaphore(value: 0)
+        diagnosticView.recommendationRunner = {
+            gate.wait()
+            return CareRunResult(ok: false, report: report, actions: [], message: String(localized: "本次处理 0 项。示例条件已变化。"))
+        }
+        diagnosticView.activateRecommendationsForTest()
+        // Not a quit event (立即重新打开 calls NSApp.terminate from a main-queue block): never .terminateLater, that would hang.
+        let directQuit = applicationShouldTerminate(NSApp), directQuitWaits = quitAfterCare && !terminationDeferred
+        let quitDuringRun = terminationReply(systemQuit: true)
+        gate.signal()
+        let runEnded = wait(5) { !diagnosticView.busy && !WindowCare.shared.isHandling }
+        checks["quit_waits_for_the_window_run"] = quitDuringRun == .terminateLater && runEnded && applicationShouldTerminate(NSApp) == .terminateNow
+        checks["reopen_during_the_window_run_does_not_block"] = directQuit == .terminateCancel && directQuitWaits
+        terminationDeferred = false; quitAfterCare = false; reopenAfterCare = false
         let noReady = CareReport(enabled: false, checkedAt: Date(), suggestions: [])
         diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy(enabled: false, services: CareService.allCases))
         checks["paused_manual_recheck_is_enabled_without_ready_items"] = diagnosticView.batchWithoutSelection

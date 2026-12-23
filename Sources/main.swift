@@ -388,11 +388,13 @@ case .careBudget(let action, let value, let json):
         exit(1)
     }
 case .careReopen(let ids, let json):
-    let opened = AppReopener.reopen(ids)
-    let missing = ids.filter { !opened.contains($0) }
-    if json { writeJSONObject(["ok": missing.isEmpty, "opened": opened, "notInstalled": missing]) }
-    else { CLIOutput.write(String(localized: "已请求重新打开 \(opened.count) 个") + (missing.isEmpty ? "" : String(localized: "；没装：") + missing.joined(separator: "、")) + "\n") }
-    exit(missing.isEmpty ? 0 : 1)
+    let outcome = AppReopener.reopen(ids)
+    let ok = outcome.missing.isEmpty && outcome.failed.isEmpty
+    if json {
+        writeJSONObject(["ok": ok, "opened": outcome.opened, "notInstalled": outcome.missing,
+                         "failed": outcome.failed.map { ["bundleId": $0.id, "message": $0.message] }])
+    } else { CLIOutput.write(outcome.text + "\n") }
+    exit(ok ? 0 : 1)
 case .careProtect(let action, let pattern, let json):
     do {
         let store = CareStore()

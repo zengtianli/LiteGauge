@@ -78,6 +78,13 @@ struct AppProtection: Equatable {
         return base.count <= 155 && parts.count >= 2 && parts.allSatisfy { !$0.isEmpty } && base.unicodeScalars.allSatisfy(allowed.contains)
     }
 
+    /// The user's own rules that keep these apps, exact ids and prefixes ("com.example.*") alike: what has to go for them
+    /// to be unprotected. An id none of them covers stays as it is, so `remove` can say why it cannot come off.
+    func userRules(for bundleIDs: [String]) -> [String] {
+        let own = userAdded.filter { rule in bundleIDs.contains { Self.matches(rule, bundleID: $0) } }
+        return own + bundleIDs.filter { id in !own.contains { Self.matches($0, bundleID: id) } }
+    }
+
     enum Change: Equatable { case added, restoredBuiltin, alreadyProtected(String), removed, removedBuiltin(String) }
 
     mutating func add(_ pattern: String) throws -> Change {
@@ -95,6 +102,9 @@ struct AppProtection: Equatable {
 
     mutating func remove(_ pattern: String) throws -> Change {
         if let index = userAdded.firstIndex(where: { $0.lowercased() == pattern.lowercased() }) { userAdded.remove(at: index); return .removed }
+        if let covering = self.rule(bundleID: pattern), covering.source == "user" {
+            throw ReclaimError(message: String(localized: "\(pattern) 由你加的规则 \(covering.pattern) 保护；移出要移除这条规则，该前缀下的应用都不再受它保护：litegauge care protect remove \(covering.pattern)"))
+        }
         guard let builtin = Self.builtins.first(where: { $0.pattern.lowercased() == pattern.lowercased() || Self.matches($0, bundleID: pattern, executableName: nil) }) else {
             throw ReclaimError(message: String(localized: "\(pattern) 不在保护名单里。"))
         }

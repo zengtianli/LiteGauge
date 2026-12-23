@@ -85,7 +85,7 @@ final class GaugePanelView: NSVisualEffectView {
         label("Air ↔ Mini", frame: NSRect(x: 60, y: 34, width: 200, height: 15), size: 10, color: .secondaryLabelColor)
         let refresh = action(String(localized: "立即刷新"), y: 15, frame: NSRect(x: 308, y: 15, width: 32, height: 30))
         refresh.image = NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: String(localized: "立即刷新"))
-        refresh.imagePosition = .imageOnly; refresh.toolTip = String(localized: "立即刷新（⌘R）")
+        refresh.imagePosition = .imageOnly
         addSubview(sessions)
         separator(238); addSubview(resources); separator(407)
         label(ConnectionWords.load()["header"] ?? String(localized: "两机连接"), frame: NSRect(x: 20, y: 413, width: 270, height: 20), size: 12, weight: .semibold)
@@ -103,7 +103,7 @@ final class GaugePanelView: NSVisualEffectView {
         action(String(localized: "检查更新…"), y: 730)
         separator(764)
         let footer = action(String(localized: "刷新"), y: 778, frame: NSRect(x: 20, y: 778, width: 160, height: 24))
-        footer.title = String(localized: "⌘R 刷新"); footer.font = .systemFont(ofSize: 11); footer.contentTintColor = .secondaryLabelColor
+        setRefreshShortcut(key: "r", modifiers: .command, combo: "⌘R"); footer.font = .systemFont(ofSize: 11); footer.contentTintColor = .secondaryLabelColor
         let quit = action(String(localized: "退出轻仪"), y: 778, frame: NSRect(x: 226, y: 778, width: 114, height: 24))
         quit.title = String(localized: "退出轻仪  ⌘Q"); quit.alignment = .right; quit.font = .systemFont(ofSize: 11)
         quit.contentTintColor = .secondaryLabelColor
@@ -213,6 +213,13 @@ final class GaugePanelView: NSVisualEffectView {
         setPower(reading: snapshot.power)
         links.update(snapshot.link ?? PairLinkReading())
         setAccessibilityLabel(String(localized: "轻仪资源与会话摘要"))
+    }
+    /// 立即刷新 carries the shortcut set in Settings; `combo` is nil while it is switched off.
+    func setRefreshShortcut(key: String, modifiers: NSEvent.ModifierFlags, combo: String?) {
+        guard let refresh = buttons[String(localized: "立即刷新")], let footer = buttons[String(localized: "刷新")] else { return }
+        refresh.keyEquivalent = key; refresh.keyEquivalentModifierMask = modifiers
+        refresh.toolTip = combo.map { String(localized: "立即刷新（\($0)）") } ?? String(localized: "立即刷新")
+        footer.title = combo.map { String(localized: "\($0) 刷新") } ?? String(localized: "刷新")
     }
     func updateSessions() { sessions.update(SessionSummary.read(), force: true) }
     func setLinkEnabled(_ enabled: Bool) { linkSwitch.state = enabled ? .on : .off }

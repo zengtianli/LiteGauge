@@ -41,7 +41,7 @@ struct ResourceActionResult: Encodable {
 /// Explicit actions only. Each adapter uses the application's own shutdown or the OS connection API.
 /// The opt-in care controller shares these adapters. No cache purges, forced termination or login-item changes.
 enum ResourceActions {
-    private final class OpenResult {
+    final class OpenResult {
         private let lock = NSLock()
         private var complete = false
         private var errorText: String?

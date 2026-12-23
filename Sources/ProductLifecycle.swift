@@ -108,11 +108,15 @@ enum ProductLifecycle {
 
     /// Called once from applicationDidFinishLaunching, and by the lifecycle self-test to run this same code offscreen:
     /// the settings window with LiteGauge's own groups, the portable configuration, and following the command line.
-    static func installApp() -> AppSide {
+    /// `isHandling` is the App's own view of handling in progress, including the moments before it holds the lease.
+    static func installApp(isHandling: @escaping () -> Bool = { false }) -> AppSide {
         let store = store()
         let settings = CareSettings(store: store)
         let configuration = makeConfiguration(store: store)
         AppLifecycleUI.install(name: name, configuration: configuration, updateSource: updateSource)
+        // An App that is handling something quits only once that is done, long after the replacement stopped waiting, and
+        // nothing would open it again. The update is refused before anyone is asked to quit.
+        AppLifecycleUI.shared.canInstallUpdate = { !isHandling() && CareLease.holder(directory: store.directory) == nil }
         let shortcut = RefreshShortcut.make(defaults: defaults())
         let shortcutSettings = ShortcutSettings(shortcut: shortcut)
         AppLifecycleUI.shared.productGroups = { settings.groups() + [shortcutSettings.group()] }
@@ -173,6 +177,7 @@ enum ProductLifecycle {
         product.windowEntry = windowEntry
         product.out = { printed += $0; CLIOutput.write($0 + "\n") }
         product.runningApp = runningApp
+        product.canInstallUpdate = { CareLease.holder(directory: store.directory) == nil }
         product.changed = { if (try? configuration.exportData()) != before { policyApplied(store) } }
         let code = AppLifecycleCLI.run(arguments, product: product)
         // Like every other LiteGauge command: a usage error names its reason on stderr even when --json was asked for.
@@ -504,6 +509,12 @@ extension ProductLifecycle {
         let unconfirmed = run("update", "install")
         check("update_install_needs_yes", unconfirmed.code == 2 && errorCode(unconfirmed) == "confirmation_required" && unconfirmed.body["ok"] as? Bool == false
               && unconfirmed.stderr.contains("用 --help 查看用法"))
+        do {
+            let idle = AppLifecycleUI.shared.canInstallUpdate?() == true
+            let lease = try CareLease(directory: isolatedStore.directory)
+            let busy = withExtendedLifetime(lease) { (window: AppLifecycleUI.shared.canInstallUpdate?(), command: run("update", "install", "--yes")) }
+            check("update_install_waits_for_handling_in_progress", idle && busy.window == false && busy.command.code == 1 && errorCode(busy.command) == "busy")
+        } catch { check("update_install_waits_for_handling_in_progress", false) }
         let stray = run("update", "install", "extra")
         check("update_install_usage_error_exit_2", stray.code == 2 && errorCode(stray) == "usage")
         check("update_commands_download_and_replace_nothing", underTest() == appBefore
