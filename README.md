@@ -78,7 +78,7 @@ Agent 可用 `litegauge sessions status --json` 读取同一摘要，`litegauge 
 
 设置里的「异常恢复」开关只管两项服务：压力持续偏高时，Shadowrocket 超过 512 MiB 重连隧道、OrbStack 超过 2 GiB 正常重启虚拟机后台，会短暂断网或中断容器；配置、镜像和数据保留。每次最多处理一个，成功后至少观察 1 小时，失败后暂停 6 小时。Shadowrocket 不会被关闭；OrbStack 在回收时按普通应用关闭。
 
-真实点击「按建议处理」前会先确认将关闭的应用数量。顶部显示进度、已关闭的应用、等待保存确认的应用和内存前后变化，历史结果标明时间。CLI 的 `care reclaim --yes --json` 返回 `status`、`apps[]`（每个应用的 `result`：`closed`、`pending_save`、`refused`、`identity_changed`）、`pendingSaveApps`、`protectedApps` 和前后读数；什么都没做为 `no_action`，发了退出请求但没有应用退出为 `not_completed`，两者都是 `ok: false`、退出码 1，预览为 `preview`。
+真实点击「按建议处理」前会先确认将关闭的应用数量。顶部显示进度、已关闭的应用、等待保存确认的应用和内存前后变化，历史结果标明时间。CLI 的 `care reclaim --yes --json` 返回 `status`、`apps[]`（每个应用的 `result`：`closed`、`pending_save`、`interrupted`（已请求退出，等待被中断）、`refused`、`identity_changed`）、`pendingSaveApps`、`protectedApps` 和前后读数；什么都没做为 `no_action`，发了退出请求但没有应用退出为 `not_completed`，两者都是 `ok: false`、退出码 1，预览为 `preview`。
 
 浏览器自 0.5.1 起按普通应用关闭，不再需要 0.4.3 的单独许可（`care browsers` 保留兼容，不再影响行为）。关闭后不再打开，不自动点击丢弃表单；下载和页面任务可能中断，浏览器自身决定下次打开如何恢复。
 

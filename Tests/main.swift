@@ -500,9 +500,10 @@ var missingSessionRejected = false
 do { _ = try BrowserRecovery.backup(root: sessionRoot, destination: backupDest) } catch { missingSessionRejected = true }
 check(missingSessionRejected, "missing normal session blocks browser quit instead of risking an empty restore")
 var firstLease: CareLease? = try CareLease(directory: careDirectory)
-var leaseBlocked = false
-do { _ = try CareLease(directory: careDirectory) } catch { leaseBlocked = true }
+var leaseBlocked = false, leaseBlockedText = ""
+do { _ = try CareLease(directory: careDirectory) } catch { leaseBlocked = true; leaseBlockedText = error.localizedDescription }
 check(firstLease != nil && leaseBlocked, "cross-process action lease excludes another action")
+check(leaseBlockedText.contains("另一项处理或回收正在进行"), "a held lease is reported as another action in progress, not as a system error")
 // `care status` reports an action in progress from the holder's note, without taking or testing the lock.
 check(CareLease.holder(directory: careDirectory) == getpid(), "the lease names its holder, and a refused second attempt leaves the note alone")
 firstLease = nil
@@ -795,6 +796,9 @@ check(stillOver.stillOverBudget == true && stillOver.message.contains("仍高于
 let interruptedResult = ReclaimResult(dryRun: false, trigger: "cli", before: reading(7.5), after: reading(7.4), processes: [],
     pressure: PressureOutcome(status: "interrupted", performed: true, reachedWarn: false, seconds: 3, reason: "interrupted"), budgetBytes: 5 * gibibyte)
 check(interruptedResult.status == "interrupted" && !interruptedResult.ok, "an interrupted reclaim is not a success")
+check(interruptedResult.stillOverBudget == true && interruptedResult.nextAutomaticWait == MemoryBudget.minimumInterval
+      && stillOver.nextAutomaticWait == MemoryBudget.backoffInterval && reclaimed.nextAutomaticWait == MemoryBudget.minimumInterval,
+      "only a completed reclaim that stays over budget makes the resident guard back off")
 check(CareRunResult(ok: true, report: browserReport, actions: [], message: "reclaimed", reclaim: reclaimed).status == "completed"
       && CareRunResult(ok: false, report: browserReport, actions: [], message: "none", reclaim: nothingDone).status == "no_action",
       "a one-click run counts a real reclaim, and still reports no_action when nothing was done")
@@ -860,6 +864,15 @@ check(MemoryBudget.suggested(totalBytes: 16 * gibibyte) == 8 * gibibyte && Memor
       && MemoryBudget.label(5 * gibibyte) == "5 GiB" && MemoryBudget.label(MemoryBudget.bytes(gib: 4.8)) == "4.8 GiB",
       "the budget choices scale with this Mac's memory and always include the one in force")
 // Closing apps automatically is its own switch: off, a budget run only sweeps and reclaims.
+var displayOnly = CarePolicy(); displayOnly.memoryBudgetBytes = 5 * gibibyte
+let beforeDisplay = displayOnly
+displayOnly.linkSpeedsEnabled = false; displayOnly.menuBarClockEnabled = false; displayOnly.menuBarAirEnabled = true
+displayOnly.menuBarMiniEnabled = false; displayOnly.menuBarPowerEnabled = false; displayOnly.dockIconEnabled = false
+var protectedMore = beforeDisplay; protectedMore.protectedApps = ["com.example.App"]
+var idleChanged = beforeDisplay; idleChanged.budgetIdleMinutes = 30
+check(displayOnly != beforeDisplay && displayOnly.withoutDisplaySwitches == beforeDisplay.withoutDisplaySwitches
+      && ![CarePolicy(), protectedMore, idleChanged].contains { $0.withoutDisplaySwitches == beforeDisplay.withoutDisplaySwitches },
+      "display switches leave automatic handling unchanged; budget, protection and idle time do not")
 check(CarePolicy().closesAppsAutomatically && CarePolicy().automaticAction.contains("关闭不在前台且 10 分钟没到过前台"), "automatic runs close idle apps unless told not to")
 try firstSwitchStore.setBudgetClosesApps(false)
 let keepAppsPolicy = try firstSwitchStore.policy()
@@ -1133,6 +1146,11 @@ let waitingJSON = object(try CLIOutput.json(waitingSave, pretty: false))
 check(waitingSave.status == "not_completed" && !waitingSave.ok && !waitingSave.acted && (waitingJSON["pendingSaveApps"] as? [[String: Any]])?.count == 1
       && waitingJSON["closedAppCount"] as? Int == 0 && waitingSave.message.contains("等待保存确认，未关闭 1 个：Draft") && waitingSave.message.contains("未强制结束"),
       "an app that stays on its save prompt is listed separately and never counted as closed")
+let cutShort = ReclaimResult(dryRun: false, trigger: "cli", before: reading(7.5), after: reading(7.5), processes: [], pressure: keptBackgroundPressure,
+                             apps: [decided("Draft", "interrupted")], keptBackground: true)
+check(cutShort.status == "not_completed" && !cutShort.ok && cutShort.pendingSaveApps.isEmpty && cutShort.interruptedApps.count == 1
+      && cutShort.message.contains("等待被中断，未确认 1 个：Draft") && !cutShort.message.contains("保存确认"),
+      "an app whose quit wait was cut short is not reported as waiting on a save prompt")
 let mixedApps = ReclaimResult(dryRun: false, trigger: "manual", before: reading(9), after: reading(5.5), processes: [], pressure: ranPressure,
                               apps: [decided("Browser", "closed", mb: 1024), decided("Draft", "pending_save"), decided("Gone", "identity_changed")],
                               protectedApps: [AppDecision(pid: 2, name: "Ghostty", bundleID: "com.mitchellh.ghostty", footprintBytes: nil, role: "protected", reason: "builtin", detail: "内置：终端")],

@@ -232,7 +232,7 @@ struct AppDecision: Codable, Equatable {
     /// builtin · user · agent · system · input · self (protected) · frontmost · recent · unknown_activity (retained) · all · only (target)
     let reason: String
     let detail: String
-    /// candidate (preview) · closed · pending_save · refused · identity_changed · not_attempted
+    /// candidate (preview) · closed · pending_save · interrupted (asked to quit, the wait was cut short) · refused · identity_changed · not_attempted
     var result: String? = nil
     var token: String? = nil
 

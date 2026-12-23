@@ -2825,6 +2825,22 @@
         }
       }
     },
+    "另一项处理或回收正在进行，本次未执行；稍后再试。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一项处理或回收正在进行，本次未执行；稍后再试。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another action or reclaim is in progress; nothing was done this time. Try again later."
+          }
+        }
+      }
+    },
     "另加 %lld 项：%@%@。": {
       "extractionState": "manual",
       "localizations": {
@@ -4157,6 +4173,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Asked to restore normal tabs; tab count not verified."
+          }
+        }
+      }
+    },
+    "已请求退出，等待被中断，未确认 %lld 个：%@。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求退出，等待被中断，未确认 %lld 个：%@。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asked to quit, wait interrupted, outcome not confirmed for %lld: %@."
           }
         }
       }

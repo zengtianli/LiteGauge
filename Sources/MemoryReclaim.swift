@@ -389,6 +389,8 @@ struct ReclaimResult: Encodable {
     var closedApps: [AppDecision] { apps.filter { $0.result == "closed" } }
     /// Accepted the quit request but still running at the deadline: normally a save prompt. Never forced.
     var pendingSaveApps: [AppDecision] { apps.filter { $0.result == "pending_save" } }
+    /// Accepted the quit request, but the wait was cut short (lock, quit, settings change, Ctrl-C): outcome unknown.
+    var interruptedApps: [AppDecision] { apps.filter { $0.result == "interrupted" } }
     var unhandledApps: [AppDecision] { apps.filter { ["refused", "identity_changed", "not_attempted"].contains($0.result ?? "") } }
     /// Something was actually done: an app closed, a signal sent, or the pressure tool run.
     var acted: Bool { !dryRun && (!closedApps.isEmpty || signalledCount > 0 || pressure.performed) }
@@ -398,12 +400,17 @@ struct ReclaimResult: Encodable {
         if dryRun { return "preview" }
         if pressure.status == "interrupted" { return "interrupted" }
         if acted { return "completed" }
-        return pendingSaveApps.isEmpty && unhandledApps.isEmpty ? "no_action" : "not_completed"
+        return pendingSaveApps.isEmpty && interruptedApps.isEmpty && unhandledApps.isEmpty ? "no_action" : "not_completed"
     }
     var ok: Bool { dryRun || status == "completed" }
     var stillOverBudget: Bool? {
         guard !dryRun, !keptBackground, let budgetBytes, let after else { return nil }
         return after.usedBytes >= budgetBytes
+    }
+    /// How long the resident guard stays quiet after this run. An interrupted one says nothing about what a full
+    /// reclaim would leave, so like the journal it sets no back-off.
+    var nextAutomaticWait: TimeInterval {
+        status != "interrupted" && stillOverBudget == true ? MemoryBudget.backoffInterval : MemoryBudget.minimumInterval
     }
     var reducedBytes: UInt64? {
         guard let before, let after else { return nil }
@@ -438,6 +445,7 @@ struct ReclaimResult: Encodable {
         if status == "no_action" { lines.append(String(localized: "本次处理 0 项。")) }
         if !closedApps.isEmpty { lines.append(String(localized: "已正常关闭 \(closedApps.count) 个应用（关闭前合计约 \(total(closedApps))）：\(names(closedApps))。")) }
         if !pendingSaveApps.isEmpty { lines.append(String(localized: "等待保存确认，未关闭 \(pendingSaveApps.count) 个：\(names(pendingSaveApps))（收到正常退出请求后仍在运行；未强制结束）。")) }
+        if !interruptedApps.isEmpty { lines.append(String(localized: "已请求退出，等待被中断，未确认 \(interruptedApps.count) 个：\(names(interruptedApps))。")) }
         if !unhandledApps.isEmpty { lines.append(String(localized: "未处理 \(unhandledApps.count) 个（退出请求未被接受或应用已变化）：\(names(unhandledApps))。")) }
         if !missingOnly.isEmpty { lines.append(String(localized: "未运行：\(missingOnly.joined(separator: "、"))。")) }
         if !keptApps, apps.isEmpty, missingOnly.isEmpty { lines.append(String(localized: "没有可关闭的应用：运行中的都受保护\(retainedApps.isEmpty ? "" : "、在前台或刚用过")。")) }
@@ -539,10 +547,7 @@ enum MemoryReclaim {
             return result(after: nil, processes: rows.map { ReclaimSweep.target($0, result: "candidate") }, pressure: PressureReclaim.preview())
         }
         var lease: CareLease?
-        if !leaseOwned {
-            do { lease = try CareLease(directory: store.directory) }
-            catch { throw ReclaimError(message: String(localized: "另一项处理或回收正在进行，本次未执行；稍后再试。")) }
-        }
+        if !leaseOwned { lease = try CareLease(directory: store.directory) }
         defer { withExtendedLifetime(lease) {} }
         var targets: [ReclaimTarget] = [], pressure = skipped
         if !keepBackground {

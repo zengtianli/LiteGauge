@@ -132,10 +132,7 @@ enum CareRuntime {
                                              keepBackground: options.keepBackground, before: before)
         }
         var lease: CareLease?
-        if !leaseOwned {
-            do { lease = try CareLease(directory: store.directory) }
-            catch { throw ReclaimError(message: String(localized: "另一项处理或回收正在进行，本次未执行；稍后再试。")) }
-        }
+        if !leaseOwned { lease = try CareLease(directory: store.directory) }
         defer { withExtendedLifetime(lease) {} }
         if !outcome.apps.isEmpty {
             progress(String(localized: "正在请求 \(outcome.apps.count) 个应用正常退出；有保存提示的会停在提示上…"))
@@ -197,7 +194,8 @@ enum AppCloser {
 
     /// NSRunningApplication.terminate() only: the same request as the app's own Quit. Each target is re-read first
     /// (same pid, start time, owner and bundle id; never a locked protected id). All requests go out, then one shared
-    /// wait. Still running at the deadline means the app is holding a prompt, almost always "save changes?".
+    /// wait. Still running at the deadline means the app is holding a prompt, almost always "save changes?"; a wait
+    /// ended early by `shouldStop` proves nothing of the kind, so those are `interrupted`.
     static func close(_ targets: [AppDecision], wait: Double = waitSeconds, shouldStop: () -> Bool = { false }) -> [AppDecision] {
         var results = targets
         var pending: [Int: (app: NSRunningApplication, identity: ProcessIdentity)] = [:]
@@ -219,8 +217,8 @@ enum AppCloser {
                 if gone { results[index].result = "closed"; pending[index] = nil }
             }
         }
-        _ = ResourceActions.wait(wait) { settle(); return pending.isEmpty || shouldStop() }
-        for index in pending.keys { results[index].result = "pending_save" }
+        let endedEarly = ResourceActions.wait(wait) { settle(); return pending.isEmpty || shouldStop() }
+        for index in pending.keys { results[index].result = endedEarly ? "interrupted" : "pending_save" }
         return results
     }
 }
@@ -241,31 +239,44 @@ final class AutomaticCareController {
     var isHandling: Bool { busy }
     private(set) var enabled = false
     private(set) var status = String(localized: "自动处理未开启")
+    /// What the status line says while nothing is being handled.
+    private var idleStatus = String(localized: "自动处理未开启")
+    /// The policy the current schedule and any run in progress were started under; nil = unreadable.
+    private var applied: CarePolicy?
     var changed: ((String) -> Void)?
     var finished: (() -> Void)?
 
     func start() {
+        // Nothing is known about use before this App started, so the idle window starts now, as after sleep or lock.
+        activity.presentSince = Date()
         trackForeground()
         reload()
         observer = DistributedNotificationCenter.default().addObserver(forName: CareStore.policyChanged, object: nil, queue: .main) { [weak self] _ in self?.reload() }
     }
     private func reload() {
+        let stored = Result { try store.policy() }
+        // Every setting posts the same notification; a display switch must not cancel a run in progress.
+        if busy, let applied, let next = try? stored.get(), next.withoutDisplaySwitches == applied.withoutDisplaySwitches {
+            changed?(status); return
+        }
         generation += 1; schedule.reset(); budgetSchedule.reset(); cancel.set()
+        applied = try? stored.get()
         do {
-            let policy = try store.policy()
+            let policy = try stored.get()
             enabled = policy.enabled; budgetBytes = policy.memoryBudgetBytes
-            status = (budgetBytes.map { String(localized: "预算 \(MemoryBudget.label($0)) · 超过后") + (policy.closesAppsAutomatically ? String(localized: "关闭闲置应用并回收") : String(localized: "只回收，不关应用")) } ?? String(localized: "超预算自动处理已关闭"))
+            idleStatus = (budgetBytes.map { String(localized: "预算 \(MemoryBudget.label($0)) · 超过后") + (policy.closesAppsAutomatically ? String(localized: "关闭闲置应用并回收") : String(localized: "只回收，不关应用")) } ?? String(localized: "超预算自动处理已关闭"))
                 + (enabled ? String(localized: " · 异常恢复已开启") : "")
-        } catch { enabled = false; budgetBytes = nil; status = String(localized: "策略不可读，自动处理已关闭") }
-        changed?(status)
+        } catch { enabled = false; budgetBytes = nil; idleStatus = String(localized: "策略不可读，自动处理已关闭") }
+        showIdle()
     }
+    private func showIdle() { status = idleStatus; changed?(status) }
     /// Sleep, lock and quit: stop scheduling and end a reclaim in progress (its pressure tool is ended within a second).
     func suspend() { generation += 1; schedule.reset(); budgetSchedule.reset(); cancel.set() }
     /// Back from sleep or lock: time away does not make apps idle, so the idle window starts again from now.
     func resumed() { activity.presentSince = Date() }
 
     /// Records when each app was last frontmost (activated or deactivated); an app never frontmost since this App
-    /// started falls back to its own launch time.
+    /// started falls back to its own launch time or this App's start, whichever is later.
     private func trackForeground() {
         let center = NSWorkspace.shared.notificationCenter
         func pid(_ note: Notification) -> Int32? {
@@ -293,7 +304,7 @@ final class AutomaticCareController {
         if let front = NSWorkspace.shared.frontmostApplication { seen.lastForeground[front.processIdentifier] = Date() }
         queue.async { [weak self] in
             guard let self else { return }
-            var wait = MemoryBudget.minimumInterval, text: String?
+            var wait: TimeInterval, text: String?
             do {
                 let now = Date(), journal = try self.store.journal()
                 switch MemoryBudget.decision(usedBytes: MetricsSampler().sample().memory?.usedBytes,
@@ -311,7 +322,7 @@ final class AutomaticCareController {
                                                 store: self.store, leaseOwned: true, shouldStop: { flag.isSet })
                     }
                     text = result.headline
-                    if result.stillOverBudget == true { wait = MemoryBudget.backoffInterval }
+                    wait = result.nextAutomaticWait
                 case .cooling(let until), .backoff(let until): wait = max(10, until.timeIntervalSince(now))
                 case .off, .unreadable, .under: wait = 10
                 }
@@ -321,9 +332,11 @@ final class AutomaticCareController {
             }
             DispatchQueue.main.async {
                 self.busy = false
-                self.budgetSchedule.wait(until: ProcessInfo.processInfo.systemUptime + wait)
+                // Cancelled by a policy change, lock or quit: that already reset the schedule, and the result is not shown.
+                if self.generation == ticket { self.budgetSchedule.wait(until: ProcessInfo.processInfo.systemUptime + wait) }
                 self.finished?()
-                guard self.generation == ticket, let text else { return }
+                guard self.generation == ticket else { self.showIdle(); return }
+                guard let text else { return }
                 self.status = text; self.changed?(self.status)
             }
         }
@@ -348,7 +361,7 @@ final class AutomaticCareController {
             DispatchQueue.main.async {
                 self.busy = false
                 self.finished?()
-                guard self.generation == ticket else { return }
+                guard self.generation == ticket else { self.showIdle(); return }
                 switch result {
                 case .success(let value): self.status = value.message
                 case .failure(let error): self.status = String(localized: "自动处理暂缓：\((error as? ResourceActionError)?.message ?? error.localizedDescription)")

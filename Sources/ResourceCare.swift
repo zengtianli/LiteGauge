@@ -12,7 +12,7 @@ enum CareService: String, Codable, CaseIterable {
     var operation: String { browser ? String(localized: "正常关闭浏览器，保持关闭") : self == .shadowrocket ? String(localized: "重连隧道") : String(localized: "正常重启虚拟机后台") }
 }
 
-struct CarePolicy: Codable {
+struct CarePolicy: Codable, Equatable {
     var enabled = false
     var services = CareService.basic
     var manualAllowed: Bool? = nil
@@ -47,6 +47,13 @@ struct CarePolicy: Codable {
     /// 程序坞与 ⌘Tab (本人 2026-12-07 定：常驻 App 要看得见、退得掉，默认开；关掉就只在菜单栏，开着窗口时临时出现).
     var dockIconEnabled: Bool? = nil
     var showsDockIcon: Bool { dockIconEnabled ?? true }
+    /// Two policies equal here drive automatic handling the same way; only what is displayed differs.
+    var withoutDisplaySwitches: CarePolicy {
+        var policy = self
+        policy.linkSpeedsEnabled = nil; policy.dockIconEnabled = nil
+        policy.menuBarClockEnabled = nil; policy.menuBarAirEnabled = nil; policy.menuBarMiniEnabled = nil; policy.menuBarPowerEnabled = nil
+        return policy
+    }
     var idleMinutes: Double { budgetIdleMinutes ?? AppClosurePlanner.defaultIdleMinutes }
     var closesAppsAutomatically: Bool { budgetClosesApps ?? true }
     /// What an automatic run does once the budget is reached, in the words every surface uses.
@@ -485,7 +492,11 @@ final class CareLease {
         fd = Darwin.open(directory.appendingPathComponent("care-action.lock").path, O_CREAT | O_RDWR, 0o600)
         guard fd >= 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
         // Every property is set by now, so a throw still runs deinit: closing is left to it, or the number could be closed twice.
-        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else {
+            let code = errno
+            if code == EWOULDBLOCK { throw ReclaimError(message: String(localized: "另一项处理或回收正在进行，本次未执行；稍后再试。")) }
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(code))
+        }
         locked = true
         // Note who holds the lease, so `care status` can report an action in progress without taking or testing the lock.
         let note = Array((NativeProcessReader.identity(getpid())?.0.token ?? "\(getpid())").utf8)
