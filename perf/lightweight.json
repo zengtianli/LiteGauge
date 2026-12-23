@@ -1,16 +1,16 @@
 {
   "product": "litegauge",
-  "measured_at": "2026-10-01",
-  "device": "Mac16,12 / Apple M4 / macOS 27.2",
+  "measured_at": "2026-12-23",
+  "device": "Mac18,5 / Apple M6 / macOS 27.4",
   "size": {
-    "download_bytes": 1664267,
-    "download_mb": 1.59,
-    "installed_bytes": 1900544,
-    "installed_mb": 1.81,
-    "download_file": "LiteGauge-0.1.2-arm64.zip"
+    "download_bytes": 3098417,
+    "download_mb": 2.95,
+    "installed_bytes": 6250496,
+    "installed_mb": 5.96,
+    "download_file": "LiteGauge-0.8.2-arm64.zip"
   },
   "compare": [],
-  "version": "0.1.2 (3)",
+  "version": "0.8.2 (27)",
   "data": "公证发行版；菜单收起，CPU/内存每2秒、磁盘每60秒；测量已连续运行约13小时的常驻实例（非刚启动），M4/16 GiB 日常负载",
   "artifact": {
     "bundle_id": "cyou.tianli.litegauge",
@@ -201,53 +201,176 @@
         "load": "负载均值 2.70 3.33 10.34；total = 9216.00M  used = 8000.38M  free = 1215.62M",
         "owner_idle_s_at_start": 7307
       }
+    },
+    {
+      "section": "version",
+      "replaced_on": "2026-12-22",
+      "reason": "装机：安装了轻量化后的新构建",
+      "value": "0.1.2 (3)"
+    },
+    {
+      "section": "idle",
+      "version": "0.1.2 (3)",
+      "replaced_on": "2026-12-22",
+      "reason": "版本变化；仅本次实测可作为当前证据",
+      "value": {
+        "process": "/Applications/LiteGauge.app",
+        "footprint_mb": 15.0,
+        "main_footprint_mb": 15.0,
+        "cpu_pct": 0.0,
+        "main_cpu_pct": 0.0,
+        "processes": [
+          {
+            "name": "main",
+            "cpu_pct": 0.0,
+            "footprint_peak_mb": 15.0
+          }
+        ],
+        "window_s": 60,
+        "settle_s": null,
+        "measured_at": "2026-10-01",
+        "method": "对已长时间运行的实例直接 measure.py idle <PID> --seconds 60 --with-helpers：内存为主进程 + WebKit/XPC 辅助进程 + 子进程同一时刻 phys_footprint 之和的峰值（活动监视器「内存」列同口径），CPU 为这些进程窗口内 CPU 时间增量之和 ÷ 墙钟",
+        "load": "负载均值 2.57 3.03 8.97；total = 9216.00M  used = 8000.38M  free = 1215.62M",
+        "owner_idle_s_at_start": 7473
+      }
+    },
+    {
+      "section": "speed_gui",
+      "version": "0.1.2 (3)",
+      "replaced_on": "2026-12-22",
+      "reason": "版本变化；仅本次实测可作为当前证据",
+      "value": [
+        {
+          "key": "first_sample",
+          "label": "进程内首个 CPU 数值（5 次中位）",
+          "label_en": "First CPU reading after app setup (median of 5)",
+          "median_ms": 1215.1,
+          "runs": 5,
+          "raw_ms": [
+            1231.7,
+            1221.3,
+            1215.1,
+            1212.4,
+            1213.7
+          ],
+          "headline": true,
+          "method": "已装 0.1.2 以 --benchmark 启动测试实例（open -g -j -n 后台、不抢焦点，按其写出的 pid 结束，不碰常驻实例），AppDelegate 初始化至首个有效 CPU 差分；非完整冷启动；含 1 秒采样窗口",
+          "raw": "perf/raw/first-sample-0.1.2-3.json",
+          "load": "负载均值 2.50 2.98 8.82；total = 9216.00M  used = 8000.38M  free = 1215.62M",
+          "measured_at": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "section": "size",
+      "version": "0.1.2 (3)",
+      "replaced_on": "2026-12-22",
+      "reason": "版本变化；旧安装包大小不沿用",
+      "value": {
+        "download_bytes": 1664267,
+        "download_mb": 1.59,
+        "installed_bytes": 1900544,
+        "installed_mb": 1.81,
+        "download_file": "LiteGauge-0.1.2-arm64.zip"
+      }
+    },
+    {
+      "section": "idle",
+      "replaced_on": "2026-12-23",
+      "reason": "本次按记录的采样窗口与辅助进程合计实测",
+      "value": {
+        "process": "/Applications/LiteGauge.app",
+        "footprint_mb": 29.0,
+        "main_footprint_mb": 29.0,
+        "cpu_pct": 0.05,
+        "main_cpu_pct": 0.05,
+        "processes": [
+          {
+            "name": "main",
+            "cpu_pct": 0.049,
+            "footprint_peak_mb": 29.0
+          }
+        ],
+        "window_s": 60,
+        "settle_s": null,
+        "measured_at": "2026-12-22",
+        "method": "对已长时间运行的实例直接 measure.py idle <PID> --seconds 60 --with-helpers：内存为主进程 + WebKit/XPC 辅助进程 + 子进程同一时刻 phys_footprint 之和的峰值（活动监视器「内存」列同口径），CPU 为这些进程窗口内 CPU 时间增量之和 ÷ 墙钟",
+        "load": "负载均值 20.56 44.72 48.35；total = 9216.00M  used = 8036.56M  free = 1179.44M",
+        "owner_idle_s_at_start": 4390
+      }
+    },
+    {
+      "section": "speed_gui",
+      "version": "0.8.2 (27)",
+      "replaced_on": "2026-12-23",
+      "reason": "按登记测量脚本重测",
+      "value": {
+        "key": "first_sample",
+        "label": "进程内首个 CPU 数值（5 次中位）",
+        "label_en": "First CPU reading after app setup (median of 5)",
+        "median_ms": 1270.4,
+        "runs": 5,
+        "raw_ms": [
+          1285.5,
+          1280.3,
+          1069.6,
+          1069.8,
+          1270.4
+        ],
+        "headline": true,
+        "method": "已装 0.8.2 以 --benchmark 启动测试实例（open -g -j -n 后台、不抢焦点，按其写出的 pid 结束，不碰常驻实例），AppDelegate 初始化至首个有效 CPU 差分；非完整冷启动；含 1 秒采样窗口",
+        "raw": "perf/raw/first-sample-0.8.2-27.json",
+        "load": "负载均值 17.11 42.77 47.60；total = 9216.00M  used = 8036.56M  free = 1179.44M",
+        "measured_at": "2026-12-22"
+      }
     }
   ],
-  "env_note": "2026-10-01 主会话逐个顺序测量，负载均值 2.72 3.17 9.50；total = 9216.00M  used = 8000.38M  free = 1215.62M（开始时）；启动时间受负载影响，内存与 CPU 为进程自身数值",
+  "env_note": "2026-12-23 主会话逐个顺序测量，负载均值 138.01 154.41 140.21；total = 6144.00M  used = 5285.69M  free = 858.31M（开始时）；启动时间受负载影响，内存与 CPU 为进程自身数值",
   "measured_artifact": {
-    "version": "0.1.2",
-    "build": "3",
-    "executable_sha256": "66ed618b9bb0a64c31288a6a463343713b44d23a1eb1eeb0d7d0061357afe7ab"
+    "version": "0.8.2",
+    "build": "27",
+    "executable_sha256": "b7306ef5059457ccd8a7149b7c1170a9308e1c6210d620300d8f2a0ac9dceed3"
   },
   "idle": {
     "process": "/Applications/LiteGauge.app",
-    "footprint_mb": 15.0,
-    "main_footprint_mb": 15.0,
-    "cpu_pct": 0.0,
-    "main_cpu_pct": 0.0,
+    "footprint_mb": 43.0,
+    "main_footprint_mb": 43.0,
+    "cpu_pct": 0.51,
+    "main_cpu_pct": 0.51,
     "processes": [
       {
         "name": "main",
-        "cpu_pct": 0.0,
-        "footprint_peak_mb": 15.0
+        "cpu_pct": 0.512,
+        "footprint_peak_mb": 43.0
       }
     ],
     "window_s": 60,
     "settle_s": null,
-    "measured_at": "2026-10-01",
+    "measured_at": "2026-12-23",
     "method": "对已长时间运行的实例直接 measure.py idle <PID> --seconds 60 --with-helpers：内存为主进程 + WebKit/XPC 辅助进程 + 子进程同一时刻 phys_footprint 之和的峰值（活动监视器「内存」列同口径），CPU 为这些进程窗口内 CPU 时间增量之和 ÷ 墙钟",
-    "load": "负载均值 2.57 3.03 8.97；total = 9216.00M  used = 8000.38M  free = 1215.62M",
-    "owner_idle_s_at_start": 7473
+    "load": "负载均值 65.69 129.04 131.74；total = 6144.00M  used = 5253.69M  free = 890.31M",
+    "owner_idle_s_at_start": 749
   },
+  "measured_under_load": "负载均值 138.01 154.41 140.21；total = 6144.00M  used = 5285.69M  free = 858.31M",
   "speed_gui": [
     {
       "key": "first_sample",
       "label": "进程内首个 CPU 数值（5 次中位）",
       "label_en": "First CPU reading after app setup (median of 5)",
-      "median_ms": 1215.1,
+      "median_ms": 1319.9,
       "runs": 5,
       "raw_ms": [
-        1231.7,
-        1221.3,
-        1215.1,
-        1212.4,
-        1213.7
+        1422.5,
+        1315.1,
+        1370.9,
+        1319.9,
+        1289.0
       ],
       "headline": true,
-      "method": "已装 0.1.2 以 --benchmark 启动测试实例（open -g -j -n 后台、不抢焦点，按其写出的 pid 结束，不碰常驻实例），AppDelegate 初始化至首个有效 CPU 差分；非完整冷启动；含 1 秒采样窗口",
-      "raw": "perf/raw/first-sample-0.1.2-3.json",
-      "load": "负载均值 2.50 2.98 8.82；total = 9216.00M  used = 8000.38M  free = 1215.62M",
-      "measured_at": "2026-10-01"
+      "method": "已装 0.8.2 以 --benchmark 启动测试实例（open -g -j -n 后台、不抢焦点，按其写出的 pid 结束，不碰常驻实例），AppDelegate 初始化至首个有效 CPU 差分；非完整冷启动；含 1 秒采样窗口",
+      "raw": "perf/raw/first-sample-0.8.2-27.json",
+      "load": "负载均值 65.63 125.91 130.57；total = 6144.00M  used = 5245.69M  free = 898.31M",
+      "measured_at": "2026-12-23"
     }
   ]
 }
