@@ -1267,13 +1267,20 @@ extension AppDelegate {
         checks["recommendations_without_row_selection"] = diagnosticView.recommendationsWithoutSelection
         checks["combined_action_without_row_selection"] = diagnosticView.batchWithoutSelection
         var invoked = false
+        // Every run re-reads the decision list; here from sample apps, of which the first run closes one.
+        let listEngine = StubDiagnosisEngine()
+        MainActor.assumeIsolated { diagnosticView.decisions.engine = listEngine }
         diagnosticView.recommendationRunner = {
             invoked = true
+            listEngine.running.removeAll { $0.bundleID == "test.browser" }
             let event = CareEvent(at: Date(), service: .dia, ok: true, message: String(localized: "浏览器已关闭，不重新打开。"), beforeBytes: 3_000_000_000, afterBytes: 0, action: "quit")
             return CareRunResult(ok: true, report: report, actions: [event], message: event.message)
         }
         diagnosticView.activateRecommendationsForTest()
         checks["recommendation_button_invokes_runner"] = wait(5) { !diagnosticView.busy } && invoked
+        checks["recommendation_run_rereads_the_list"] = MainActor.assumeIsolated {
+            !diagnosticView.decisions.busy && diagnosticView.decisions.closeable.map(\.id) == ["test.chat", "test.music"]
+        }
         checks["recommendation_result_visible_at_top"] = diagnosticView.operationOutcome.contains(String(localized: "已处理 1 项"))
         checks["browser_closure_result_leaves_closed"] = diagnosticView.operationOutcome.contains(String(localized: "保持关闭"))
         diagnosticView.apply(diagnosis, careReport: report)
@@ -1353,6 +1360,17 @@ extension AppDelegate {
         let keepsApps = diagnosticView.automaticStateText.contains(String(localized: "不关闭应用"))
         diagnosticView.apply(diagnosis, careReport: noReady, carePolicy: CarePolicy())
         checks["diagnosis_switch_follows_policy"] = switchOn && keepsApps && !diagnosticView.automaticSwitchOn && diagnosticView.automaticStateText.contains(String(localized: "已关闭"))
+        // A change made elsewhere reaches the open window; a finished sample replaces the sampling line in every language.
+        let elsewhere = CareStore(directory: outDir.appendingPathComponent("diagnosis-policy", isDirectory: true))
+        try? FileManager.default.removeItem(at: elsewhere.directory)
+        diagnosticView.careStore = elsewhere
+        try? elsewhere.setBudget(5 * gib)
+        checks["diagnosis_switch_follows_changes_elsewhere"] = wait(5) { diagnosticView.automaticSwitchOn }
+            && diagnosticView.automaticStateText.contains(String(localized: "预算 5 GiB"))
+        diagnosticView.refresh()
+        let samplingText = diagnosticView.statusText
+        checks["diagnosis_status_leaves_sampling"] = samplingText == String(localized: "正在采样资源占用…")
+            && wait(10) { !diagnosticView.busy } && !diagnosticView.statusText.isEmpty && diagnosticView.statusText != samplingText
 
         // The decision list (BatchList) against a stub engine, and the shared kits' own checks.
         let listWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: true)

@@ -66,6 +66,7 @@ struct PowerTail: Codable, Equatable {
     var minVolts: Double
     var peakWatts: Double?
     var samples: Int
+    var maxVolts: Double?         // nil in tails written before it was recorded
 }
 
 struct LoadPoint: Codable, Equatable {
@@ -82,11 +83,17 @@ struct PowerEvent: Encodable, Equatable {
     var tail: PowerTail?             // black box of the session that ended
     var loadBefore: LoadPoint?       // PowerLog's last whole-machine power reading in the 30 min before the cut
     var cause: PowerCutCause { PowerCutCause.classify(reason: reason, panicReport: panicReport != nil) }
-    /// Minutes the ended session ran: to the black box's last reading, else to the next boot (that includes the
-    /// 30–120 s the Mac was off).
+    /// Whether the black box ran until the cut. The sampler pauses while the screen sleeps or is locked, so its last
+    /// reading can be hours old and then says nothing about the cut itself.
+    var tailIsFresh: Bool {
+        guard let previousBootAt, let tail else { return false }
+        return tail.lastSeenAt > previousBootAt && bootAt.timeIntervalSince(tail.lastSeenAt) <= PowerDiagnosis.freshTailSeconds
+    }
+    /// Minutes the ended session ran: to the black box's last reading when it ran until the cut, else to the next
+    /// boot (that includes the 30–120 s the Mac was off).
     var upSeconds: TimeInterval? {
         guard let previousBootAt else { return nil }
-        let end = tail.map { $0.lastSeenAt > previousBootAt ? $0.lastSeenAt : bootAt } ?? bootAt
+        let end = tailIsFresh ? tail?.lastSeenAt ?? bootAt : bootAt
         return end.timeIntervalSince(previousBootAt)
     }
     var shortlyAfterBoot: Bool { (upSeconds ?? .infinity) < PowerDiagnosis.quickRepeatSeconds }
@@ -203,8 +210,9 @@ final class PowerBlackBox {
     var tail: PowerTail? {
         guard let last = ring.last else { return nil }
         let watts = ring.compactMap { $0.reading.watts }
+        let volts = ring.map { $0.reading.volts }
         return PowerTail(sessionBoot: sessionBoot, lastSeenAt: last.at, lastVolts: last.reading.volts, lastWatts: last.reading.watts,
-                         minVolts: ring.map { $0.reading.volts }.min() ?? last.reading.volts, peakWatts: watts.max(), samples: ring.count)
+                         minVolts: volts.min() ?? last.reading.volts, peakWatts: watts.max(), samples: ring.count, maxVolts: volts.max())
     }
     func flush() {
         guard let tail, let data = try? PowerDates.encoder.encode(tail) else { return }
@@ -306,6 +314,7 @@ enum PowerSources {
 
 struct PowerDiagnosis: Encodable {
     static let quickRepeatSeconds: TimeInterval = 15 * 60
+    static let freshTailSeconds: TimeInterval = 5 * 60   // last reading to next boot, the 30–120 s off included
     let generatedAt: Date
     let since: Date?
     let events: [PowerEvent]          // abnormal ends only, newest first
@@ -389,7 +398,8 @@ enum PowerFormat {
             parts.append(String(localized: "最后读数 \(clockFormatter.string(from: tail.lastSeenAt)) ") + String(format: "%.2f V", tail.lastVolts)
                          + (tail.lastWatts.map { " " + watts($0) } ?? "")
                          + (tail.minVolts < tail.lastVolts - 0.05 ? String(localized: "（1 分钟内最低 ") + String(format: "%.2f V", tail.minVolts) + "）" : ""))
-        } else if let load = event.loadBefore {
+        }
+        if !event.tailIsFresh, let load = event.loadBefore {
             parts.append(String(localized: "断前整机 ") + watts(load.watts) + String(localized: "（\(clockFormatter.string(from: load.at))）"))
         }
         return parts.joined(separator: " · ")
@@ -444,9 +454,9 @@ enum PowerDiagnostics {
         let cutTimes = events.map(\.bootAt)
         let survived = loads.filter { load in !cutTimes.contains { $0 > load.at && $0.timeIntervalSince(load.at) < 10 * 60 } }
         let peak = survived.max { $0.watts < $1.watts }
-        // Per cut, the whole-machine power just before it: the black box when it ran, else PowerLog's last reading.
+        // Per cut, the whole-machine power just before it: the black box when it ran until then, else PowerLog's last reading.
         let befores = recent.compactMap { event -> LoadPoint? in
-            if let tail = event.tail, let watts = tail.lastWatts { return LoadPoint(at: tail.lastSeenAt, watts: watts) }
+            if event.tailIsFresh, let tail = event.tail, let watts = tail.lastWatts { return LoadPoint(at: tail.lastSeenAt, watts: watts) }
             return event.loadBefore
         }
         let before = befores.max { $0.watts < $1.watts }
@@ -498,10 +508,14 @@ enum PowerDiagnostics {
                 loadNote = String(localized: "整机跑到 \(PowerFormat.watts(peak.watts))（\(PowerFormat.minute(peak.at))）时没断")
             }
             if let loadNote { evidence.append(loadNote) }
-            if let tail = recent.compactMap(\.tail).first {
-                evidence.append(tail.minVolts >= 12.0 || PowerInputThresholds.level(volts: tail.minVolts) == nil
+            if let tail = recent.first(where: { $0.tailIsFresh })?.tail,
+               // Graded by the minute's highest reading: a 12 V rail that fell to 9 V or below is a sag, a rail that was never 12 V is not graded.
+               PowerInputThresholds.level(volts: max(tail.maxVolts ?? tail.lastVolts, tail.lastVolts)) != nil {
+                evidence.append(tail.minVolts >= 12.0
                     ? String(localized: "断电前最后一分钟输入电压 \(String(format: "%.2f V", tail.minVolts))–\(String(format: "%.2f V", tail.lastVolts))，没有先往下掉：是一下子断的")
                     : String(localized: "断电前输入电压已降到 \(String(format: "%.2f V", tail.minVolts))：供电在往下掉"))
+            } else if !recent.contains(where: { $0.tailIsFresh }), let event = recent.first(where: { $0.tail != nil }), let tail = event.tail {
+                evidence.append(String(localized: "最后一次电压读数 \(String(format: "%.2f V", tail.lastVolts)) 在重新开机前约 \(PowerFormat.duration(event.bootAt.timeIntervalSince(tail.lastSeenAt)))，之后没有采样：断电时电压怎么变的没有记录"))
             }
             if quick > 0 {
                 evidence.append(String(localized: "\(quick) 次是开机后 15 分钟内又断：开机阶段负载高，更容易触发"))

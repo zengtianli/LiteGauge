@@ -76,13 +76,36 @@ do {
     let calm = PowerDiagnostics.build(now: at(60 * 24 * 40), log: log, journal: journal, currentBoot: nil, currentReason: nil,
                                       powerLogReasons: [], loads: [], panics: [])
     check(calm.last30d == 0 && calm.level == .normal && calm.events.count == 2 && calm.advice == nil, "no recent cuts")
+    // One cut at minute 600; the black box of that session as given.
+    func cut(_ tail: PowerTail) -> PowerDiagnosis {
+        var journal = PowerJournal(); journal.tails[key(at(0))] = tail
+        return PowerDiagnostics.build(now: at(610), log: [BootLogEntry(at: at(0), shutdown: false), BootLogEntry(at: at(600), shutdown: false)],
+                                      journal: journal, currentBoot: nil, currentReason: nil, powerLogReasons: [],
+                                      loads: [LoadPoint(at: at(300), watts: 48), LoadPoint(at: at(590), watts: 8)], panics: [])
+    }
+    func tail(_ minutes: Double, last: Double, low: Double, high: Double? = nil) -> PowerTail {
+        PowerTail(sessionBoot: Int(t0.timeIntervalSince1970), lastSeenAt: at(minutes), lastVolts: last, lastWatts: 45, minVolts: low,
+                  peakWatts: 45, samples: 30, maxVolts: high)
+    }
+    // Locked ten minutes after boot, cut hours later: the old reading is neither the run time, the load nor the last minute.
+    let stale = cut(tail(10, last: 12.48, low: 12.47))
+    check(stale.events[0].upSeconds == 600 * 60 && stale.quickRepeatCount == 0 && stale.maxBeforeCut?.watts == 8,
+          "a black box paused hours before the cut gives neither run time nor load")
+    check(!stale.evidence.contains { $0.contains("最后一分钟") || $0.contains("开机后 15 分钟内") } && stale.evidence.contains { $0.contains("之后没有采样") },
+          "a black box paused hours before the cut draws no conclusion about the voltage")
+    let steady = cut(tail(599, last: 12.48, low: 12.47))
+    check(steady.maxBeforeCut?.watts == 45 && steady.evidence.contains { $0.contains("没有先往下掉") }, "a fresh black box still shows a sudden cut")
+    for low in [tail(599, last: 12.4, low: 8.5), tail(599, last: 8.5, low: 8.5, high: 12.49), tail(599, last: 11.6, low: 9.0)] {
+        check(cut(low).evidence.contains { $0.contains("供电在往下掉") }, "a 12 V rail at \(low.minVolts) V had sagged")
+    }
+    check(!cut(tail(599, last: 20.0, low: 19.9)).evidence.contains { $0.contains("往下掉") }, "a rail that is not 12 V is not graded")
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent("litegauge-power-\(UUID().uuidString)")
     let store = PowerJournalStore(directory: directory)
     let box = PowerBlackBox(store: store, sessionBoot: 1000)!
     box.record(PowerInputReading(volts: 12.48, amps: 2.0)); box.record(PowerInputReading(volts: 12.30, amps: 3.0))
     check(store.lastBlackBox()?.lastVolts == 12.48 && store.lastBlackBox()?.sessionBoot == 1000, "black box written on the first sample")
     box.flush()
-    check(store.lastBlackBox()?.minVolts == 12.30 && abs((store.lastBlackBox()?.peakWatts ?? 0) - 36.9) < 0.001, "black box keeps the minute's low and peak")
+    check(store.lastBlackBox()?.minVolts == 12.30 && store.lastBlackBox()?.maxVolts == 12.48 && abs((store.lastBlackBox()?.peakWatts ?? 0) - 36.9) < 0.001, "black box keeps the minute's low and peak")
     let launched = store.recordLaunch(boot: 2000, reason: "uv,vddmain_uvlo")
     check(launched.reasons["2000"] == "uv,vddmain_uvlo" && launched.tails["1000"]?.lastVolts == 12.30 && store.load() == launched,
           "launch keeps the shutdown reason and files the previous black box")

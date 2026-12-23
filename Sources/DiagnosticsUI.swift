@@ -29,7 +29,9 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     private(set) var diagnosis: ResourceDiagnosis?
     private(set) var rows: [ResourceGroup] = []
     private(set) var busy = false
+    private var sampling = false   // the status line still says so; the finished sample replaces it
     private var closeCount = 0
+    var careStore = CareStore()    // the offscreen acceptance points it at a scratch folder
     /// The decision list (DiagnosisList.swift): which apps to close, which to keep protected.
     let decisions = DiagnosisListModel()
     private lazy var decisionsView = NSHostingView(rootView: DiagnosisListView(model: decisions))
@@ -48,6 +50,7 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     var batchWithoutSelection: Bool { batchButton.isEnabled && table.selectedRow == -1 }
     var automaticSwitchOn: Bool { autoSwitch.state == .on }
     var automaticStateText: String { autoState.stringValue }
+    var statusText: String { status.stringValue }
     private var selectedGroup: ResourceGroup? { rows.indices.contains(table.selectedRow) ? rows[table.selectedRow] : nil }
 
     override func loadView() {
@@ -117,7 +120,9 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
             sub.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }
         batchButton.isEnabled = false
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(policyDidChange), name: CareStore.policyChanged, object: nil)
     }
+    deinit { DistributedNotificationCenter.default().removeObserver(self) }
 
     func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
@@ -205,18 +210,16 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         do {
             let report = try careReport ?? CareRuntime.preview(value, batch: true)
             advice.stringValue = report.lines.prefix(5).joined(separator: "\n")
-            let policy = try carePolicy ?? CareStore().policy()
+            let policy = try carePolicy ?? careStore.policy()
             batchButton.isEnabled = !busy
             closeCount = report.closeCount
             batchButton.title = report.closeCount > 0 ? String(localized: "按建议处理（关闭 \(report.closeCount) 个应用并回收）") : String(localized: "按建议处理（回收内存）")
             batchButton.toolTip = String(localized: "正常关闭未受保护的应用（不强制，有未保存内容的会停在保存提示），清理空闲系统后台并做一次受控回收，约 1 分钟。终端、Claude、Codex 等受保护应用不会被关闭。")
-            autoSwitch.state = policy.memoryBudgetBytes != nil ? .on : .off
-            autoState.stringValue = policy.memoryBudgetBytes.map { String(localized: "预算 \(MemoryBudget.label($0))，超过后自动\(policy.automaticSummary)。可在「设置…」里调整。") }
-                ?? String(localized: "已关闭：只在点击「按建议处理」时处理。")
-            if careReport == nil, let journal = try? CareStore().journal(), journal.checkedAt != nil {
+            showAutomatic(policy)
+            if careReport == nil, let journal = try? careStore.journal(), journal.checkedAt != nil {
                 let clock = DateFormatter(); clock.dateFormat = "HH:mm:ss"
                 status.stringValue = String(localized: "当前建议：") + (report.closeCount > 0 ? String(localized: "可关闭 \(report.closeCount) 个未受保护的应用并回收内存。") : String(localized: "没有可关闭的应用，可回收内存。"))
-                status.toolTip = status.stringValue
+                status.toolTip = status.stringValue; sampling = false
                 if outcome.stringValue.isEmpty, let reclaim = journal.reclaims?.last,
                    reclaim.at >= (journal.events.last?.at ?? .distantPast) {
                     outcome.stringValue = String(localized: "历史处理 \(clock.string(from: reclaim.at))：") + reclaim.headline + "。"
@@ -234,11 +237,22 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
             batchButton.isEnabled = false
         }
         if !value.errors.isEmpty { status.stringValue = value.errors.joined(separator: "；") }
-        else if status.stringValue.isEmpty || status.stringValue.hasPrefix(String(localized: "正在")) {
+        else if status.stringValue.isEmpty || sampling {
             let clock = DateFormatter(); clock.dateFormat = "HH:mm:ss"
             status.stringValue = String(localized: "\(clock.string(from: value.sampledAt)) · 读取 \(value.groups.flatMap(\.processes).count) 个进程，\(value.unreadableIdentityCount) 个身份不可读 · 用时 \(String(format: "%.1f", value.sampleSeconds)) 秒")
         }
+        sampling = false
         updateSelection()
+    }
+    private func showAutomatic(_ policy: CarePolicy) {
+        autoSwitch.state = policy.memoryBudgetBytes != nil ? .on : .off
+        autoState.stringValue = policy.memoryBudgetBytes.map { String(localized: "预算 \(MemoryBudget.label($0))，超过后自动\(policy.automaticSummary)。可在「设置…」里调整。") }
+            ?? String(localized: "已关闭：只在点击「按建议处理」时处理。")
+    }
+    /// A change made in the menu, the settings window or on the command line shows up here too.
+    @objc private func policyDidChange() {
+        if let policy = try? careStore.policy() { showAutomatic(policy) }
+        if recommendationRunner == nil, !decisions.busy { decisions.reload() }
     }
     private func setBusy(_ value: Bool) {
         busy = value; refreshButton.isEnabled = !value; sortControl.isEnabled = !value
@@ -248,7 +262,7 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     }
     @objc func refresh() {
         guard !busy else { return }
-        setBusy(true); status.stringValue = String(localized: "正在采样资源占用…")
+        setBusy(true); status.stringValue = String(localized: "正在采样资源占用…"); sampling = true
         decisions.window = view.window
         if recommendationRunner == nil { decisions.reload() }
         work.async { [weak self] in
@@ -259,7 +273,7 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
     @objc private func sortChanged() { if let diagnosis { apply(diagnosis) } }
     /// The same switch as the menu and the settings window.
     @objc private func toggleAutomatic() {
-        do { try CareStore().setBudgetEnabled(autoSwitch.state == .on); if let diagnosis { apply(diagnosis) } }
+        do { try careStore.setBudgetEnabled(autoSwitch.state == .on); if let diagnosis { apply(diagnosis) } }
         catch { status.stringValue = String(localized: "设置未保存：") + ((error as? ResourceActionError)?.message ?? error.localizedDescription) }
     }
     @objc private func openSettings() { AppLifecycleUI.shared.show() }
@@ -280,6 +294,8 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
         setBusy(true); outcome.stringValue = String(localized: "正在按建议处理并复查…"); outcome.textColor = .labelColor
         status.stringValue = outcome.stringValue
         let stop = WindowCare.shared.begin()
+        decisions.beginRun()
+        let engine = decisions.engine
         work.async { [weak self] in
             guard let self else { DispatchQueue.main.async { WindowCare.shared.end(stop) }; return }
             let result = Result {
@@ -289,10 +305,11 @@ final class DiagnosticViewController: NSViewController, NSTableViewDataSource, N
                 })
             }
             let fresh = ResourceDiagnostics.collect()
+            let plan = stop.isSet ? nil : (try? engine.plan())   // a quit is waiting for this run: no more scans
             DispatchQueue.main.async { [weak self] in
                 // Also when the window is gone: a quit may be waiting for this run.
                 defer { WindowCare.shared.end(stop) }
-                guard let self else { return }; self.setBusy(false); self.apply(fresh)
+                guard let self else { return }; self.setBusy(false); self.decisions.endRun(plan); self.apply(fresh)
                 switch result {
                 case .success(let value):
                     let reclaimed = value.reclaim?.acted == true

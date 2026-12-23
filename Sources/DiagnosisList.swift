@@ -134,6 +134,13 @@ enum AppReopener {
         }
     }
 
+    /// The window's full recommended run owns the list while it works; afterwards the list shows the plan read after it.
+    func beginRun() { busy = true }
+    func endRun(_ plan: ReclaimResult?) {
+        busy = false
+        if let plan { apply(plan) }
+    }
+
     // MARK: Presentation
 
     static let closeTint = SwiftUI.Color(red: 0.16, green: 0.42, blue: 0.85)

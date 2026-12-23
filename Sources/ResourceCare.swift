@@ -479,16 +479,23 @@ struct CareStore {
 /// One cross-process lease for a complete action; a CLI batch and resident care cannot race each other.
 final class CareLease {
     private let fd: Int32
+    private var locked = false
     init(directory: URL = CareStore().directory) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         fd = Darwin.open(directory.appendingPathComponent("care-action.lock").path, O_CREAT | O_RDWR, 0o600)
         guard fd >= 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
-        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { let code = errno; close(fd); throw NSError(domain: NSPOSIXErrorDomain, code: Int(code)) }
+        // Every property is set by now, so a throw still runs deinit: closing is left to it, or the number could be closed twice.
+        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        locked = true
         // Note who holds the lease, so `care status` can report an action in progress without taking or testing the lock.
         let note = Array((NativeProcessReader.identity(getpid())?.0.token ?? "\(getpid())").utf8)
         ftruncate(fd, 0); _ = pwrite(fd, note, note.count, 0)
     }
-    deinit { ftruncate(fd, 0); flock(fd, LOCK_UN); close(fd) }
+    deinit {
+        guard fd >= 0 else { return }
+        if locked { ftruncate(fd, 0); flock(fd, LOCK_UN) }   // a refused attempt must not clear the holder's note
+        close(fd)
+    }
 
     /// The pid holding the lease right now, read from the holder's note: read-only, the lock itself is never touched.
     /// A note left by a process that died without releasing is ignored once that process (pid and start time) is gone.

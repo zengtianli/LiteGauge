@@ -5346,6 +5346,23 @@
         }
       }
     },
+    "最后一次电压读数 %@ 在重新开机前约 %@，之后没有采样：断电时电压怎么变的没有记录": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最后一次电压读数 %@ 在重新开机前约 %@，之后没有采样：断电时电压怎么变的没有记录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last voltage reading %@ was about %@ before the restart, with no samples after it: how the voltage behaved at the cut was not recorded"
+          }
+        }
+      }
+    },
     "最后读数 %@ ": {
       "extractionState": "manual",
       "localizations": {
