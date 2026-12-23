@@ -970,6 +970,12 @@ check(removedATrust == .removedBuiltin("com.sangfor.*") && removedASM == .remove
       "removing a removable built-in is remembered and shown as removed; the rest stay in force")
 let addedUser = try editedProtection.add("com.example.Editor"), addedPrefix = try editedProtection.add("com.example.suite.*")
 let addedAgain = try editedProtection.add("com.example.Editor"), addedBuiltin = try editedProtection.add("com.mitchellh.ghostty")
+var onlyASM = AppProtection(), onlyATrust = AppProtection()
+_ = try onlyASM.remove("com.sangfor.*"); _ = try onlyATrust.remove("com.infogo.*")
+check(AppProtection().defaultKeptText.contains("aTrust") && AppProtection().defaultKeptText.contains("ASM")
+      && !onlyASM.defaultKeptText.contains("aTrust") && onlyASM.defaultKeptText.contains("ASM")
+      && onlyATrust.defaultKeptText.contains("aTrust") && !onlyATrust.defaultKeptText.contains("ASM")
+      && editedProtection.defaultKeptText.isEmpty, "the settings text names only the removable built-ins still protected")
 let restoredATrust = try editedProtection.add("com.sangfor.*")
 check(addedUser == .added && addedPrefix == .added && addedAgain == .alreadyProtected("用户添加") && addedBuiltin == .alreadyProtected("内置：终端")
       && restoredATrust == .restoredBuiltin && editedProtection.rule(bundleID: "com.sangfor.aTrust") != nil

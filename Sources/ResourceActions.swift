@@ -151,8 +151,10 @@ enum ResourceActions {
         return rows.compactMap(\.footprintBytes).reduce(0, +)
     }
 
+    /// `shouldStop` is honoured only before anything is stopped and in the final settling wait; in between the restart
+    /// runs through, so an interrupt never leaves the service or application down.
     static func perform(pid: Int32, token: String, action: String, dryRun: Bool, leaseOwned: Bool = false,
-                        progress: (String) -> Void = { _ in }) -> ResourceActionResult {
+                        shouldStop: () -> Bool = { false }, progress: (String) -> Void = { _ in }) -> ResourceActionResult {
         var plan: ResourceActionPlan?, before: UInt64?
         do {
             let p = try prepare(pid: pid, token: token, action: action); plan = p
@@ -161,6 +163,9 @@ enum ResourceActions {
             defer { withExtendedLifetime(lease) {} }
             before = footprint(bundlePath: p.bundlePath)
             guard NativeProcessReader.identity(pid)?.0 == p.target else { throw ResourceActionError(message: String(localized: "进程身份已经变化，请重新诊断。")) }
+            if shouldStop() {
+                return ResourceActionResult(ok: false, dryRun: false, status: "interrupted", message: String(localized: "已中断，未执行任何操作。"), plan: p, beforeBytes: before, afterBytes: nil)
+            }
             switch p.kind {
             case "orbstack":
                 let tool = p.executable!
@@ -235,7 +240,8 @@ enum ResourceActions {
             }
             let restoring = p.kind == "browser" && action == "restart"
             progress(restoring ? String(localized: "\(p.name)：等待页面恢复 30 秒，再复查实际占用…") : String(localized: "\(p.name)：正在复查内存…"))
-            Thread.sleep(forTimeInterval: restoring ? 30 : 2)
+            let settled = ProcessInfo.processInfo.systemUptime + (restoring ? 30 : 2)
+            while !shouldStop() && ProcessInfo.processInfo.systemUptime < settled { Thread.sleep(forTimeInterval: 0.1) }
             let after = footprint(bundlePath: p.bundlePath)
             var message = String(localized: "\(p.name)\(action == "restart" ? "已重启" : "已正常退出")。")
             if restoring { message += String(localized: "已请求恢复普通标签，标签数量未核验。") }
@@ -243,7 +249,9 @@ enum ResourceActions {
             if let before, let after {
                 message += String(localized: "应用计账内存 \(DiagnosticFormat.bytes(before)) → \(DiagnosticFormat.bytes(after))。")
             } else { message += String(localized: "部分内存不可读，无法计算变化。") }
-            return ResourceActionResult(ok: true, dryRun: false, status: "completed", message: message, plan: p, beforeBytes: before, afterBytes: after)
+            let interrupted = shouldStop()
+            if interrupted { message = String(localized: "收到中断信号，已先完成启动再退出。") + message }
+            return ResourceActionResult(ok: !interrupted, dryRun: false, status: interrupted ? "interrupted" : "completed", message: message, plan: p, beforeBytes: before, afterBytes: after)
         } catch {
             return ResourceActionResult(ok: false, dryRun: dryRun, status: "not_completed",
                 message: (error as? ResourceActionError)?.message ?? error.localizedDescription, plan: plan, beforeBytes: before, afterBytes: nil)

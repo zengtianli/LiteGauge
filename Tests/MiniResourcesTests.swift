@@ -86,4 +86,10 @@ func runMiniResourcesTests(_ check: (Bool, String) -> Void) {
     let onMini = PairResources(local: own, mini: air, localRole: "mini")
     check(onMini.mini.cpuPercent == 7 && onMini.air.cpuPercent == 42,
           "dual resources: fixed Air/Mini ordering is preserved when the local device is Mini")
+    var offline = MiniResources(); offline.state = "stale"
+    let airDown = PairResources(local: own, mini: offline, localRole: "mini"), miniDown = PairResources(local: own, mini: offline, localRole: "air")
+    check(!airDown.ok && airDown.problem.code == "resources_stale" && airDown.problem.message == "Air · " + offline.statusText,
+          "dual resources: on Mini the error names the unavailable Air, not the healthy local reading")
+    check(!miniDown.ok && miniDown.problem.code == "resources_stale" && miniDown.problem.message == "Mini · " + offline.statusText,
+          "dual resources: on Air the error names the unavailable Mini")
 }

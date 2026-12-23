@@ -152,7 +152,7 @@ case .data(let action, let json):
     exit(rejected.isEmpty ? 0 : 1)
 case .resources(let json):
     let pair = PairResources(local: CLISampling.freshSnapshot(), mini: MiniResources.read(host: MacRole.peer))
-    if json { try writeResult(pair, ok: pair.ok, code: "resources_" + pair.mini.state, message: pair.mini.statusText) }
+    if json { try writeResult(pair, ok: pair.ok, code: pair.problem.code, message: pair.problem.message) }
     else { CLIOutput.write((pair.air.lines(name: "Air") + pair.mini.lines(name: "Mini")).joined(separator: "\n") + "\n") }
     exit(pair.ok ? 0 : 1)
 case .link(let action, let json):
@@ -246,7 +246,10 @@ case .diagnose(let json, let sort, let limit):
     }
     exit(result.ok ? 0 : 1)
 case .processAction(let json, let dryRun, let action, let pid, let token):
-    let result = ResourceActions.perform(pid: pid, token: token, action: action, dryRun: dryRun)
+    // A restart stops something first: SIGINT/SIGTERM/SIGHUP only set a flag, so it is always started again before exit 1.
+    let (flag, sources) = dryRun || action != "restart" ? (StopFlag(), []) : CLISampling.flagOnSignals()
+    let result = ResourceActions.perform(pid: pid, token: token, action: action, dryRun: dryRun, shouldStop: { flag.isSet })
+    withExtendedLifetime(sources) {}
     if json { try writeResult(result, ok: result.ok, code: result.status, message: result.message) }
     else { CLIOutput.write(result.message + "\n", to: result.ok ? .standardOutput : .standardError) }
     exit(result.ok ? 0 : 1)

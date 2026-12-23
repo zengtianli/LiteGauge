@@ -60,6 +60,15 @@ struct AppProtection: Equatable {
         } + userAdded.map { ProtectionRule(pattern: $0, category: String(localized: "用户添加"), source: "user", locked: false) }
     }
 
+    /// The settings window's line about the removable built-ins: names only those still protected.
+    var defaultKeptText: String {
+        let removed = rules.filter(\.removed).map(\.pattern)
+        let aTrust = !removed.contains("com.sangfor.*"), asm = !removed.contains("com.infogo.*")
+        if aTrust && asm { return String(localized: "aTrust、ASM 默认保留。") }
+        if aTrust { return String(localized: "aTrust 默认保留。") }
+        return asm ? String(localized: "ASM 默认保留。") : ""
+    }
+
     /// The rule in force for this app, if any.
     func rule(bundleID: String?, executableName: String? = nil) -> ProtectionRule? {
         rules.first { !$0.removed && Self.matches($0, bundleID: bundleID, executableName: executableName) }

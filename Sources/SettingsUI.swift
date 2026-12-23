@@ -93,9 +93,8 @@ final class CareSettings: NSObject {
         dockSwitch.state = policy.showsDockIcon ? .on : .off
         budgetPopup.isEnabled = on; closeSwitch.isEnabled = on; idlePopup.isEnabled = on && policy.closesAppsAutomatically
         let extra = policy.protection.rules.filter { $0.source == "user" }.map(\.pattern)
-        let removed = policy.protection.rules.filter(\.removed).map(\.pattern)
         protectedDetail.stringValue = String(localized: "终端、Claude、Codex、Shadowrocket、Karabiner / yabai / skhd、输入法、轻仪和系统界面。")
-            + (removed.contains { $0.hasPrefix("com.sangfor") } && removed.contains { $0.hasPrefix("com.infogo") } ? "" : String(localized: "aTrust、ASM 默认保留。"))
+            + policy.protection.defaultKeptText
             + (extra.isEmpty ? "" : String(localized: "另加 \(extra.count) 项：\(extra.prefix(6).joined(separator: "、"))\(extra.count > 6 ? " 等" : "")。"))
             + String(localized: "增减用命令行 litegauge care protect。")
     }

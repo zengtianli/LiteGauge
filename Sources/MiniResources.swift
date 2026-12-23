@@ -173,6 +173,11 @@ struct PairResources: Encodable {
         self.air = localRole == "air" ? .local(local) : mini
     }
     var ok: Bool { local.ok && mini.ok && air.ok }
+    /// The side to report when `ok` is false: the one that is not fresh, whichever machine this runs on.
+    var problem: (code: String, message: String) {
+        let (name, side) = air.ok ? ("Mini", mini) : ("Air", air)
+        return ("resources_" + side.state, name + " · " + side.statusText)
+    }
     private enum Keys: String, CodingKey { case ok, local, mini, air }
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Keys.self)

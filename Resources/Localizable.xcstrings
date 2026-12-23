@@ -1110,6 +1110,70 @@
         }
       }
     },
+    "ASM 默认保留。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ASM 默认保留。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ASM is kept by default."
+          }
+        }
+      }
+    },
+    "aTrust 默认保留。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aTrust 默认保留。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aTrust is kept by default."
+          }
+        }
+      }
+    },
+    "已中断，未执行任何操作。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已中断，未执行任何操作。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrupted before anything was changed."
+          }
+        }
+      }
+    },
+    "收到中断信号，已先完成启动再退出。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收到中断信号，已先完成启动再退出。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrupted; the restart was completed before exiting. "
+          }
+        }
+      }
+    },
     "aTrust、ASM 默认保留。": {
       "localizations": {
         "zh-Hans": {
