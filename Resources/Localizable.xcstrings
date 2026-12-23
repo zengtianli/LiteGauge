@@ -1466,19 +1466,19 @@
         }
       }
     },
-    "仍高于预算 %@：剩余占用来自系统层、受保护的应用或刚用过的应用，30 分钟内不再自动回收。": {
+    "仍高于预算 %@：剩余占用来自系统层、受保护的应用或刚用过的应用，至少 30 分钟内不再自动回收。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仍高于预算 %@：剩余占用来自系统层、受保护的应用或刚用过的应用，30 分钟内不再自动回收。"
+            "value": "仍高于预算 %@：剩余占用来自系统层、受保护的应用或刚用过的应用，至少 30 分钟内不再自动回收。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Still above budget %@: what remains is the system layer, protected apps or recently used apps; no automatic reclaim for 30 minutes."
+            "value": "Still above budget %@: what remains is the system layer, protected apps or recently used apps; no automatic reclaim for at least 30 minutes."
           }
         }
       }
@@ -5589,18 +5589,18 @@
         }
       }
     },
-    "本机主板的直流输入电压和功率，每 2 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。": {
+    "本机主板的直流输入电压和功率，约每 4 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本机主板的直流输入电压和功率，每 2 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。"
+            "value": "本机主板的直流输入电压和功率，约每 4 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Mac's logic-board DC input voltage and power, updated every 2 seconds. The Mini normally holds about 12.5 V; below 12 V turns yellow, below 11.5 V red. Hidden on Macs with no DC input."
+            "value": "This Mac's logic-board DC input voltage and power, updated about every 4 seconds. The Mini normally holds about 12.5 V; below 12 V turns yellow, below 11.5 V red. Hidden on Macs with no DC input."
           }
         }
       }
@@ -8628,18 +8628,18 @@
         }
       }
     },
-    "，仍高于预算，30 分钟内不再自动回收": {
+    "，仍高于预算，至少 30 分钟内不再自动回收": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "，仍高于预算，30 分钟内不再自动回收"
+            "value": "，仍高于预算，至少 30 分钟内不再自动回收"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": ", still above budget; no automatic reclaim for 30 minutes"
+            "value": ", still above budget; no automatic reclaim for at least 30 minutes"
           }
         }
       }

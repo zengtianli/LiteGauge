@@ -85,6 +85,10 @@ func runSessionSummaryTests(_ check: (Bool, String) -> Void) {
     let both = SessionSummary.decode(pair(), now: now)
     check(both.forHost("air").menuBarRatio == "2/5" && both.forHost("mini").menuBarRatio == "2/5",
           "dual AI: two independent host counts never copy the aggregate")
+    check(both == SessionSummary.decode(pair(), now: now) && both != SessionSummary.decode(pair(changedMini: ["expires_at": 1099]), now: now),
+          "dual AI: the same cache compares equal, so an open panel is not rebuilt; one host going stale does not")
+    check(!MacRole.menuBarShowsPeer(localRole: "mini", showsAir: false) && MacRole.menuBarShowsPeer(localRole: "mini", showsAir: true)
+          && MacRole.menuBarShowsPeer(localRole: "air", showsAir: false), "dual Mac: the menu bar reads the peer only when it draws it")
     let airOffline = SessionSummary.decode(pair(1099, 1120), now: now)
     check(airOffline.forHost("air").menuBarRatio == "—" && airOffline.forHost("mini").ok,
           "dual AI: expired Air leaves Mini fresh even when aggregate expiry is old")

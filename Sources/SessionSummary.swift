@@ -1,7 +1,7 @@
 import Foundation
 
 /// Cadence's bounded, derived summary only. Never reads conversations, enumerates processes or collects sessions.
-struct SessionSummary: Encodable {
+struct SessionSummary: Encodable, Equatable {
     var ok = false
     var state = "missing"
     var observedAt: Double?
@@ -26,9 +26,8 @@ struct SessionSummary: Encodable {
     }
 
     static let maximumBytes = 65_536
-    static var cacheURL: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/AutomationMonitor/sessions-summary.json")
-    }
+    static let cacheURL = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support/AutomationMonitor/sessions-summary.json")
 
     private struct Counts: Decodable {
         let main_sessions: Int?, subagents: Int?, known_main_sessions: Int?, known_subagents: Int?
@@ -126,6 +125,8 @@ enum MacRole {
         return hostname.lowercased().contains("mini") ? "mini" : "air"
     }
     static var peer: String { local() == "air" ? "mini" : "air" }
+    /// Mini's group is this machine's own reading when the app runs on Mini, so only a shown Air group needs the peer.
+    static func menuBarShowsPeer(localRole: String, showsAir: Bool) -> Bool { localRole == "air" || showsAir }
 }
 
 struct PairSessionSummary: Encodable {
@@ -179,13 +180,20 @@ struct SessionSummaryWords {
         return words
     }
     /// Support folder first, then the bundled copy (HotData); the English UI reads session-summary-words.en.json.
+    /// Kept per process like HotThresholds; every HotData.refresh drops it, so an edited local copy shows up then.
     static func load() -> SessionSummaryWords {
+        lock.lock(); defer { lock.unlock() }
+        if let cached { return cached }
         var words = SessionSummaryWords()
         for name in Set(["session-summary-words.json", HotData.localized("session-summary-words.json")]).sorted(by: { $0.count < $1.count }) {
             if let found = HotData.data(name), let values = parse(found.data) { words.values.merge(values) { _, new in new } }
         }
+        cached = words
         return words
     }
+    static func reload() { lock.lock(); cached = nil; lock.unlock() }
+    private static let lock = NSLock()
+    private static var cached: SessionSummaryWords?
     subscript(_ key: String) -> String { values[key] ?? key }
     func text(_ key: String, counts: [String: Int?]) -> String {
         counts.reduce(self[key]) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value.map(String.init) ?? self["unknown"]) }

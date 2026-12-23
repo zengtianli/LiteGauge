@@ -315,6 +315,49 @@ final class MetricsSampler {
     }
 }
 
+/// How far a new reading is from the picture already in the menu bar.
+enum StatusChange: Int {
+    /// The same picture, or one in the last shown digit (12.48 / 12.49 V, 7 / 8 %).
+    case same
+    /// Only digits or bar lengths moved.
+    case numbers
+    /// A level, a reading that came or went, the AI ratio, the clock, the appearance or a switch.
+    case state
+    static func number(_ shown: Int?, _ now: Int?) -> StatusChange {
+        guard let shown, let now else { return shown == nil && now == nil ? .same : .state }
+        return StatusJitter.covers(shown, now) ? .same : .numbers
+    }
+    static func bar(_ shown: Int?, _ now: Int?) -> StatusChange {
+        shown == now ? .same : shown == nil || now == nil ? .state : .numbers
+    }
+    static func most(_ changes: [StatusChange]) -> StatusChange { changes.max { $0.rawValue < $1.rawValue } ?? .same }
+}
+
+/// Every new bitmap makes AppKit redraw the status item's replicas, which is most of what this App costs while idle.
+/// Last-digit wobble keeps the picture that is already up, and moving numbers are drawn on every second sample.
+enum StatusJitter {
+    /// Two samples, less the timer's leeway, so the second sample is never missed by a few milliseconds.
+    static let numbersInterval: TimeInterval = 2 * MetricsSampler.sampleInterval - 0.5
+    /// A held number needs no timer of its own: the next sample compares with the drawn picture again.
+    static func draws(_ change: StatusChange, elapsed: TimeInterval) -> Bool {
+        switch change {
+        case .same: return false
+        case .numbers: return elapsed >= numbersInterval
+        case .state: return true
+        }
+    }
+    /// The number in units of its last shown digit, rounded like the `%.nf` text next to it.
+    static func points(_ value: Double?, scale: Double = 1) -> Int? {
+        guard let value, value.isFinite, abs(value) < 1e9 else { return nil }
+        return Int((value * scale).rounded(.toNearestOrEven))
+    }
+    /// Compared with what is drawn, not with the previous sample, so a slow drift still gets drawn.
+    static func covers(_ shown: Int?, _ now: Int?) -> Bool {
+        guard let shown, let now else { return shown == nil && now == nil }
+        return abs(shown - now) < 2
+    }
+}
+
 enum MetricFormat {
     static func percent(_ value: Double?) -> String { value.map { String(format: "%.0f%%", $0) } ?? "—" }
     static func gb(_ bytes: UInt64) -> String { String(format: "%.1f GB", Double(bytes) / 1_000_000_000) }

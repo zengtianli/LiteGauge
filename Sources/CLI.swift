@@ -112,7 +112,7 @@ enum CLI {
           （没有则取本机内存的一半）恢复。keep-apps 让自动回收不关任何应用，close-apps 恢复。
           设置后菜单栏 App 在已用 ≥ 预算持续 10 秒时自动回收：只关闭不在前台、且 idle 分钟
           （默认 \(Int(AppClosurePlanner.defaultIdleMinutes))，0 表示只保留前台应用）没有到过前台的未受保护应用，再做上面的 2、3。两次至少间隔 \(Int(MemoryBudget.minimumInterval / 60)) 分钟，
-          回收后仍 ≥ 预算则 \(Int(MemoryBudget.backoffInterval / 60)) 分钟内不再回收。
+          回收后仍 ≥ 预算则 \(Int(MemoryBudget.backoffInterval / 60)) 分钟内不再回收；连续降不下来时每次加倍，最长 \(Int(MemoryBudget.maximumBackoff / 3600)) 小时。
       litegauge care run (--dry-run | --yes) [--json]
           已并入 care reclaim：--yes 等同 care reclaim --yes，另含 Shadowrocket / OrbStack 的异常恢复。
       litegauge care enable --yes [--json] | care disable [--json]

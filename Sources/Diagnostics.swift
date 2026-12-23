@@ -168,6 +168,21 @@ enum NativeProcessReader {
                                   observedUptime: ProcessInfo.processInfo.systemUptime)
     }
 
+    /// Paths only: one call per process, no counters and no identity recheck. nil = the list could not be read whole.
+    static func executablePaths() -> [String]? {
+        let estimate = proc_listallpids(nil, 0)
+        guard estimate > 0 else { return nil }
+        var pids = [Int32](repeating: 0, count: Int(estimate) + 256)
+        let count = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<Int32>.size)))
+        guard count > 0, count < pids.count else { return nil }
+        var paths: [String] = []
+        var path = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        for pid in pids.prefix(count) where pid > 0 && proc_pidpath(pid, &path, UInt32(path.count)) > 0 {
+            paths.append(String(cString: path))
+        }
+        return paths
+    }
+
     static func scan() -> (observations: [ProcessObservation], count: Int, unreadable: Int, error: String?) {
         let estimate = proc_listallpids(nil, 0)
         guard estimate > 0 else { return ([], 0, 0, String(localized: "无法列出进程")) }
@@ -195,6 +210,11 @@ enum ResourceDiagnostics {
         return NSString.path(withComponents: Array(components.prefix(end + 1)))
     }
 
+    /// The name `group` gives an executable: its outermost app bundle, otherwise the file name.
+    static func groupName(_ path: String) -> String {
+        outerBundle(path).map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension } ?? (path as NSString).lastPathComponent
+    }
+
     static func cpuPercent(current: ProcessObservation, previous: ProcessObservation?) -> Double? {
         guard let previous, previous.identity == current.identity,
               let old = previous.cpuNanoseconds, let new = current.cpuNanoseconds, new >= old,
@@ -216,7 +236,7 @@ enum ResourceDiagnostics {
         }
         return members.map { key, rows in
             let bundle = bundles[key]
-            let name = bundle.map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension } ?? rows[0].name
+            let name = groupName(rows[0].identity.executablePath)
             return ResourceGroup(id: key, name: name, bundlePath: bundle,
                                  processes: rows.sorted { ($0.footprintBytes ?? 0) > ($1.footprintBytes ?? 0) })
         }

@@ -255,6 +255,9 @@ enum MemoryBudget {
     static let minimumInterval: TimeInterval = 480
     /// A reclaim that ends at or above the budget means the rest belongs to the system or apps in use: wait this long.
     static let backoffInterval: TimeInterval = 1800
+    /// Automatic reclaims that keep ending over the budget double the wait each time, up to this.
+    static let maximumBackoff: TimeInterval = 4 * 3600
+    static func backoff(misses: Int) -> TimeInterval { min(maximumBackoff, backoffInterval * pow(2, Double(max(0, misses - 1)))) }
     static let gibRange: ClosedRange<Double> = 1...1024
 
     static func bytes(gib: Double) -> UInt64 { UInt64((gib * 1_073_741_824).rounded()) }
@@ -281,7 +284,7 @@ enum MemoryBudget {
         guard usedBytes >= budgetBytes else { return .under }
         if manual { return .reclaim }
         // Times further ahead than their own interval can only come from a clock change; ignore them.
-        if let backoffUntil, now < backoffUntil, backoffUntil.timeIntervalSince(now) <= backoffInterval { return .backoff(until: backoffUntil) }
+        if let backoffUntil, now < backoffUntil, backoffUntil.timeIntervalSince(now) <= maximumBackoff { return .backoff(until: backoffUntil) }
         if let lastReclaimAt, lastReclaimAt <= now {
             let next = lastReclaimAt.addingTimeInterval(minimumInterval)
             if now < next { return .cooling(until: next) }
@@ -289,9 +292,9 @@ enum MemoryBudget {
         return .reclaim
     }
 
-    static func backoffUntil(afterBytes: UInt64?, budgetBytes: UInt64?, now: Date) -> Date? {
+    static func backoffUntil(afterBytes: UInt64?, budgetBytes: UInt64?, now: Date, misses: Int = 1) -> Date? {
         guard let afterBytes, let budgetBytes, afterBytes >= budgetBytes else { return nil }
-        return now.addingTimeInterval(backoffInterval)
+        return now.addingTimeInterval(backoff(misses: misses))
     }
 }
 
@@ -345,7 +348,7 @@ struct ReclaimEvent: Codable {
         guard let beforeBytes, let afterBytes else { return String(localized: "内存回收：\(closed)\(status == "completed" ? "已执行，读数不可用" : "未完成")") }
         let over = status != "interrupted" && pressureStatus != "not_requested" && budgetBytes.map { afterBytes >= $0 } == true
         return String(localized: "内存回收：\(closed)已用 \(MemoryBudget.text(beforeBytes)) → \(MemoryBudget.text(afterBytes))，结束 \(exitedCount) 个空闲后台")
-            + (status == "interrupted" ? String(localized: "，已中断") : "") + (over ? String(localized: "，仍高于预算，30 分钟内不再自动回收") : "")
+            + (status == "interrupted" ? String(localized: "，已中断") : "") + (over ? String(localized: "，仍高于预算，至少 30 分钟内不再自动回收") : "")
     }
 }
 
@@ -439,7 +442,7 @@ struct ReclaimResult: Encodable {
             lines.append(String(localized: "已用内存 \(MemoryBudget.text(before.usedBytes)) → \(MemoryBudget.text(after.usedBytes))，压缩器 \(MemoryBudget.text(before.compressedBytes)) → \(MemoryBudget.text(after.compressedBytes))，压力\(after.pressure)。"))
         } else { lines.append(String(localized: "内存读数不可用，无法计算变化。")) }
         if let budgetBytes, let over = stillOverBudget, status != "interrupted" {
-            lines.append(over ? String(localized: "仍高于预算 \(MemoryBudget.text(budgetBytes))：剩余占用来自系统层、受保护的应用或刚用过的应用，30 分钟内不再自动回收。")
+            lines.append(over ? String(localized: "仍高于预算 \(MemoryBudget.text(budgetBytes))：剩余占用来自系统层、受保护的应用或刚用过的应用，至少 30 分钟内不再自动回收。")
                 : String(localized: "已低于预算 \(MemoryBudget.text(budgetBytes))。"))
         }
         return lines.joined(separator: "\n")
@@ -557,7 +560,11 @@ enum MemoryReclaim {
         let event = result.event
         journal.reclaims = Array(((journal.reclaims ?? []) + [event]).suffix(20))
         if result.status != "interrupted", !result.keptBackground {
-            journal.reclaimBackoffUntil = MemoryBudget.backoffUntil(afterBytes: result.after?.usedBytes, budgetBytes: result.budgetBytes, now: event.at)
+            // Only automatic runs count as misses; any run that gets under the budget clears them.
+            if result.stillOverBudget == false { journal.reclaimMisses = nil }
+            else if result.stillOverBudget == true, result.trigger == "budget" { journal.reclaimMisses = (journal.reclaimMisses ?? 0) + 1 }
+            journal.reclaimBackoffUntil = MemoryBudget.backoffUntil(afterBytes: result.after?.usedBytes, budgetBytes: result.budgetBytes,
+                                                                   now: event.at, misses: journal.reclaimMisses ?? 1)
         }
         journal.summary = summaryPrefix + result.message
         try store.save(journal)

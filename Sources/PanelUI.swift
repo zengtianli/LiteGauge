@@ -209,13 +209,12 @@ final class GaugePanelView: NSVisualEffectView {
         for (index, control) in controls.enumerated() { control.nextKeyView = controls[(index + 1) % controls.count] }
     }
     func update(_ snapshot: MetricsSnapshot) {
-        resources.update(snapshot)
+        resources.update(snapshot, mini: MiniResources.read(host: resources.localRole == "air" ? "mini" : "air"))
         setPower(reading: snapshot.power)
-        resources.updateMini(MiniResources.read(host: MacRole.peer))
         links.update(snapshot.link ?? PairLinkReading())
         setAccessibilityLabel(String(localized: "轻仪资源与会话摘要"))
     }
-    func updateSessions() { sessions.update(SessionSummary.read()) }
+    func updateSessions() { sessions.update(SessionSummary.read(), force: true) }
     func setLinkEnabled(_ enabled: Bool) { linkSwitch.state = enabled ? .on : .off }
     func setMenuBar(clock: Bool, air: Bool, mini: Bool = true) {
         clockSwitch.state = clock ? .on : .off; airSwitch.state = air ? .on : .off; miniSwitch.state = mini ? .on : .off

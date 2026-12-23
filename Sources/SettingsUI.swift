@@ -55,7 +55,7 @@ final class CareSettings: NSObject {
                 AppLifecycleUI.row(String(localized: "显示东八区时间"), detail: AppLifecycleUI.detailLabel(String(localized: "Mini 资源右侧显示 UTC+8 的日期和时间，大小同系统时钟。")), accessory: clockSwitch),
                 AppLifecycleUI.row(String(localized: "显示 Air"), detail: AppLifecycleUI.detailLabel(String(localized: "在 Mini 左侧加上 Air 的 CPU、内存、磁盘和 AI。")), accessory: airSwitch),
                 AppLifecycleUI.row(String(localized: "显示 Mini"), detail: AppLifecycleUI.detailLabel(String(localized: "Mini 的 CPU、内存、磁盘和 AI。三项都关时仍留 Mini 一组，菜单栏图标不会消失。")), accessory: miniSwitch),
-                AppLifecycleUI.row(String(localized: "显示供电电压"), detail: AppLifecycleUI.detailLabel(String(localized: "本机主板的直流输入电压和功率，每 2 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。")), accessory: powerSwitch),
+                AppLifecycleUI.row(String(localized: "显示供电电压"), detail: AppLifecycleUI.detailLabel(String(localized: "本机主板的直流输入电压和功率，约每 4 秒更新；Mini 正常约 12.5 V，低于 12 V 变黄、低于 11.5 V 变红。没有直流输入的 Mac 不显示。")), accessory: powerSwitch),
                 AppLifecycleUI.row(String(localized: "在程序坞显示"), detail: AppLifecycleUI.detailLabel(String(localized: "轻仪出现在程序坞和 ⌘Tab，⌘Q 退出。关掉后只留菜单栏图标，开着窗口时临时出现。")), accessory: dockSwitch)
             ]),
             AppLifecycleUI.group(String(localized: "两机连接"), rows: [

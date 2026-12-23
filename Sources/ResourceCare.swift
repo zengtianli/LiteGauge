@@ -93,6 +93,8 @@ struct CareJournal: Codable {
     /// Memory reclaims (CLI, button, budget guard), newest last, at most 20. Optional so older history still decodes.
     var reclaims: [ReclaimEvent]? = nil
     var reclaimBackoffUntil: Date? = nil
+    /// Automatic reclaims in a row that ended at or above the budget; the back-off grows with it.
+    var reclaimMisses: Int? = nil
     /// Every recorded attempt at a background sweep and pressure reclaim counts toward the minimum interval, whether
     /// or not it found anything to do. A run that only closed named apps (`--keep-background`) does not.
     var lastReclaimAt: Date? { reclaims?.last(where: { $0.pressureStatus != "not_requested" })?.at }
@@ -189,8 +191,14 @@ enum CarePlanner {
     }
     /// Shadowrocket (protected from closing; reconnecting an abnormal tunnel remains) and OrbStack keep their recovery
     /// adapters. Browsers are ordinary apps since 0.5.1: the unified closure handles them and needs no separate allowance.
-    static func service(_ group: ResourceGroup) -> CareService? {
-        CareService.allCases.first { !$0.browser && $0.name.caseInsensitiveCompare(group.name) == .orderedSame }
+    static func service(_ group: ResourceGroup) -> CareService? { service(named: group.name) }
+    private static func service(named name: String) -> CareService? {
+        CareService.allCases.first { !$0.browser && $0.name.caseInsensitiveCompare(name) == .orderedSame }
+    }
+    /// Whether any running executable belongs to a service with a recovery adapter; an unreadable list counts as yes.
+    static func serviceRunning(_ executablePaths: [String]?) -> Bool {
+        guard let executablePaths else { return true }
+        return executablePaths.contains { service(named: ResourceDiagnostics.groupName($0)) != nil }
     }
     static func report(_ diagnosis: ResourceDiagnosis, policy: CarePolicy, journal: CareJournal,
                        context: CareContext, now: Date = Date(), batch: Bool = false, closure: AppClosurePlan? = nil) -> CareReport {
@@ -321,7 +329,7 @@ enum CarePlanner {
         // The last reclaim that ran to completion; an interrupted attempt after it does not change what it showed.
         let lastStillOver = journal.reclaims?.last(where: { $0.status == "completed" }).flatMap { event -> UInt64? in
             guard let after = event.afterBytes, after >= budget,
-                  (0..<MemoryBudget.backoffInterval).contains(now.timeIntervalSince(event.at)) else { return nil }
+                  (0..<MemoryBudget.backoff(misses: journal.reclaimMisses ?? 1)).contains(now.timeIntervalSince(event.at)) else { return nil }
             return after
         }
         let systemLayer = (memory.wiredBytes ?? 0) + memory.compressedBytes
@@ -362,7 +370,8 @@ struct CareSchedule {
 struct CareStore {
     static let policyChanged = Notification.Name("cyou.tianli.litegauge.care-policy-changed")
     let directory: URL
-    init(directory: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/LiteGauge")) { self.directory = directory }
+    static let defaultDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/LiteGauge")
+    init(directory: URL = CareStore.defaultDirectory) { self.directory = directory }
     private func read<T: Decodable>(_ name: String, default value: T) throws -> T {
         let url = directory.appendingPathComponent(name)
         guard FileManager.default.fileExists(atPath: url.path) else { return value }
@@ -387,7 +396,9 @@ struct CareStore {
         policy.pausedBudgetBytes = bytes == nil ? policy.memoryBudgetBytes ?? policy.pausedBudgetBytes : nil
         policy.memoryBudgetBytes = bytes
         var journal = try self.journal()
-        if journal.reclaimBackoffUntil != nil { journal.reclaimBackoffUntil = nil; try save(journal) }
+        if journal.reclaimBackoffUntil != nil || journal.reclaimMisses != nil {
+            journal.reclaimBackoffUntil = nil; journal.reclaimMisses = nil; try save(journal)
+        }
         try commit(policy)
     }
     /// The switch: on restores the last budget, or half of this Mac's memory the first time.

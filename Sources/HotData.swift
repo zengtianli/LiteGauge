@@ -87,6 +87,7 @@ enum HotData {
             } catch { outcomes.append(.init(name: name, result: "rejected")) }
         }
         if outcomes.contains(where: { $0.result == "updated" }) { HotThresholds.reload() }
+        SessionSummaryWords.reload()
         return outcomes
     }
 

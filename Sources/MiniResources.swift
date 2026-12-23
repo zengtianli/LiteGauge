@@ -23,9 +23,7 @@ struct MiniResources: Encodable {
     var memoryLevel: MetricLevel? { pressure == .unknown ? nil : MetricThresholds.memoryLevel(pressure) }
     var diskLevel: MetricLevel? { diskUsedPercent.map(MetricThresholds.diskLevel) }
     static let maximumBytes = 262_144
-    static var root: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/AutomationMonitor")
-    }
+    static let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/AutomationMonitor")
     private struct Metric: Decodable { let name: String, value: Double, unit: String }
     private struct Receipt: Decodable {
         let schema: Int, source_id: String, host_id: String, owner: String, notification_owner: String

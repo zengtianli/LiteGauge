@@ -49,11 +49,14 @@ final class SessionSummaryRow: NSView {
         button.font = .systemFont(ofSize: 12, weight: .semibold)
         button.prominent = true; button.isBordered = false
         button.target = self; button.action = #selector(openSessions); addSubview(button)
-        update(SessionSummary())
+        update(SessionSummary(), force: true)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func update(_ value: SessionSummary, words: SessionSummaryWords = .load()) {
+    /// The 2-second tick mostly brings what is already shown: keep it, unless the button's outcome note is up and has to go.
+    /// `force` (opening the panel) also looks again at whether Cadence can be opened.
+    func update(_ value: SessionSummary, words: @autoclosure () -> SessionSummaryWords = .load(), force: Bool = false) {
+        guard force || value != self.value || outcome != nil else { return }
         self.value = value; outcome = nil
         counters.arrangedSubviews.forEach { counters.removeArrangedSubview($0); $0.removeFromSuperview() }
         var descriptions: [String] = []
@@ -81,7 +84,7 @@ final class SessionSummaryRow: NSView {
         note.stringValue = String(localized: "工作主会话 / 该机主会话"); note.textColor = .secondaryLabelColor
         let routeIssue = SessionNavigation.availability()
         button.isEnabled = routeIssue == nil
-        if let routeIssue { note.stringValue = words[routeIssue]; note.textColor = .systemOrange }
+        if let routeIssue { note.stringValue = words()[routeIssue]; note.textColor = .systemOrange }
         displayedText = descriptions.joined(separator: "；")
         button.toolTip = displayedText
         button.setAccessibilityLabel(String(localized: "查看全部会话，") + displayedText)

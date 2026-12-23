@@ -388,6 +388,29 @@ check(!careSchedule.due(.elevated, enabled: true, uptime: 0)
       && careSchedule.due(.elevated, enabled: true, uptime: 210), "care waits ninety seconds and limits diagnosis cadence to two minutes")
 check(!careSchedule.due(.normal, enabled: true, uptime: 220)
       && !careSchedule.due(.elevated, enabled: true, uptime: 400), "normal pressure resets sustained-pressure evidence")
+check(CarePlanner.serviceRunning(["/bin/zsh", "/Applications/OrbStack.app/Contents/Frameworks/OrbStack Helper.app/Contents/MacOS/OrbStack Helper"])
+      && !CarePlanner.serviceRunning(["/bin/zsh", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"])
+      && CarePlanner.serviceRunning(nil), "an automatic check scans only while a recoverable service runs; an unreadable list still scans")
+check(NativeProcessReader.executablePaths()?.contains(selfObservation?.identity.executablePath ?? "") == true, "the path-only list sees this process")
+check(StatusJitter.covers(StatusJitter.points(12.484, scale: 100), StatusJitter.points(12.486, scale: 100))
+      && !StatusJitter.covers(StatusJitter.points(12.48, scale: 100), StatusJitter.points(12.46, scale: 100))
+      && StatusJitter.covers(7, 8) && !StatusJitter.covers(7, 9) && !StatusJitter.covers(nil, 7) && StatusJitter.covers(nil, nil)
+      && StatusJitter.points(.nan) == nil, "one in the last shown digit keeps the menu-bar picture; two or a lost reading does not")
+check(StatusChange.number(7, 8) == .same && StatusChange.number(7, 9) == .numbers && StatusChange.number(nil, 7) == .state
+      && StatusChange.bar(20, 21) == .numbers && StatusChange.bar(20, nil) == .state && StatusChange.bar(nil, nil) == .same
+      && StatusChange.most([.same, .state, .numbers]) == .state && StatusChange.most([]) == .same,
+      "digits and bars are numbers; a reading that comes or goes is a state change")
+// CPU moving by three on every sample: the last-digit rule alone would draw all thirty.
+var statusDraws = 0, statusShown = 0, statusDrawnAt: TimeInterval = 0
+for tick in 1...30 {
+    let cpu = tick * 3
+    let at = Double(tick) * MetricsSampler.sampleInterval + (tick % 3 == 0 ? 0.2 : 0)
+    if StatusJitter.draws(StatusChange.number(statusShown, cpu), elapsed: at - statusDrawnAt) {
+        statusDraws += 1; statusShown = cpu; statusDrawnAt = at
+    }
+}
+check(statusDraws == 15 && StatusJitter.draws(.state, elapsed: 0) && !StatusJitter.draws(.same, elapsed: 3600),
+      "moving numbers are drawn on every second sample; a state change is drawn at once and wobble never")
 careSchedule.reset()
 check(!careSchedule.due(.critical, enabled: true, uptime: 1000)
       && !careSchedule.due(.critical, enabled: false, uptime: 2000), "sleep reset and disabled policy prevent scans")
@@ -603,6 +626,9 @@ check(MemoryBudget.backoffUntil(afterBytes: 5 * gibibyte, budgetBytes: 5 * gibib
       && MemoryBudget.backoffUntil(afterBytes: nil, budgetBytes: 5 * gibibyte, now: budgetNow) == nil
       && MemoryBudget.backoffUntil(afterBytes: 9 * gibibyte, budgetBytes: nil, now: budgetNow) == nil,
       "a reclaim that ends at or above the budget starts a 30-minute back-off")
+check([0, 1, 2, 3, 4, 5, 5000].map(MemoryBudget.backoff(misses:)) == [1800, 1800, 3600, 7200, 14_400, 14_400, 14_400]
+      && budget(6 * gibibyte, backoff: budgetNow.addingTimeInterval(14_400)) == .backoff(until: budgetNow.addingTimeInterval(14_400)),
+      "reclaims that keep ending over the budget wait twice as long each time, up to four hours")
 check(budget(6 * gibibyte, last: budgetNow.addingTimeInterval(-600), backoff: budgetNow.addingTimeInterval(1)) == .backoff(until: budgetNow.addingTimeInterval(1))
       && budget(6 * gibibyte, last: budgetNow.addingTimeInterval(-1800), backoff: budgetNow) == .reclaim, "back-off holds until its time and then releases")
 check(budget(6 * gibibyte, last: budgetNow.addingTimeInterval(-10), backoff: budgetNow.addingTimeInterval(900), manual: true) == .reclaim
@@ -762,6 +788,19 @@ var recordedJournal = try careStore.journal()
 check(recordedJournal.reclaims?.count == 1 && recordedJournal.reclaims?.last?.trigger == "budget" && recordedJournal.lastReclaimAt != nil
       && recordedJournal.reclaimBackoffUntil != nil && recordedJournal.summary.hasPrefix("前缀\n") && recordedJournal.summary.contains("仍高于预算")
       && recordedJournal.points.count == 1, "a reclaim is appended to the existing history and becomes the latest result")
+let missStore = CareStore(directory: careDirectory.appendingPathComponent("misses", isDirectory: true))
+func recordedBackoff(_ result: ReclaimResult) throws -> Double {
+    try MemoryReclaim.record(result, store: missStore)
+    let journal = try missStore.journal()
+    guard let until = journal.reclaimBackoffUntil, let at = journal.reclaims?.last?.at else { return 0 }
+    return until.timeIntervalSince(at).rounded()
+}
+let growingBackoffs = [try recordedBackoff(stillOver), try recordedBackoff(stillOver), try recordedBackoff(stillOver)]
+let backoffAfterSuccess = [try recordedBackoff(reclaimed), try recordedBackoff(stillOver)]
+check(growingBackoffs == [1800, 3600, 7200] && backoffAfterSuccess == [0, 1800], "a run of misses lengthens the back-off; getting under the budget starts over")
+try missStore.setBudget(6 * gibibyte)
+let backoffAfterNewBudget = try recordedBackoff(stillOver)
+check(backoffAfterNewBudget == 1800, "a new budget forgets earlier misses")
 try careStore.setBudget(6 * gibibyte)
 let rebudgetedJournal = try careStore.journal(), rebudgetedPolicy = try careStore.policy()
 check(rebudgetedJournal.reclaimBackoffUntil == nil && rebudgetedPolicy.memoryBudgetBytes == 6 * gibibyte, "a new budget starts without the old back-off")

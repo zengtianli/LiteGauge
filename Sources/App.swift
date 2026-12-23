@@ -46,10 +46,17 @@ enum StatusRenderer {
         let voltsText: String
         let wattsText: String
         let level: MetricLevel?
+        let voltPoints: Int?
+        let wattPoints: Int?
         init(_ reading: PowerInputReading) {
             voltsText = PowerInputFormat.volts(reading)
             wattsText = "DC " + PowerInputFormat.watts(reading)
             level = reading.level
+            voltPoints = StatusJitter.points(reading.volts, scale: 100)
+            wattPoints = StatusJitter.points(reading.watts)
+        }
+        func change(from shown: Power) -> StatusChange {
+            level != shown.level ? .state : .most([.number(shown.voltPoints, voltPoints), .number(shown.wattPoints, wattPoints)])
         }
     }
     private static let labelFont = NSFont.systemFont(ofSize: 5.5, weight: .medium)
@@ -58,6 +65,7 @@ enum StatusRenderer {
     /// Only visible changes produce another bitmap: rounded text, half-point fills, levels, ratio and appearance.
     struct Group: Equatable {
         let cpuText: String
+        let cpuPoints: Int?
         let memorySteps: Int?
         let diskSteps: Int?
         let cpuLevel: MetricLevel?
@@ -66,6 +74,7 @@ enum StatusRenderer {
         let ratio: String
         init(resources: MiniResources, sessions: SessionSummary) {
             cpuText = MetricFormat.percent(resources.cpuPercent)
+            cpuPoints = StatusJitter.points(resources.cpuPercent)
             func steps(_ percent: Double?) -> Int? {
                 guard let percent, percent.isFinite else { return nil }
                 return Int((13 * min(100, max(0, percent)) * 2 / 100).rounded())
@@ -76,6 +85,11 @@ enum StatusRenderer {
             memoryLevel = resources.memoryLevel
             diskLevel = resources.diskLevel
             ratio = sessions.menuBarRatio
+        }
+        func change(from shown: Group) -> StatusChange {
+            guard cpuLevel == shown.cpuLevel, memoryLevel == shown.memoryLevel, diskLevel == shown.diskLevel,
+                  ratio == shown.ratio else { return .state }
+            return .most([.number(shown.cpuPoints, cpuPoints), .bar(shown.memorySteps, memorySteps), .bar(shown.diskSteps, diskSteps)])
         }
     }
     struct Values: Equatable {
@@ -95,6 +109,16 @@ enum StatusRenderer {
             self.mini = keepMini ? Group(resources: mini, sessions: sessions.forHost("mini")) : nil
             clock = showsClock ? StatusRenderer.clockText(now) : nil
             self.dark = dark
+        }
+        /// Compared with the picture that is up, not with the previous sample, so a slow drift still gets drawn.
+        func change(from shown: Values) -> StatusChange {
+            guard dark == shown.dark, clock == shown.clock else { return .state }
+            func part<T>(_ now: T?, _ old: T?, _ change: (T, T) -> StatusChange) -> StatusChange {
+                guard let now, let old else { return now == nil && old == nil ? .same : .state }
+                return change(now, old)
+            }
+            return .most([part(air, shown.air) { $0.change(from: $1) }, part(mini, shown.mini) { $0.change(from: $1) },
+                          part(power, shown.power) { $0.change(from: $1) }])
         }
         /// Explicit one-machine fixture helper; production reads the Mini slot above.
         init(snapshot: MetricsSnapshot?, sessions: SessionSummary, dark: Bool, now: Date = Date()) {
@@ -273,6 +297,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var latestPeer = MiniResources()
     private let localRole = MacRole.local()
     private var lastImageValues: StatusRenderer.Values?
+    /// Uptime of the picture that is up; 0 lets the next sample draw its numbers at once (panel opened, 立即刷新).
+    private var lastImageAt: TimeInterval = 0
     private var appearanceObserver: StatusAppearanceObserver?
     private let summary = GaugePanelView(frame: NSRect(origin: .zero, size: GaugePanelView.size))
     private let popover = NSPopover()
@@ -483,6 +509,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let distributed = DistributedNotificationCenter.default()
         distributedObservers.append(distributed.addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in self?.setPaused(true, reason: "lock") })
         distributedObservers.append(distributed.addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in self?.setPaused(false, reason: "lock") })
+        // Switches follow the policy when it changes, not on every sample; opening the panel reads it once.
+        distributedObservers.append(distributed.addObserver(forName: CareStore.policyChanged, object: nil, queue: .main) { [weak self] _ in
+            guard let self, self.menuOpen else { return }
+            self.refreshCarePresentation()
+        })
     }
 
     private func startTimer() {
@@ -510,7 +541,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         blackBox?.record(snapshot.power)
         if !linkOn { snapshot.link = PairLinkReading(state: "paused") }
         let sessions = SessionSummary.read()
-        let peer = MiniResources.read(host: localRole == "air" ? "mini" : "air")
+        // The panel reads the peer itself; the menu bar only when it draws that machine.
+        let peer = MacRole.menuBarShowsPeer(localRole: localRole, showsAir: airOn)
+            ? MiniResources.read(host: localRole == "air" ? "mini" : "air") : MiniResources()
         DispatchQueue.main.async { [weak self] in
             self?.latestPeer = peer
             self?.showsClock = clockOn; self?.showsAir = airOn; self?.showsMini = miniOn; self?.showsPower = powerOn
@@ -527,9 +560,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let values = StatusRenderer.Values(air: air, mini: mini, showsMini: showsMini, sessions: latestSessions,
                                           dark: StatusRenderer.isDark(button?.effectiveAppearance ?? NSApp.effectiveAppearance),
                                           showsClock: showsClock, power: showsPower ? latest?.power : nil, now: now)
-        if values != lastImageValues {
-            lastImageValues = values
-            statusItem?.length = StatusRenderer.size(for: values).width
+        let uptime = ProcessInfo.processInfo.systemUptime
+        if StatusJitter.draws(lastImageValues.map { values.change(from: $0) } ?? .state, elapsed: uptime - lastImageAt) {
+            lastImageValues = values; lastImageAt = uptime
+            let width = StatusRenderer.size(for: values).width
+            if statusItem?.length != width { statusItem?.length = width }
             button?.image = StatusRenderer.image(values)
         }
         var shown: [(String, MiniResources)] = values.mini == nil ? [] : [("Mini", mini)]
@@ -554,7 +589,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         automaticCare?.sample(snapshot)
         renderStatus()
         if menuOpen { summary.update(snapshot); summary.sessions.update(sessions) }
-        if menuOpen { refreshCarePresentation() }
         if !didReportReady, snapshot.cpuPercent != nil {
             didReportReady = true
             if let benchmark {
@@ -573,6 +607,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         if let latest { summary.update(latest) }
         summary.updateSessions()
         if GaugePanelView.showsPower { refreshPowerDiagnosis() }
+        lastImageAt = 0
         requestSample(forceDisk: true)
     }
 
@@ -620,7 +655,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         }
     }
 
-    @objc private func refreshNow() { requestSample(forceDisk: true) }
+    @objc private func refreshNow() { lastImageAt = 0; requestSample(forceDisk: true) }
     @objc private func openDiagnosis() {
         popover.performClose(nil)
         if diagnosticWindow == nil {
@@ -683,7 +718,8 @@ final class SummaryView: NSView {
     private(set) var mini = MiniResources()
     var localRole = MacRole.local()
     override var isFlipped: Bool { true }
-    func update(_ snapshot: MetricsSnapshot) {
+    func update(_ snapshot: MetricsSnapshot, mini peer: MiniResources? = nil) {
+        if let peer { mini = peer }
         self.snapshot = snapshot; needsDisplay = true
         setAccessibilityElement(true); setAccessibilityRole(.staticText)
         var text = ["CPU \(MetricFormat.percent(snapshot.cpuPercent))"]
@@ -853,9 +889,13 @@ extension AppDelegate {
         checks["full_container_and_actions"] = summary.material == .popover && popover.contentSize == GaugePanelView.size
             && summary.buttons.count == 7 + (GaugePanelView.showsPower ? 1 : 0) && summary.keyControls.count == 13 + (GaugePanelView.showsPower ? 1 : 0) && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
         checks["primary_button_available_and_emphasized"] = summary.sessions.button.isEnabled == (SessionNavigation.availability() == nil) && summary.sessions.button.prominent
+        func firstColumn() -> NSView? { summary.sessions.subviews.compactMap { $0 as? NSStackView }.first?.arrangedSubviews.first }
+        let builtColumn = firstColumn()
+        summary.sessions.update(examples[1].1)
+        checks["session_row_kept_when_unchanged"] = builtColumn != nil && firstColumn() === builtColumn
         summary.sessions.button.isEnabled = false
         checks["primary_button_disabled_renders"] = png(summary, "native-ui-primary-disabled.png") > 1000
-        summary.sessions.update(examples[1].1)
+        summary.sessions.update(examples[1].1, force: true)
         checks["full_actions_and_switch_wired"] = [refresh, quit, activity, diagnose, items.first { $0.title == String(localized: "设置…") }, items.first { $0.title == String(localized: "检查更新…") }].allSatisfy { item in
             guard let item, let button = summary.buttons[item.title] else { return false }
             return button.action == item.action && button.target as? NSObject === self && button.keyEquivalent == item.keyEquivalent
@@ -976,6 +1016,14 @@ extension AppDelegate {
         let afterPressure = StatusRenderer.Values(snapshot: mixedStatus, sessions: threeOfSix, dark: false)
         checks["status_updates_on_pressure_without_value_change"] = beforePressure != afterPressure
         checks["status_skips_changes_below_visible_resolution"] = beforePressure == samePixels
+        // One in the last shown digit keeps the picture; two waits for the second sample; a level or the AI ratio is drawn at once.
+        checks["status_keeps_picture_on_last_digit_wobble"] = StatusRenderer.Values(
+            snapshot: statusFixture(19.001, String(localized: "正常"), 940, 80), sessions: threeOfSix, dark: false).change(from: beforePressure) == .same
+        checks["status_number_waits_and_state_does_not"] = StatusRenderer.Values(
+            snapshot: statusFixture(20.001, String(localized: "正常"), 940, 80), sessions: threeOfSix, dark: false).change(from: beforePressure) == .numbers
+            && afterPressure.change(from: beforePressure) == .state
+            && StatusRenderer.Values(snapshot: statusFixture(18.001, String(localized: "正常"), 940, 80),
+                                     sessions: SessionSummary(ok: true, state: "fresh", mainSessions: 6, working: 4), dark: false).change(from: beforePressure) == .state
         checks["status_updates_on_agent_count_only"] = beforePressure != StatusRenderer.Values(
             snapshot: statusFixture(18.001, String(localized: "正常"), 940, 80),
             sessions: SessionSummary(ok: true, state: "fresh", mainSessions: 6, working: 4), dark: false)

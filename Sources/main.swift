@@ -363,7 +363,7 @@ case .careBudget(let action, let value, let json):
                              "overBudget": budget.flatMap { limit in memory.map { $0.usedBytes >= limit } } ?? false,
                              "state": state, "nextAutomaticReclaimAfter": wait.map { stamp.string(from: $0) as Any } ?? NSNull(),
                              "lastReclaimAt": journal.lastReclaimAt.map { stamp.string(from: $0) as Any } ?? NSNull(),
-                             "minimumIntervalSeconds": Int(MemoryBudget.minimumInterval), "backoffSeconds": Int(MemoryBudget.backoffInterval),
+                             "minimumIntervalSeconds": Int(MemoryBudget.minimumInterval), "backoffSeconds": Int(MemoryBudget.backoff(misses: journal.reclaimMisses ?? 1)),
                              "menuBarAppRunning": resident])
         } else if let budget {
             let clock = DateFormatter(); clock.dateFormat = "HH:mm"

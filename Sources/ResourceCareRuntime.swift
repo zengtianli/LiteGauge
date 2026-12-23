@@ -26,6 +26,11 @@ enum CareRuntime {
     /// Automatic checks handle one app; an explicit click handles the initial allowed plan in sequence.
     static func run(store: CareStore = CareStore(), batch: Bool, dryRun: Bool,
                     shouldContinue: () -> Bool = { true }, progress: (String) -> Void = { _ in }) throws -> CareRunResult {
+        // Automatic checks only recover Shadowrocket or OrbStack; with neither running there is nothing to scan or record.
+        if !batch, !dryRun, !CarePlanner.serviceRunning(NativeProcessReader.executablePaths()) {
+            let report = CareReport(enabled: try store.policy().enabled, checkedAt: Date(), suggestions: [])
+            return CareRunResult(ok: false, report: report, actions: [], message: String(localized: "本次处理 0 项。") + report.noActionMessage)
+        }
         let diagnosis = ResourceDiagnostics.collect()
         if dryRun {
             let policy = try store.policy()
