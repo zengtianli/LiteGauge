@@ -18,7 +18,12 @@ DF="$(df -k /System/Volumes/Data | tail -1)"
 MEM="$(sysctl -n hw.memsize)"; PRESS="$(sysctl -n kern.memorystatus_vm_pressure_level)"
 WATCH="$("$EXE" watch --interval 1 --count 2 --json)"
 # Menu-bar instances outside this acceptance run's temporary copies (other acceptors may start test instances from theirs).
-APPS="$("$EXE" app status --json)"; PIDS="$(ps -axo pid=,comm= | awk '$2 ~ /\/LiteGauge$/ && $2 !~ /litegauge-accept/ {print $1}' | tr '\n' ' ')"
+# Menu-bar instances, told by their launch arguments (none, or --background). The engine runs other checks at the same
+# time, and their CLI and self-test processes carry the same name without being menu-bar instances.
+resident_pids() {
+  ps -axwwo pid=,args= | awk '$2 ~ /\/LiteGauge$/ && $2 !~ /litegauge-accept/ && (NF == 2 || (NF == 3 && $3 == "--background")) {print $1}' | tr '\n' ' '
+}
+APPS="$("$EXE" app status --json)"; PIDS="$(resident_pids)"
 "$EXE" diagnose --limit 5 --json > "$WORK/diagnosis.json"
 "$EXE" care status --json > "$WORK/care-before.json"
 "$EXE" care plan --json > "$WORK/care-plan.json"
