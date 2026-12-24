@@ -263,18 +263,16 @@ private final class StatusAppearanceObserver: NSView {
 
 /// Other processes of this bundle than the calling one.
 enum RunningInstances {
-    /// Every other process with the bundle id: the single-instance guard uses this (unchanged since 0.1.0).
-    static func others() -> [NSRunningApplication] {
-        NSRunningApplication.runningApplications(withBundleIdentifier: AppIdentity.bundleID)
-            .filter { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }
-    }
-
     /// Only instances that own a status item: the App runs as .accessory and creates the item once launching finishes.
     /// The offscreen --ui-self-test and --snapshot runs never call NSApp.run (so never finish launching) and switch to
-    /// .prohibited; they start out .accessory from LSUIElement for a few ms, hence both conditions. `app status` and
-    /// `app quit` use this, so acceptance runs are never listed or signalled.
+    /// .prohibited; they start out .accessory from LSUIElement for a few ms, hence both conditions. The single-instance
+    /// guard, `app status` and `app quit` all use this, so acceptance runs are never listed or signalled, and never make
+    /// the App give way (2026-12-24 17:02: reopened after an install, it met a screenshot run and quit for good).
     static func menuBar() -> [NSRunningApplication] {
-        others().filter { [.accessory, .regular].contains($0.activationPolicy) && $0.isFinishedLaunching }
+        NSRunningApplication.runningApplications(withBundleIdentifier: AppIdentity.bundleID).filter {
+            $0.processIdentifier != ProcessInfo.processInfo.processIdentifier
+                && [.accessory, .regular].contains($0.activationPolicy) && $0.isFinishedLaunching
+        }
     }
 }
 
@@ -334,7 +332,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     init(benchmark: String?) { self.benchmark = benchmark }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if benchmark == nil, !RunningInstances.others().isEmpty {
+        if benchmark == nil, !RunningInstances.menuBar().isEmpty {
             NSApp.terminate(nil)
             return
         }

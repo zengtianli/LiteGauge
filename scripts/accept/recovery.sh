@@ -11,7 +11,9 @@ R2_JSON="$("$EXE" status --json extra 2>/dev/null)"; R2_CODE=$?
 set -e
 R4="$(bad watch --interval 0.5)"; R5="$(bad app quit)"   # app quit without --yes/--dry-run must refuse
 DUP=skipped
-if pgrep -xq LiteGauge; then   # only when an instance already runs, so the test never adds a status item
+# Only when the menu-bar App already runs, so the test never adds a status item. The App's own answer, not the process
+# name: an offscreen acceptance run is also called LiteGauge, and the App does not give way to one.
+if "$EXE" app status --json 2>/dev/null | python3 -c 'import json, sys; sys.exit(0 if json.load(sys.stdin)["running"] else 1)'; then
   "$EXE" & P=$!
   for _ in $(seq 1 20); do kill -0 $P 2>/dev/null || break; sleep 0.5; done
   if kill -0 $P 2>/dev/null; then kill $P; DUP=still_running; else wait $P; DUP=exited; fi
