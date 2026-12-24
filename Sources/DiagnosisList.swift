@@ -383,9 +383,9 @@ final class StubDiagnosisEngine: DiagnosisEngine {
             AppDecision(pid: Int32(100 + name.count), name: name, bundleID: id, footprintBytes: mib << 20, role: role, reason: reason,
                         detail: reason == "all" ? "未受保护" : reason == "user" ? "用户添加" : "内置：终端", result: "candidate")
         }
-        running = [app("test.browser", "示例浏览器", 2048, "all", role: "target"), app("test.chat", "示例聊天", 900, "all", role: "target"),
-                   app("test.music", "示例音乐", 200, "all", role: "target")]
-        protected = [app("test.notes", "示例笔记", 120, "user", role: "protected"), app("test.term", "示例终端", 80, "builtin", role: "protected")]
+        running = [app("test.browser", LifecycleText.pick("Sample Browser", "示例浏览器"), 2048, "all", role: "target"), app("test.chat", LifecycleText.pick("Sample Chat", "示例聊天"), 900, "all", role: "target"),
+                   app("test.music", LifecycleText.pick("Sample Music", "示例音乐"), 200, "all", role: "target")]
+        protected = [app("test.notes", LifecycleText.pick("Sample Notes", "示例笔记"), 120, "user", role: "protected"), app("test.term", LifecycleText.pick("Sample Terminal", "示例终端"), 80, "builtin", role: "protected")]
     }
     private func result(_ apps: [AppDecision], dry: Bool) -> ReclaimResult {
         var r = ReclaimResult(dryRun: dry, trigger: "window", before: nil, after: nil, processes: [],
@@ -420,7 +420,7 @@ final class StubDiagnosisEngine: DiagnosisEngine {
     }
     func reopen(_ ids: [String]) -> ReopenResult {
         calls.append("reopen " + ids.joined(separator: " "))
-        return failReopen ? ReopenResult(failed: ids.map { .init(id: $0, name: "示例浏览器", message: "示例：应用已损坏") }) : ReopenResult(opened: ids)
+        return failReopen ? ReopenResult(failed: ids.map { .init(id: $0, name: LifecycleText.pick("Sample Browser", "示例浏览器"), message: "示例：应用已损坏") }) : ReopenResult(opened: ids)
     }
 }
 
@@ -435,7 +435,7 @@ extension DiagnosisListModel {
         model.apply(try! stub.plan())
         checks["list.groups_and_locked"] = model.closeable.map(\.id) == ["test.browser", "test.chat", "test.music"]
             && model.userProtected.map(\.id) == ["test.notes"] && model.locked.map(\.id) == ["test.term"]
-            && model.groups.map(\.id) == ["close", "keep"] && model.footnote.contains("示例终端")
+            && model.groups.map(\.id) == ["close", "keep"] && model.footnote.contains(LifecycleText.pick("Sample Terminal", "示例终端"))
         checks["list.suggestion_is_the_plan"] = model.suggestion?.ids == ["test.browser", "test.chat", "test.music"]
         model.selection.set(["test.browser", "test.chat"])
         checks["list.bar_actions"] = model.barActions.map(\.id) == ["close", "protect"]
@@ -457,7 +457,7 @@ extension DiagnosisListModel {
         checks["list.failure_keeps_ticks_and_says_why"] = model.selection.contains("test.music") && model.toast?.contains("身份") == true
         stub.failReopen = true
         model.reopen(["test.browser"]); settle()
-        checks["list.reopen_failure_is_named"] = model.toast?.contains("示例浏览器") == true && model.toast?.contains("已损坏") == true
+        checks["list.reopen_failure_is_named"] = model.toast?.contains(LifecycleText.pick("Sample Browser", "示例浏览器")) == true && model.toast?.contains("已损坏") == true
         stub.prefixRule = "test.notes.*"
         var asked: [String] = [], answer: (() -> Void)?
         model.confirmRules = { asked = $0; answer = $1 }
