@@ -1,29 +1,25 @@
 {
   "product": "litegauge",
-  "measured_at": "2026-12-23",
+  "measured_at": "2026-12-25",
   "device": "Mac18,5 / Apple M6 / macOS 27.4",
   "size": {
     "download_bytes": 3098417,
     "download_mb": 2.95,
-    "installed_bytes": 6250496,
-    "installed_mb": 5.96,
+    "installed_bytes": 6492160,
+    "installed_mb": 6.19,
     "download_file": "LiteGauge-0.8.2-arm64.zip"
   },
   "compare": [],
   "version": "0.8.2 (27)",
-  "data": "公证发行版；菜单收起，CPU/内存每2秒、磁盘每60秒；测量已连续运行约13小时的常驻实例（非刚启动），M4/16 GiB 日常负载",
+  "data": "装机版；冷启动用默认设置的隐藏副本，不读本人的策略与会话，含 1 秒 CPU 采样窗口；空闲数据取正在运行的常驻实例，面板收起，CPU/内存每 2 秒、磁盘每 60 秒",
   "artifact": {
     "bundle_id": "cyou.tianli.litegauge",
     "executable_sha256": "e5dca53e1130d47180d99f8d93bab1a1a7ba6b0cfae7764060fea32ea5919a04",
     "distribution": "Developer ID signed and Apple notarized v0.1.1 release"
   },
-  "speed_cold_start": {
-    "status": "未测",
-    "reason": "首个 CPU 读数已测 5 次；完整冷启动需退出常驻实例，未做。"
-  },
   "why": "原生 AppKit；无第三方运行依赖和网络请求；CPU/内存共用2秒采样器，磁盘容量缓存60秒；数值变化时才重绘。",
   "why_en": "Native AppKit; no third-party runtime or network requests; shared 2-second CPU/memory sampling, 60-second disk-capacity cache, redraw only on visible-value changes.",
-  "data_en": "Notarized release; menu closed; CPU/memory every 2 seconds and disk every 60 seconds. Measured on the resident instance after about 13 hours of running (not freshly launched); 60-second CPU window, footprint read in the same pass.",
+  "data_en": "Installed build. Cold start uses a hidden copy with default settings and includes the 1-second CPU sampling window. Idle numbers come from the resident instance with the panel closed; CPU and memory every 2 seconds, disk every 60 seconds.",
   "targets": {
     "memory_decimal_mb": 30,
     "cpu_pct": 0.3,
@@ -323,54 +319,132 @@
         "load": "负载均值 17.11 42.77 47.60；total = 9216.00M  used = 8036.56M  free = 1179.44M",
         "measured_at": "2026-12-22"
       }
+    },
+    {
+      "section": "idle",
+      "replaced_on": "2026-12-25",
+      "reason": "本次按记录的采样窗口与辅助进程合计实测",
+      "value": {
+        "process": "/Applications/LiteGauge.app",
+        "footprint_mb": 43.0,
+        "main_footprint_mb": 43.0,
+        "cpu_pct": 0.51,
+        "main_cpu_pct": 0.51,
+        "processes": [
+          {
+            "name": "main",
+            "cpu_pct": 0.512,
+            "footprint_peak_mb": 43.0
+          }
+        ],
+        "window_s": 60,
+        "settle_s": null,
+        "measured_at": "2026-12-23",
+        "method": "对已长时间运行的实例直接 measure.py idle <PID> --seconds 60 --with-helpers：内存为主进程 + WebKit/XPC 辅助进程 + 子进程同一时刻 phys_footprint 之和的峰值（活动监视器「内存」列同口径），CPU 为这些进程窗口内 CPU 时间增量之和 ÷ 墙钟",
+        "load": "负载均值 65.69 129.04 131.74；total = 6144.00M  used = 5253.69M  free = 890.31M",
+        "owner_idle_s_at_start": 749
+      }
+    },
+    {
+      "section": "speed_gui",
+      "version": "0.8.2 (27)",
+      "replaced_on": "2026-12-25",
+      "reason": "由五次完整冷启动实测取代",
+      "value": {
+        "key": "first_sample",
+        "label": "进程内首个 CPU 数值（5 次中位）",
+        "label_en": "First CPU reading after app setup (median of 5)",
+        "median_ms": 1319.9,
+        "runs": 5,
+        "raw_ms": [
+          1422.5,
+          1315.1,
+          1370.9,
+          1319.9,
+          1289.0
+        ],
+        "headline": false,
+        "method": "已装 0.8.2 以 --benchmark 启动测试实例（open -g -j -n 后台、不抢焦点，按其写出的 pid 结束，不碰常驻实例），AppDelegate 初始化至首个有效 CPU 差分；非完整冷启动；含 1 秒采样窗口",
+        "raw": "perf/raw/first-sample-0.8.2-27.json",
+        "load": "负载均值 65.63 125.91 130.57；total = 6144.00M  used = 5245.69M  free = 898.31M",
+        "measured_at": "2026-12-23"
+      }
+    },
+    {
+      "section": "speed_cold_start",
+      "version": "0.8.2 (27)",
+      "replaced_on": "2026-12-25",
+      "reason": "已测完整冷启动",
+      "value": {
+        "status": "未测",
+        "reason": "首个 CPU 读数已测 5 次；完整冷启动需退出常驻实例，未做。"
+      }
     }
   ],
-  "env_note": "2026-12-23 主会话逐个顺序测量，负载均值 138.01 154.41 140.21；total = 6144.00M  used = 5285.69M  free = 858.31M（开始时）；启动时间受负载影响，内存与 CPU 为进程自身数值",
+  "env_note": "2026-12-25 主会话逐个顺序测量，负载均值 6.15 16.45 21.61；total = 10240.00M  used = 8863.81M  free = 1376.19M（开始时）；启动时间受负载影响，内存与 CPU 为进程自身数值",
   "measured_artifact": {
     "version": "0.8.2",
     "build": "27",
-    "executable_sha256": "b7306ef5059457ccd8a7149b7c1170a9308e1c6210d620300d8f2a0ac9dceed3"
+    "executable_sha256": "2a19af0a2ca53885a21daf484a43c5755bc2728b26dce257c9c83c5058b9e95a"
   },
   "idle": {
     "process": "/Applications/LiteGauge.app",
-    "footprint_mb": 43.0,
-    "main_footprint_mb": 43.0,
-    "cpu_pct": 0.51,
-    "main_cpu_pct": 0.51,
+    "footprint_mb": 24.0,
+    "main_footprint_mb": 24.0,
+    "cpu_pct": 0.43,
+    "main_cpu_pct": 0.43,
     "processes": [
       {
         "name": "main",
-        "cpu_pct": 0.512,
-        "footprint_peak_mb": 43.0
+        "cpu_pct": 0.427,
+        "footprint_peak_mb": 24.0
       }
     ],
     "window_s": 60,
     "settle_s": null,
-    "measured_at": "2026-12-23",
-    "method": "对已长时间运行的实例直接 measure.py idle <PID> --seconds 60 --with-helpers：内存为主进程 + WebKit/XPC 辅助进程 + 子进程同一时刻 phys_footprint 之和的峰值（活动监视器「内存」列同口径），CPU 为这些进程窗口内 CPU 时间增量之和 ÷ 墙钟",
-    "load": "负载均值 65.69 129.04 131.74；total = 6144.00M  used = 5253.69M  free = 890.31M",
-    "owner_idle_s_at_start": 749
+    "measured_at": "2026-12-25",
+    "method": "对原登记常驻实例直接采样； measure.py idle <PID> --seconds 60 --with-helpers：内存为主进程 + WebKit/XPC 辅助进程 + 子进程同一时刻 phys_footprint 之和的峰值（活动监视器「内存」列同口径），CPU 为这些进程窗口内 CPU 时间增量之和 ÷ 墙钟；采样时本人在用电脑（被测 App 未在前台被使用，否则丢弃重采）",
+    "load": "负载均值 4.86 13.50 19.96；total = 10240.00M  used = 8855.81M  free = 1384.19M",
+    "owner_idle_s_at_start": 552
   },
-  "measured_under_load": "负载均值 138.01 154.41 140.21；total = 6144.00M  used = 5285.69M  free = 858.31M",
   "speed_gui": [
     {
-      "key": "first_sample",
-      "label": "进程内首个 CPU 数值（5 次中位）",
-      "label_en": "First CPU reading after app setup (median of 5)",
-      "median_ms": 1319.9,
+      "key": "cold_launch_to_ready",
+      "label": "冷启动到首个完整读数",
+      "median_ms": 1296.0,
       "runs": 5,
-      "raw_ms": [
-        1422.5,
-        1315.1,
-        1370.9,
-        1319.9,
-        1289.0
-      ],
+      "ready_signal": "os_log",
       "headline": true,
-      "method": "已装 0.8.2 以 --benchmark 启动测试实例（open -g -j -n 后台、不抢焦点，按其写出的 pid 结束，不碰常驻实例），AppDelegate 初始化至首个有效 CPU 差分；非完整冷启动；含 1 秒采样窗口",
-      "raw": "perf/raw/first-sample-0.8.2-27.json",
-      "load": "负载均值 65.63 125.91 130.57；total = 6144.00M  used = 5245.69M  free = 898.31M",
-      "measured_at": "2026-12-23"
+      "raw_ms": [
+        1292.0,
+        1306.0,
+        1330.0,
+        1258.0,
+        1296.0
+      ],
+      "method": "sim_lane.run_mac_quiet：LSUIElement 隔离副本；open -g -j -n -> App os_log lane-ready（首屏数据与布局完成）；5 次中位数",
+      "label_en": "Cold start to the first full reading"
     }
-  ]
+  ],
+  "speed": {
+    "cold_launch_ms": 1296.0,
+    "runs": 5,
+    "ready_signal": "os_log",
+    "raw_ms": [
+      1292.0,
+      1306.0,
+      1330.0,
+      1258.0,
+      1296.0
+    ],
+    "method": "sim_lane.run_mac_quiet：LSUIElement 隔离副本；open -g -j -n -> App os_log lane-ready（首屏数据与布局完成）；5 次中位数"
+  },
+  "input_sha256": "848e174c7138226c848bbd63ce3decd66069804ecd8c0f3b03f7576f65e37377",
+  "runtime_measurement": {
+    "environment": "native",
+    "evidence": "/Users/tianli/Library/Caches/app-lightweight/measurement-candidates/389277337952499b8794236565c95265.raw.json",
+    "evidence_sha256": "4a993a3769680acaec67bc4cfa9412011d92c06418866cbc3fd858bc6e6abbc2",
+    "input_sha256": "848e174c7138226c848bbd63ce3decd66069804ecd8c0f3b03f7576f65e37377",
+    "ready_signal": "os_log"
+  }
 }
