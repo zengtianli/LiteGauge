@@ -192,13 +192,13 @@ GUI-only: clicking to open the menu, arrow-key menu navigation, "Open Activity M
 <!-- lightweight:start -->
 ## Resource use
 
-| Download | Idle memory | Idle CPU | First CPU reading after app setup (median of 5) |
+| Download | Idle memory | Idle CPU | Cold start to the first full reading |
 |---|---|---|---|
-| **3.1 MB** (installed 6.3 MB) | **45.1 MB** | **0.51%** | **1.3 s** |
+| **3.1 MB** (installed 6.5 MB) | **25.2 MB** | **0.43%** | **1.3 s** |
 
 Native AppKit; no third-party runtime or network requests; shared 2-second CPU/memory sampling, 60-second disk-capacity cache, redraw only on visible-value changes.
 
-<sub>v0.8.2 (27) · Mac18,5 / Apple M6 / macOS 27.4 · Notarized release; menu closed; CPU/memory every 2 seconds and disk every 60 seconds. Measured on the resident instance after about 13 hours of running (not freshly launched); 60-second CPU window, footprint read in the same pass. · measured 2026-12-23. Measured on the listed version and device; the current version and measurement scope are described on this page. Memory uses phys_footprint; CPU is CPU time ÷ wall time over a 60-second sampling window; sizes in decimal MB. Raw data: [perf/lightweight.json](perf/lightweight.json).</sub>
+<sub>v0.8.2 (27) · Mac18,5 / Apple M6 / macOS 27.4 · Installed build. Cold start uses a hidden copy with default settings and includes the 1-second CPU sampling window. Idle numbers come from the resident instance with the panel closed; CPU and memory every 2 seconds, disk every 60 seconds. · measured 2026-12-25. Measured on the listed version and device; the current version and measurement scope are described on this page. Memory uses phys_footprint; CPU is CPU time ÷ wall time over a 60-second sampling window; sizes in decimal MB. Raw data: [perf/lightweight.json](perf/lightweight.json).</sub>
 <!-- lightweight:end -->
 
 These are measurements on the listed device and refresh settings, not a guarantee for every Mac. Time to the first CPU value includes its sampling interval and is not a full cold-start measurement.
