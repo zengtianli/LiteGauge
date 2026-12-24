@@ -329,14 +329,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private var blackBox: PowerBlackBox?
     private var powerWindow: PowerDiagnosisWindowController?
 
-    init(benchmark: String?) { self.benchmark = benchmark }
+    /// `-lane_quiet YES` (LaneSignal.swift): the cold start of a hidden copy is being timed. The sampler, menu, status
+    /// picture and panel are the real ones, drawn in memory. Everything that is the owner's stays out: the policy is the
+    /// default one, sessions, peer and connection readings are empty, nothing is written, no status item is added.
+    private let measuring: Bool
+    /// The instance people use, as opposed to a benchmark or a measured copy.
+    private var resident: Bool { benchmark == nil && !measuring }
+
+    init(benchmark: String?, measuring: Bool = false) { self.benchmark = benchmark; self.measuring = measuring }
+
+    private func currentPolicy() -> CarePolicy? { measuring ? CarePolicy() : try? CareStore().policy() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if benchmark == nil, !RunningInstances.menuBar().isEmpty {
+        if resident, !RunningInstances.menuBar().isEmpty {
             NSApp.terminate(nil)
             return
         }
-        if benchmark == nil {
+        if resident {
             // The main menu first: the shared layer inserts 设置… (⌘,) and 检查更新… into its app menu.
             MainMenu.install(quit: #selector(quit), diagnose: #selector(openDiagnosis), target: self)
             // The settings window, the portable configuration and following `litegauge config …` (ProductLifecycle.swift).
@@ -347,11 +356,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             refreshShortcut = side.shortcut; side.shortcut.installMenu()
             DockPresence.shared.start()
         }
-        statusItem = NSStatusBar.system.statusItem(withLength: StatusRenderer.size.width)
-        statusItem.button?.imagePosition = .imageOnly
-        statusItem.button?.imageScaling = .scaleNone
-        statusItem.button?.setAccessibilityLabel(String(localized: "轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间"))
-        if let button = statusItem.button {
+        if !measuring { statusItem = NSStatusBar.system.statusItem(withLength: StatusRenderer.size.width) }
+        if let button = statusItem?.button {
+            button.imagePosition = .imageOnly
+            button.imageScaling = .scaleNone
+            button.setAccessibilityLabel(String(localized: "轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间"))
             let observer = StatusAppearanceObserver(frame: button.bounds)
             observer.autoresizingMask = [.width, .height]
             observer.changed = { [weak self] in self?.renderStatus() }
@@ -359,9 +368,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         }
         renderStatus()
         buildMenu()
-        statusItem.button?.target = self
-        statusItem.button?.action = #selector(togglePanel)
-        if benchmark == nil {
+        statusItem?.button?.target = self
+        statusItem?.button?.action = #selector(togglePanel)
+        if resident {
             let care = AutomaticCareController()
             care.changed = { [weak self, weak care] text in
                 self?.careStatusItem?.title = text
@@ -377,7 +386,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             automaticCare = care; care.start()
         }
         startObservingSleep()
-        if benchmark == nil {
+        if resident {
             queue.async { [weak self] in
                 PowerJournalStore().recordLaunch()
                 self?.blackBox = PowerBlackBox()
@@ -449,7 +458,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let activity = NSMenuItem(title: String(localized: "打开活动监视器…"), action: #selector(openActivityMonitor), keyEquivalent: "")
         activity.target = self
         menu.addItem(activity)
-        if benchmark == nil {
+        if resident {
             let settings = NSMenuItem(title: String(localized: "设置…"), action: #selector(openSettings), keyEquivalent: ",")
             settings.target = self; menu.addItem(settings)
             let update = NSMenuItem(title: String(localized: "检查更新…"), action: #selector(checkUpdates), keyEquivalent: "")
@@ -478,7 +487,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
 
     private func refreshCarePresentation() {
         refreshPanelShortcut()
-        let policy = try? CareStore().policy()
+        let policy = currentPolicy()
         let linkOn = policy?.monitorsLinkSpeeds ?? false
         linkItem?.state = linkOn ? .on : .off; summary.setLinkEnabled(linkOn)
         showsClock = policy?.showsMenuBarClock ?? true; showsAir = policy?.showsMenuBarAir ?? false
@@ -493,7 +502,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             careStatusItem?.title = care.status; summary.setCare(text: care.status, enabled: care.budgetOn)
             return
         }
-        let budget = (try? CareStore().policy())?.memoryBudgetBytes
+        let budget = currentPolicy()?.memoryBudgetBytes
         let text = budget.map { String(localized: "内存预算 \(MetricFormat.gib($0)) · 超预算自动处理已开启") } ?? String(localized: "超预算自动处理已关闭")
         autoItem?.state = budget == nil ? .off : .on
         careStatusItem?.title = text; summary.setCare(text: text, enabled: budget != nil)
@@ -543,19 +552,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
 
     private func takeSample(forceDisk: Bool) {
         // Hot data (HotData): at launch, then every 30 minutes on this same tick, no timer of its own.
-        if benchmark == nil, Date().timeIntervalSince(lastDataRefresh) >= HotData.refreshInterval {
+        if resident, Date().timeIntervalSince(lastDataRefresh) >= HotData.refreshInterval {
             lastDataRefresh = Date(); HotData.refresh()
         }
-        let policy = try? CareStore().policy()
-        let linkOn = policy?.monitorsLinkSpeeds ?? false
+        let policy = currentPolicy()
+        let linkOn = !measuring && (policy?.monitorsLinkSpeeds ?? false)
         let clockOn = policy?.showsMenuBarClock ?? true, airOn = policy?.showsMenuBarAir ?? false
         let miniOn = policy?.showsMenuBarMini ?? true, powerOn = policy?.showsMenuBarPower ?? true
         var snapshot = sampler.sample(forceDisk: forceDisk, includeLink: linkOn, linkPanelOpen: linkPanelOpen)
         blackBox?.record(snapshot.power)
         if !linkOn { snapshot.link = PairLinkReading(state: "paused") }
-        let sessions = SessionSummary.read()
+        let sessions = measuring ? SessionSummary() : SessionSummary.read()
         // The panel reads the peer itself; the menu bar only when it draws that machine.
-        let peer = MacRole.menuBarShowsPeer(localRole: localRole, showsAir: airOn)
+        let peer = !measuring && MacRole.menuBarShowsPeer(localRole: localRole, showsAir: airOn)
             ? MiniResources.read(host: localRole == "air" ? "mini" : "air") : MiniResources()
         DispatchQueue.main.async { [weak self] in
             self?.latestPeer = peer
@@ -606,6 +615,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         if menuOpen { summary.update(snapshot); summary.sessions.update(sessions); refreshPanelShortcut() }
         if !didReportReady, snapshot.cpuPercent != nil {
             didReportReady = true
+            if measuring { drawFirstScreen(snapshot, sessions: sessions) }
+            MainActor.assumeIsolated { LaneSignal.ready("menubar") }
             if let benchmark {
                 let data: [String: Any] = ["ready_ms": (ProcessInfo.processInfo.systemUptime - launchTime) * 1000,
                                           "pid": ProcessInfo.processInfo.processIdentifier]
@@ -614,6 +625,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
                 }
             }
         }
+    }
+
+    /// The measured copy has no status item or popover to draw into: render the status picture and lay out and draw the
+    /// complete panel with the first full reading, so "ready" covers the work a person waits for.
+    private func drawFirstScreen(_ snapshot: MetricsSnapshot, sessions: SessionSummary) {
+        summary.update(snapshot, peer: MiniResources()); summary.sessions.update(sessions)
+        summary.layoutSubtreeIfNeeded()
+        if let values = lastImageValues { _ = StatusRenderer.image(values).tiffRepresentation }
+        if let bitmap = summary.bitmapImageRepForCachingDisplay(in: summary.bounds) { summary.cacheDisplay(in: summary.bounds, to: bitmap) }
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -1377,6 +1397,13 @@ extension AppDelegate {
         let listWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: true)
         for (k, v) in MainActor.assumeIsolated({ DiagnosisListModel.selfTest(window: listWindow) }) { checks[k] = v }
         for (k, v) in MainActor.assumeIsolated({ BatchSelection.selfTest() }) { checks[k] = v }
+        // The process table's one key of its own: space previews; ⌘-space and Return are left alone.
+        let keyTable = KeyTableView(); var spaces = 0
+        keyTable.onSpace = { spaces += 1 }
+        keyTable.keyDown(with: key(49, " "))
+        checks["gestures.table_space_previews"] = spaces == 1
+        keyTable.keyDown(with: key(49, " ", flags: .command)); keyTable.keyDown(with: key(36, "\r"))
+        checks["gestures.table_other_keys_pass"] = spaces == 1
         for (k, v) in QuickPreview.selfTest() { checks["preview." + k] = v }
         for (k, v) in PageFind.selfTest() { checks["find." + k] = v }
         let found = diagnosticView.findMatches(diagnosticView.rows.first?.name ?? "—")

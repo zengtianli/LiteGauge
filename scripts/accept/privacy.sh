@@ -17,6 +17,9 @@ SRC="$(grep -nE 'URLSession|URLRequest|NSTask|Process\(|UserDefaults|NSWorkspace
 # Only their UserDefaults lines are exempt (plus the self-test's child process and its throwaway shortcutSuite in App.swift);
 # a network call there still fails.
 SRC="$(printf '%s\n' "$SRC" | grep -vE '^Sources/(ProductBasics|ProductBasicsSelfTest|AppShortcuts)\.swift:[0-9]+:.*UserDefaults|^Sources/ProductBasicsSelfTest\.swift:[0-9]+: *let process = Process\(\)|^Sources/App\.swift:[0-9]+:.*UserDefaults.*shortcutSuite' || true)"
+# LaneSignal (shared) only reads its own launch arguments (lane_*); SettingsImport starts the system's bsdtar to read a
+# local archive, and settings_import_runs_only_bsdtar below checks that it starts nothing else.
+SRC="$(printf '%s\n' "$SRC" | grep -vE '^Sources/LaneSignal\.swift:[0-9]+:.*UserDefaults\.standard\.(string|bool)\(forKey: "lane_[a-z]+"\)|^Sources/SettingsImport\.swift:[0-9]+: *let task = Process\(\), pipe = Pipe\(\)$' || true)"
 PID="$(pgrep -x LiteGauge | head -1 || true)"
 SOCK=-1; [ -n "$PID" ] && SOCK="$( (lsof -a -p "$PID" -i 2>/dev/null || true) | tail -n +2 | wc -l | tr -d ' ')"
 FILES="$( (ls -d ~/Library/Preferences/cyou.tianli.litegauge.plist ~/Library/Containers/cyou.tianli.litegauge ~/Library/Application\ Support/LiteGauge 2>/dev/null || true) | wc -l | tr -d ' ')"
@@ -31,8 +34,12 @@ loopback_guard = all(text in link_source for text in ['["127.0.0.1", "::1", "[::
     'c.user == nil, c.password == nil, c.query == nil, c.fragment == nil',
     'completionHandler(nil)', 'options.connectionProxyDictionary = [:]',
     'rest/system/status', 'rest/system/connections', 'parser.shouldResolveExternalEntities = false'])
+import_source = Path('Sources/SettingsImport.swift').read_text()
+import_starts = re.findall(r'(?:executableURL|launchPath) = (.+?);', import_source)
+only_bsdtar = import_source.count('Process()') == 1 and import_starts == ['URL(fileURLWithPath: "/usr/bin/bsdtar")']
 checks = {"system_libraries_only": not libs.strip(), "metric_modules_network_confined": not src.strip(),
           "link_api_loopback_only_no_redirect_or_proxy": loopback_guard,
+          "settings_import_runs_only_bsdtar": only_bsdtar,
           "embedded_update_urls_whitelisted": not bad_urls,
           "no_entitlements": ent.strip() in ("", "0"), "no_privacy_usage_strings": usage.strip() == "0"}
 failed = [k for k, v in checks.items() if not v]

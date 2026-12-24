@@ -474,8 +474,10 @@ case .uiSelfTest(let dir):
     exit(AppDelegate(benchmark: nil).runUISelfTest(outDir: out) ? 0 : 1)
 case .gui(let benchmark):
     let app = NSApplication.shared
-    app.setActivationPolicy(.accessory)
-    let delegate = AppDelegate(benchmark: benchmark)
+    // The hidden cold-start measurement draws its first screen in memory: no status item, no window, never the resident instance.
+    let measuring = LaneSignal.quiet
+    app.setActivationPolicy(measuring ? .prohibited : .accessory)
+    let delegate = AppDelegate(benchmark: benchmark, measuring: measuring)
     app.delegate = delegate
     // SIGTERM and SIGINT both take the normal quit path, which first ends a reclaim's pressure tool.
     let terminateSignals = [SIGTERM, SIGINT].map { number -> DispatchSourceSignal in

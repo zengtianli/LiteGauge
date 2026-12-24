@@ -67,8 +67,26 @@ sop:
         entry: 设置「使用 iCloud 记住配置」：保护名单与快捷键随 iCloud Drive 同步，默认关闭
         readback: litegauge config status --json
       updates:
-        entry: 应用菜单与菜单栏「检查更新…」、设置窗口「升级到新版…」，读 iCloud 私有发行渠道 private
+        entry: 应用菜单与菜单栏「检查更新…」、设置窗口「升级到新版…」；本人两台读 iCloud 私有发行渠道 private，没有该渠道的 Mac 读公开 GitHub Releases
         readback: litegauge update check --json
+  shareable:
+    data:
+      not_applicable: 没有资料目录：读数现采现显，本机只存策略与处理结果（~/Library/Application Support/LiteGauge，第一次用是默认值，自动处理全关）；保护名单可在设置里导出、导入
+    runtime: 原生 AppKit，包里就是全部，litegauge 命令是同一个可执行文件；不需要 Python、Homebrew 或终端工具。AI 会话、另一台 Mac 和三条路线读作者自己的 Cadence 与 Syncthing，别人没有时显示未知，CPU、内存、磁盘照常
+    model_key:
+      not_applicable: 不调用模型，没有密钥
+    updates: 没有作者 iCloud 私有渠道的 Mac 读公开 GitHub Releases zengtianli/LiteGauge（ProductLifecycle.releaseSource，0.8.2 之后的版本起；已发布的 0.8.2 及更早仍只读私有渠道，别人要手动换一次）；作者两台照旧读私有渠道
+    import: 设置「从别的 Mac 带来」选择或拖入：导出的配置 JSON、文件夹、Finder 套壳 ZIP、Windows GBK 文件名 ZIP、RAR、7z，以及散装的 care-policy.json 与逐行写 bundle id 的文本；确认框列出认成什么、会导入和不导入的。命令 litegauge config import <路径> --dry-run --json 可预览、--yes 应用；逐种形态在 clean_env 里导一遍，拖入与取消在 --lifecycle-self-test 离屏验
+    clean_env: python3 ~/Dev/tools/dev/lib/tools/macapp/clean_env.py scripts/accept/clean_env.py（共享原生模式：候选包 build/LiteGauge.app 拷进临时目录，空家目录、系统 PATH、沙箱挡本人家目录与偏好；第一次打开的读数与默认值、六种形态逐种导入并读回、别的 App 的文件被拒、读公开 GitHub 更新源、断网给原因；记录 build/clean-env/report.json）
+    guide:
+      not_applicable: 打开即用的小工具：菜单栏直接显示读数，点开就是详情面板，README 有中英图文说明；本人 2026-11-18 选小工具不加首次引导
+  # 有可选中的行：资源建议窗口的「可以关 / 你加的保护」（共享 BatchList）和下面的进程表。
+  gestures:
+    handoff: handoffs/apple-gestures-20261225.md
+    keys: handoffs/apple-gestures-20261225.md#给本人按一遍
+    dispatch:
+    - Sources/DiagnosticsUI.swift:KeyTableView.keyDown
+    self_test: bash scripts/accept/native_ui.sh
   hot_update:
     mode: data
     data: 阈值（thresholds.json）与连接、AI 会话文案（*-words(.en).json）发布在私有渠道 data/；App 启动、检查更新与每 30 分钟取一次，生产解析器校验后写进 support 目录，坏的保留上一份。
@@ -200,6 +218,8 @@ sop:
       command: litegauge config export
     - name: 设置：导入配置…
       command: litegauge config import
+    - name: 设置：从别的 Mac 带来（文件、文件夹、压缩包，选择或拖入，先预览再确认）
+      command: litegauge config import
     - name: 设置：「导入与导出」一行下的配置同步状态那句话
       command: litegauge config status
     - name: 设置：升级到新版… / 下载新版…
@@ -234,6 +254,7 @@ sop:
   - Sources/ProductBasics.swift
   - Sources/DiagnosticsUI.swift
   - Sources/ResourceCareRuntime.swift
+  - Sources/SettingsImport.swift
   source:
   - Sources/**
   - Resources/**
@@ -244,14 +265,17 @@ sop:
   test_inputs:
   - Tests/**
   measure:
-    # Resident menu-bar app without a main window: the script samples the running instance (shared batch_measure,
-    # release zip size) and times 5 --benchmark test instances (first CPU reading). A test instance briefly adds a
-    # second menu-bar item, so it runs only while the owner is away.
+    # Resident menu-bar app without a main window. The script samples the running instance passively and times five
+    # hidden cold starts of a renamed copy to its os_log lane-ready. The copy adds no menu-bar item, window or Dock
+    # tile and the running instance is never quit, so it may run while the owner works.
     command: ~/Dev/.venv/bin/python scripts/measure-sop.py
     outputs:
     - perf/lightweight.json
     - perf/raw
-    in_use: false
+    ready_signal: os_log
+    quiet_launch: [--background]
+    in_use: true
+    inputs: [Sources/**, Resources/**, Info.plist, icon/AppIcon.icns, build.sh, scripts/measure-sop.py]
   budget:
     cpu: 0.3
     memory_mb: 30

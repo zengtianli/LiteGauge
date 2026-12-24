@@ -10,10 +10,18 @@ enum ProductLifecycle {
     /// The private iCloud release channel both Macs install from (本人 2026-12-07: updates come from the private channel,
     /// like Cadence; the public GitHub repository is only synced when the owner says to publish).
     static let releaseChannel = ProductReleaseChannel.name
-    /// The one release channel: the window's「检查更新」/「升级到新版…」and `litegauge update check|install` all read it.
+    /// Everyone else's Mac has no such channel in its iCloud Drive: there the public GitHub releases are the source.
+    static let publicRepository = "zengtianli/LiteGauge"
+    /// The one release source: the window's「检查更新」/「升级到新版…」and `litegauge update check|install` all read it.
     static var updateSource: AppUpdateSource {
-        updateChannel(isolated: isolatedRoot != nil, requested: ProcessInfo.processInfo.environment["LITEGAUGE_UPDATE_CHANNEL"])
-            .map { .privateCloud(channel: $0) } ?? .privateCloud(channel: releaseChannel)
+        let isolated = isolatedRoot != nil
+        if let channel = updateChannel(isolated: isolated, requested: ProcessInfo.processInfo.environment["LITEGAUGE_UPDATE_CHANNEL"]) {
+            return .privateCloud(channel: channel)
+        }
+        return releaseSource(hasPrivateChannel: isolated || FileManager.default.fileExists(atPath: HotData.feedDirectory.deletingLastPathComponent().path))
+    }
+    static func releaseSource(hasPrivateChannel: Bool) -> AppUpdateSource {
+        hasPrivateChannel ? .privateCloud(channel: releaseChannel) : .github(repository: publicRepository)
     }
     /// Only an isolated run (the lifecycle self-test) may name another channel, and only a throwaway one: the shared
     /// layer then reads its release record from that run's own "cloud" folder (APP_LIFECYCLE_CLOUD_DIR), never from the
@@ -119,7 +127,8 @@ enum ProductLifecycle {
         AppLifecycleUI.shared.canInstallUpdate = { !isHandling() && CareLease.holder(directory: store.directory) == nil }
         let shortcut = RefreshShortcut.make(defaults: defaults())
         let shortcutSettings = ShortcutSettings(shortcut: shortcut)
-        AppLifecycleUI.shared.productGroups = { settings.groups() + [shortcutSettings.group()] }
+        let importGroup = SettingsImportGroup(configuration: configuration)
+        AppLifecycleUI.shared.productGroups = { settings.groups() + [shortcutSettings.group(), importGroup] }
         AppLifecycleUI.shared.willShow = { settings.refresh(); shortcutSettings.refresh() }
         // A running window follows `litegauge config sync on|off` and `config import`. The command is the only writer of
         // the switch: the shared follower adopts the stored state without storing anything, and nothing here does either.
@@ -179,7 +188,7 @@ enum ProductLifecycle {
         product.runningApp = runningApp
         product.canInstallUpdate = { CareLease.holder(directory: store.directory) == nil }
         product.changed = { if (try? configuration.exportData()) != before { policyApplied(store) } }
-        let code = AppLifecycleCLI.run(arguments, product: product)
+        let code = SettingsImport.command(arguments, configuration: configuration, product: product) ?? AppLifecycleCLI.run(arguments, product: product)
         // Like every other LiteGauge command: a usage error names its reason on stderr even when --json was asked for.
         if code == 2, CLI.wantsJSON(arguments),
            let object = (try? JSONSerialization.jsonObject(with: Data(printed.utf8))) as? [String: Any],
@@ -484,6 +493,11 @@ extension ProductLifecycle {
         check("update_channel_is_private_release_outside_an_isolated_run", updateChannel(isolated: false, requested: channel) == nil
               && updateChannel(isolated: true, requested: "default") == nil && updateChannel(isolated: true, requested: nil) == nil
               && updateChannel(isolated: true, requested: channel) == channel)
+        // A Mac without the private channel folder (anyone else's) reads the public GitHub releases.
+        if case .privateCloud(let owner) = releaseSource(hasPrivateChannel: true), case .github(let repository) = releaseSource(hasPrivateChannel: false) {
+            check("update_source_falls_back_to_public_releases", owner == releaseChannel && repository == publicRepository)
+        } else { check("update_source_falls_back_to_public_releases", false) }
+        for (name, passed) in SettingsImport.selfTest(directory: root).sorted(by: { $0.key < $1.key }) { check(name, passed) }
         let unpublished = run("update", "install", "--dry-run")
         check("update_install_without_a_release_record_is_reported", unpublished.code == 1 && errorCode(unpublished) == "check_incomplete"
               && unpublished.body["current"] as? [String: String] == installed)

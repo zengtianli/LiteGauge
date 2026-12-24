@@ -1,6 +1,6 @@
 # LiteGauge · 轻仪
 
-菜单“检查更新…”自 0.8.0 起按需读作者自己的 iCloud 私有更新渠道；在别的 Mac 上没有这个渠道，新版请到 [GitHub Releases](https://github.com/zengtianli/LiteGauge/releases/latest) 下载。不上传系统采样结果，也不增加后台更新轮询。自动处理策略与结果只保存在本机；设置里的「使用 iCloud 记住配置」默认关闭，打开后只把保护名单存一份到你自己的 iCloud Drive。
+菜单“检查更新…”按需读新版：作者自己的 Mac 读 iCloud 私有渠道；别的 Mac 没有这个渠道，0.8.2 之后的版本改读公开的 [GitHub Releases](https://github.com/zengtianli/LiteGauge/releases/latest)，0.8.0–0.8.2 请到那里手动下载。不上传系统采样结果，也不增加后台更新轮询。自动处理策略与结果只保存在本机；设置里的「使用 iCloud 记住配置」默认关闭，打开后只把保护名单存一份到你自己的 iCloud Drive。
 
 **中文** | [English](README_EN.md)
 
@@ -179,6 +179,7 @@ litegauge --help                   # 也可用 -h、help；任一命令或参数
 | 允许 / 暂停 Shadowrocket、OrbStack 异常恢复 | `care enable --yes` / `care disable` |
 | 「按建议处理」：关闭未受保护的应用并回收 | `care reclaim --dry-run` 预览，`care reclaim --yes` 执行（`care run` 同） |
 | 菜单 / 设置里的「内存超预算时自动处理」开关与预算 | `care budget on` / `care budget off`、`care budget set <GiB>` |
+| 设置「从别的 Mac 带来」：配置文件、文件夹、ZIP（含 Windows 的 GBK 文件名）、RAR、7z、逐行写 bundle id 的文本，也可拖进去 | `config import <路径> --dry-run` 先看认出什么、不导什么；`--yes` 导入 |
 | 设置里的「使用 iCloud 记住配置」开关、「导出配置…」「导入配置…」 | `config sync on --yes` / `config sync off --yes`、`config export -o <文件>`、`config import <文件> --yes`；`config status` 读回（含开关下面那句同步状态） |
 | 「检查更新…」「升级到新版…」 | `update check`；`update install --yes`（与窗口同一条路，先 `--dry-run` 看会做什么；没有新版时什么都不做，窗口里是「下载新版…」的情形返回 `manual_install` 与安装包地址） |
 | 设置里的「自动关闭闲置应用」开关与闲置时间 | `care budget close-apps` / `care budget keep-apps`、`care budget idle <分钟>`；保护名单 `care protect list` |

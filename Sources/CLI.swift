@@ -131,7 +131,7 @@ enum CLI {
           退出运行中的菜单栏实例（与菜单 ⌘Q 结果相同，发送 SIGTERM，最多等 5 秒）。
           --dry-run 只列出将退出的实例；--yes 才实际执行；--pid 只退出该 pid 的实例。
       litegauge config status [--json] | config export -o <文件> [--force] [--json]
-      litegauge config import <文件> --yes [--json] | config sync on|off --yes [--dry-run] [--json]
+      litegauge config import <文件|文件夹|ZIP|RAR|7z> (--dry-run | --yes) [--json] | config sync on|off --yes [--dry-run] [--json]
           设置窗口「配置」一组，与窗口读写同一份。可迁移的配置是保护名单（care protect 加的应用、移除的可选内置项）：
           export 写出与「导出配置…」相同的文件；import 先备份再整体替换保护名单；sync 拨动「使用 iCloud 记住配置」
           （默认关；开启后保护名单存一份到你的 iCloud Drive，换机时恢复）。自动处理开关、内存预算、闲置阈值和
@@ -242,7 +242,8 @@ enum CLI {
         var out: [String] = [], skip = false
         for arg in args {
             if skip { skip = false; continue }
-            if ["-AppleLanguages", "-AppleLocale"].contains(arg) { skip = true; continue }
+            // `-lane_quiet YES` and the like: the hidden cold-start measurement of a copy (LaneSignal.swift).
+            if ["-AppleLanguages", "-AppleLocale"].contains(arg) || arg.hasPrefix("-lane_") { skip = true; continue }
             out.append(arg)
         }
         return out

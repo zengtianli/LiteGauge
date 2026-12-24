@@ -21,6 +21,11 @@ productionPanel.subviews.compactMap { $0 as? NSImageView }.first?.image = NSImag
 productionPanel.setCare(text: "超预算自动处理已关闭", enabled: false)
 productionPanel.subviews.compactMap { $0 as? NSTextField }
     .first(where: { $0.stringValue == "Air ↔ Mini" })?.stringValue = "Air ↔ Mini · 示例数据"
+// The power block shows sample values too: this Mac's own outage history does not appear in media.
+productionPanel.setPower(reading: PowerInputReading(volts: 12.49, amps: 2.48))
+productionPanel.setPower(diagnosis: PowerDiagnosis(generatedAt: Date(timeIntervalSince1970: 0), since: nil, events: [], orderlyCount: 0,
+    last24h: 0, last7d: 0, last30d: 0, currentReason: nil, dominant: nil, knownCount: 0, dominantCount: 0, quickRepeatCount: 0,
+    peakSurvived: nil, maxBeforeCut: nil, verdict: String(localized: "近 30 天没有异常断电。"), evidence: [], advice: nil, loadNote: nil))
 let publicSessions = SessionSummary(hosts: [
     "air": SessionSummary(ok: true, state: "fresh", mainSessions: 5, subagents: 0, working: 1, waiting: 1, idle: 3, unknown: 0),
     "mini": SessionSummary(ok: true, state: "fresh", mainSessions: 7, subagents: 0, working: 3, waiting: 1, idle: 3, unknown: 0)])

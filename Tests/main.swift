@@ -178,6 +178,8 @@ check(parsed(["app", "quit", "--dry-run"]) == .appQuit(json: false, dryRun: true
       && parsed(["app", "quit", "--yes", "--json"]) == .appQuit(json: true, dryRun: false, pid: nil)
       && parsed(["app", "quit", "--yes", "--pid", "4242"]) == .appQuit(json: false, dryRun: false, pid: 4242)
       && parsed(["app", "quit", "--dry-run", "--pid=7"]) == .appQuit(json: false, dryRun: true, pid: 7), "app quit")
+check(CLI.withoutSystemArguments(["-lane_quiet", "YES", "--background", "-AppleLanguages", "(en)"]) == ["--background"],
+      "the hidden measurement's lane arguments are not LiteGauge's own")
 check(parsed(["--background"]) == .gui(benchmark: nil) && parsed(["--benchmark", "f.json"]) == .gui(benchmark: "f.json"), "dev launch flags")
 check(parsed(["--ui-self-test"]) == .uiSelfTest(dir: nil) && parsed(["--snapshot", "a.png"]) == .snapshot(path: "a.png"), "dev render flags")
 check([["--json"], ["status", "--json", "extra"], ["status", "--json", "--json"], ["watch", "--interval", "0.5"],
@@ -287,21 +289,26 @@ check(parsed(["process", "restart", "--yes", "--help"]) == .help, "help never pe
 let selfObservation = NativeProcessReader.observation(getpid())
 check(selfObservation?.identity.pid == getpid() && (selfObservation?.footprintBytes ?? 0) > 0 && selfObservation?.cpuNanoseconds != nil,
       "native libproc reports this real process's footprint and CPU")
+func seconds(_ value: rusage) -> Double {
+    Double(value.ru_utime.tv_sec + value.ru_stime.tv_sec) + Double(value.ru_utime.tv_usec + value.ru_stime.tv_usec) / 1_000_000
+}
 // Compare a real CPU burst with getrusage's microsecond clock. This catches Mach-tick/nanosecond confusion.
 var burstBefore = rusage(), burstAfter = rusage()
 getrusage(RUSAGE_SELF, &burstBefore)
 let cpuBefore = NativeProcessReader.observation(getpid())!
-let burstDeadline = ProcessInfo.processInfo.systemUptime + 0.15
-var accumulator: UInt64 = 1
-while ProcessInfo.processInfo.systemUptime < burstDeadline { accumulator = accumulator &* 1664525 &+ 1013904223 }
+// The burst lasts 0.15 s of this process's own CPU time, not of wall time: on a full machine 0.15 s of wall time can hold
+// almost no CPU for this process (2026-12-24: an install failed on that). The wall limit only ends a run that gets none.
+let burstDeadline = ProcessInfo.processInfo.systemUptime + 60
+var accumulator: UInt64 = 1, burstNow = burstBefore
+repeat {
+    for _ in 0..<200_000 { accumulator = accumulator &* 1664525 &+ 1013904223 }
+    getrusage(RUSAGE_SELF, &burstNow)
+} while seconds(burstNow) - seconds(burstBefore) < 0.15 && ProcessInfo.processInfo.systemUptime < burstDeadline
 let cpuAfter = NativeProcessReader.observation(getpid())!
 getrusage(RUSAGE_SELF, &burstAfter)
-func seconds(_ value: rusage) -> Double {
-    Double(value.ru_utime.tv_sec + value.ru_stime.tv_sec) + Double(value.ru_utime.tv_usec + value.ru_stime.tv_usec) / 1_000_000
-}
 let referenceSeconds = seconds(burstAfter) - seconds(burstBefore)
 let nativeSeconds = Double(cpuAfter.cpuNanoseconds! - cpuBefore.cpuNanoseconds!) / 1_000_000_000
-check(accumulator != 0 && referenceSeconds > 0.03 && abs(nativeSeconds - referenceSeconds) < 0.025,
+check(accumulator != 0 && referenceSeconds >= 0.15 && abs(nativeSeconds - referenceSeconds) < 0.025,
       "native CPU clock matches a real getrusage burst in seconds")
 let diagnosis = ResourceDiagnostics.collect(warmup: 0.1)
 let diagnosisJSON = object(try CLIOutput.json(diagnosis, pretty: false))

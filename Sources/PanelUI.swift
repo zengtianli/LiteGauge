@@ -208,8 +208,9 @@ final class GaugePanelView: NSVisualEffectView {
         let controls = keyControls
         for (index, control) in controls.enumerated() { control.nextKeyView = controls[(index + 1) % controls.count] }
     }
-    func update(_ snapshot: MetricsSnapshot) {
-        resources.update(snapshot, mini: MiniResources.read(host: resources.localRole == "air" ? "mini" : "air"))
+    /// `peer`: the other Mac's readings when the caller already has them; otherwise its published summary is read.
+    func update(_ snapshot: MetricsSnapshot, peer: MiniResources? = nil) {
+        resources.update(snapshot, mini: peer ?? MiniResources.read(host: resources.localRole == "air" ? "mini" : "air"))
         setPower(reading: snapshot.power)
         links.update(snapshot.link ?? PairLinkReading())
         setAccessibilityLabel(String(localized: "轻仪资源与会话摘要"))

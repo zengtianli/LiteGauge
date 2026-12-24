@@ -182,7 +182,9 @@ Exit codes: `0` success; `1` collection failure (`ok: false`) or `app quit` coul
 | “Run recommendations”: close unprotected apps and reclaim | `care reclaim --dry-run` to preview, `care reclaim --yes` to execute (`care run` is the same) |
 | The “handle automatically over budget” switch in the menu / Settings, and the budget | `care budget on` / `care budget off`, `care budget set <GiB>` |
 | The iCloud switch, “导出配置…” and “导入配置…” in Settings | `config sync on --yes` / `config sync off --yes`, `config export -o <file>`, `config import <file> --yes`; read back with `config status` (including the sync sentence under the switch) |
+| “From another Mac” in Settings: a settings file, folder, ZIP (Windows GBK names included), RAR, 7z or a text list of bundle ids; drag and drop works too | `config import <path> --dry-run` shows what is recognized and left out; `--yes` imports |
 | “检查更新…” and “升级到新版…” | `update check`; `update install --yes` (the same path as the window; `--dry-run` first to see what it would do; does nothing when there is no newer release, and returns `manual_install` with the package address where the window shows “下载新版…”) |
+| Update source | The author's Macs read a private iCloud channel. Any other Mac reads the public GitHub releases, starting with the first version after 0.8.2 |
 | The “close idle apps automatically” switch in Settings, and the idle time | `care budget close-apps` / `care budget keep-apps`, `care budget idle <minutes>`; protection list `care protect list` |
 
 GUI-only: clicking to open the menu, arrow-key menu navigation, "Open Activity Monitor" (use `ps` or `top` from the command line), and the automatic pause during sleep and screen lock (internal app behaviour with no user action). Development and acceptance flags `--ui-self-test`, `--snapshot`, `--benchmark`, and `--background` are listed in `--help`.

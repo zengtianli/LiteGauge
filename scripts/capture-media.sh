@@ -7,7 +7,7 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != '--diagnosis-only' ] && [ "$1
 fi
 mkdir -p build/media docs/media
 JOBS="${SOP_BUILD_JOBS:-$(sysctl -n hw.ncpu)}"
-xcrun swiftc -j "$JOBS" -num-threads "$JOBS" -whole-module-optimization -swift-version 5 -O -sdk "$(xcrun --sdk macosx --show-sdk-path)" Sources/Metrics.swift Sources/PowerInput.swift Sources/PowerEvents.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/PowerEventsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/ProductBasics.swift Sources/ProductBasicsSelfTest.swift Sources/AppShortcuts.swift Sources/DiagnosisList.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift scripts/capture/main.swift -o build/media/capture
+xcrun swiftc -j "$JOBS" -num-threads "$JOBS" -whole-module-optimization -swift-version 5 -O -sdk "$(xcrun --sdk macosx --show-sdk-path)" Sources/Metrics.swift Sources/PowerInput.swift Sources/PowerEvents.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/PowerEventsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/ProductBasics.swift Sources/ProductBasicsSelfTest.swift Sources/AppShortcuts.swift Sources/SettingsImport.swift Sources/LaneSignal.swift Sources/DiagnosisList.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift scripts/capture/main.swift -o build/media/capture
 if [ "${1:-}" = '--panel-only' ]; then
   build/media/capture build/media --panel-only
   cp build/media/panel.png docs/media/panel.png
@@ -74,7 +74,7 @@ media = root / 'docs/media'
 (media / 'demo.zh.vtt').write_text('''WEBVTT
 
 00:00.000 --> 00:08.000
-Air、Mini 各自显示 CPU、内存、磁盘与 AI；直连、ET、VPS 各列显示延迟和速度。
+菜单栏显示 Mini 的 CPU、内存、磁盘与 AI，右侧是东八区时间。
 
 00:08.000 --> 00:16.000
 详情同时显示内存压力和交换空间，占用高不一定代表内存不足。
@@ -87,7 +87,7 @@ version = plistlib.loads((root / 'Info.plist').read_bytes())['CFBundleShortVersi
 manifest = {'version': version, 'recorded_at': datetime.datetime.now().astimezone().isoformat(),
     'method': 'Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.',
     'screenshots': 'Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.',
-    'coverage': ['204-point Air/Mini status indicator preserving the 116-point resource block and adding compact direct/EasyTier/VPS quality columns', 'Latency and independent throughput green/yellow/red levels', 'CPU updates at 2-second cadence', 'Memory pressure and swap', 'Disk remaining capacity', 'Operation advice and enabled automatic-care screenshot with deterministic example values'],
+    'coverage': ['Default menu bar: the Mini resource group and the UTC+8 second clock', 'Panel: three routes with latency and independent throughput in green/yellow/red levels', 'CPU updates at 2-second cadence', 'Memory pressure and swap', 'Disk remaining capacity', 'Operation advice and enabled automatic-care screenshot with deterministic example values'],
     'not_covered': ['Finder installation', 'Actual menu clicks and keyboard actions', 'Actual sleep/wake cycle', 'Actual automated restarts and their outcomes'],
     'sources_sha256': sources, 'raw': 'build/media/frames/', 'samples': 'build/media/samples.json',
     'clips': [{'start':0,'end':8,'topic':'CPU and status item'}, {'start':8,'end':16,'topic':'Memory pressure'}, {'start':16,'end':24,'topic':'Disk remaining capacity'}]}
