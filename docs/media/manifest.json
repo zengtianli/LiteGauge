@@ -1,11 +1,11 @@
 {
   "version": "0.8.2",
-  "recorded_at": "2026-12-19T02:22:57.297939+08:00",
+  "recorded_at": "2026-12-25T02:00:21.329088+08:00",
   "method": "Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.",
   "screenshots": "Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.",
   "coverage": [
-    "204-point Air/Mini status indicator preserving the 116-point resource block and adding compact direct/EasyTier/VPS quality columns",
-    "Latency and independent throughput green/yellow/red levels",
+    "Default menu bar: the Mini resource group, DC input power and voltage, and the UTC+8 second clock",
+    "Panel: three routes with latency and independent throughput in green/yellow/red levels",
     "CPU updates at 2-second cadence",
     "Memory pressure and swap",
     "Disk remaining capacity",
@@ -18,17 +18,17 @@
     "Actual automated restarts and their outcomes"
   ],
   "sources_sha256": {
-    "Sources/App.swift": "f122d0b2c4a2b68bffdd10f1c28e957cfd88e43b2ba5ccb008868b54ae3aed4b",
-    "Sources/Metrics.swift": "306482d9ebe636c4c5cf2b844c34a91afbfa9ed2aa6f35f8a4014451daf38c1e",
-    "Sources/PairLink.swift": "818c48219f94088975b6383dba7aba3ddfe07b87f7fd53a94dd33b8132a2b5eb",
-    "Sources/PanelUI.swift": "fd05b820dbba04378fe7936bd0395897e0fd78106e3ecf72592f900da63f234f",
-    "Sources/Diagnostics.swift": "3fa0b02afd03b768b5eced3532732f0d1d40a029ac710f03fb72ce834a840bcc",
-    "Sources/DiagnosticsUI.swift": "a1cb9b9b29f17ca50bb689d5442f7d73309bb4c841ffa8f47e435bfab67c2932",
-    "Sources/ResourceActions.swift": "07c83eb52290b01bb4c78e2a132d1cbb5a780dd35bf341b94832e83b688073ae",
-    "Sources/ResourceCare.swift": "1b898bee6fa365e043e69ef861101edf8191dbb70d62a2e4b79943df9bbbe90e",
-    "Sources/ResourceCareRuntime.swift": "88896c0e137e15a9dd29fdfcab9f58cfdd532ef2e004b011a8479f267e575fa3",
+    "Sources/App.swift": "977ca28b027a490bf0dc042b946886e97dde59bc843ffc2d7a5f689bd10e579f",
+    "Sources/Metrics.swift": "54dc93b553a57c08f76572f2646aabff423b7c10e32351f5265f3ba1dd4a6b42",
+    "Sources/PairLink.swift": "ff9d52a6f3532f2047567b8d48ca82fa5ba4aaf1fe44134bb54147caa70a1300",
+    "Sources/PanelUI.swift": "91a11967cb242e1842681edfce4c288fb08ce06e2ba5e2583c3518e56eb4768e",
+    "Sources/Diagnostics.swift": "f3419b9e2738737bc5deac91905ef1c374b6fa2d4b2b2e2e349f5203b45816d2",
+    "Sources/DiagnosticsUI.swift": "6849fc2df32d253f9ca5b39baa76a057c7bd79417f6e45c52adc5d0a194b3433",
+    "Sources/ResourceActions.swift": "6da3b891f8f7dd0adec7faa987c2391b974572677a33453ad8d9e504bd1c1cd9",
+    "Sources/ResourceCare.swift": "f8ab13b57eda430a642503f66be39a1ace2a5704e97eafccbdd3be681f8b37b4",
+    "Sources/ResourceCareRuntime.swift": "0f13806416acd590cd7cd36a0033f9c4b01b95f845259a3daea4d372a9ff06be",
     "Sources/BrowserRecovery.swift": "e44f95a6c7e837743e5b4ad2b8d613011f4802538b97e4cdf8a155b508eccec5",
-    "scripts/capture/main.swift": "1dc22eebfa510fffa96b7a96a242ccbe329f1779a2920a1365ec65e704773b3d"
+    "scripts/capture/main.swift": "a9db9ba3b39a69aa99e97e326d5d900035ec16d95169ddc8d67ea9f02dc4d432"
   },
   "raw": "build/media/frames/",
   "samples": "build/media/samples.json",

@@ -21,8 +21,7 @@ productionPanel.subviews.compactMap { $0 as? NSImageView }.first?.image = NSImag
 productionPanel.setCare(text: "超预算自动处理已关闭", enabled: false)
 productionPanel.subviews.compactMap { $0 as? NSTextField }
     .first(where: { $0.stringValue == "Air ↔ Mini" })?.stringValue = "Air ↔ Mini · 示例数据"
-// The power block shows sample values too: this Mac's own outage history does not appear in media.
-productionPanel.setPower(reading: PowerInputReading(volts: 12.49, amps: 2.48))
+// Sample outage history: this Mac's own does not appear in media.
 productionPanel.setPower(diagnosis: PowerDiagnosis(generatedAt: Date(timeIntervalSince1970: 0), since: nil, events: [], orderlyCount: 0,
     last24h: 0, last7d: 0, last30d: 0, currentReason: nil, dominant: nil, knownCount: 0, dominantCount: 0, quickRepeatCount: 0,
     peakSurvived: nil, maxBeforeCut: nil, verdict: String(localized: "近 30 天没有异常断电。"), evidence: [], advice: nil, loadNote: nil))
@@ -63,10 +62,11 @@ let fixture = MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 0), cpuPerc
     memory: MemoryReading(totalBytes: 16 * 1_073_741_824, usedBytes: 10 * 1_073_741_824,
         compressedBytes: 1_073_741_824, swapUsedBytes: 0, pressure: "正常"),
     disk: DiskReading(volume: "/System/Volumes/Data", totalBytes: 500_000_000_000,
-        availableBytes: 180_000_000_000, sampledAt: Date(timeIntervalSince1970: 0)), errors: [])
+        availableBytes: 180_000_000_000, sampledAt: Date(timeIntervalSince1970: 0)), errors: [],
+    power: PowerInputReading(volts: 12.49, amps: 2.48))
 try save(panel(fixture), out.appendingPathComponent("panel.png"))
 let fixturePair = PairResources(local: fixture, mini: productionPanel.resources.mini)
-let bar = StatusRenderer.image(StatusRenderer.Values(mini: fixturePair.mini, sessions: publicSessions, dark: false))
+let bar = StatusRenderer.image(StatusRenderer.Values(mini: fixturePair.mini, sessions: publicSessions, dark: false, power: fixture.power))
 try save(bar, out.appendingPathComponent("menubar.png"))
 if CommandLine.arguments.contains("--panel-only") { exit(0) }
 
@@ -121,7 +121,7 @@ try diagnosticRep.representation(using: .png, properties: [:])!.write(to: out.ap
 if CommandLine.arguments.contains("--diagnosis-only") { exit(0) }
 
 let captions = [
-    ("01 / 菜单栏，一眼读懂", "Mini 的 CPU、内存、磁盘与 AI，右侧东八区时间。"),
+    ("01 / 菜单栏，一眼读懂", "Mini 的 CPU、内存、磁盘与 AI，接着是供电和东八区时间。"),
     ("02 / 内存，看数值也看压力", "详情同时显示内存压力和交换空间；占用高不一定代表内存不足。"),
     ("03 / 磁盘，查看剩余容量", "磁盘详情显示剩余空间；日常点击菜单或按 ⌘R 可立即刷新。")
 ]
@@ -150,10 +150,10 @@ for second in 0..<24 {
     text("同源界面离屏演示 · 本机资源实时采样；对端、AI 与连接读数为示例", 777, 21, .secondaryLabelColor)
     let pair = PairResources(local: current, mini: productionPanel.resources.mini)
     let status = StatusRenderer.image(StatusRenderer.Values(mini: pair.mini,
-        sessions: productionPanel.sessions.value, dark: false))
-    let statusWidth = StatusRenderer.size.width * 2
-    status.draw(in: NSRect(x: (1280 - statusWidth) / 2, y: 690, width: statusWidth, height: StatusRenderer.size.height * 2))
-    text("菜单栏：Mini 资源与东八区日期时间（放大展示）", 644, 18, .secondaryLabelColor)
+        sessions: productionPanel.sessions.value, dark: false, power: current.power))
+    let statusWidth = status.size.width * 2
+    status.draw(in: NSRect(x: (1280 - statusWidth) / 2, y: 690, width: statusWidth, height: status.size.height * 2))
+    text("菜单栏：Mini 资源、供电与东八区日期时间（放大展示）", 644, 18, .secondaryLabelColor)
     let detail = panel(current)
     let detailScale = min(486 / detail.size.width, 442 / detail.size.height)
     let detailWidth = detail.size.width * detailScale
