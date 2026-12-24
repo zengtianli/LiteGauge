@@ -8,6 +8,8 @@ From 0.8.0, “Check for Updates…” reads the author's own private iCloud upd
 
 A native macOS dual-Mac monitor. By default the menu bar shows only the Mini group (CPU, memory and disk bars, Mini AI; **56 points**), then a 4-point gap and a UTC+8 second clock. The Air group and the clock each have a switch; the Air group appears left of Mini when on. Latency and speed for the direct, EasyTier and VPS routes are in the panel.
 
+<p align="center"><img src="docs/media/demo-en.gif" width="800" alt="LiteGauge demo: resource bars in the menu bar and the detail panel for both Macs"></p>
+
 The menu, panel, Settings and `litegauge link on|off` share one monitoring switch. `link status --json` exposes all three lanes, `selectedRoute`, `syncRoute` and freshness. Missing, stale, switched or reset counters stay unknown until a second valid sample.
 
 Connection values carry their own state colours: latency is green through 100ms, yellow above 100ms through 300ms, and red above 300ms. Observed nonzero transfer rates are green from 1MB/s, yellow from 100KB/s to below 1MB/s, and red below 100KB/s, using decimal bytes. Idle zeroes, unknown and stale readings are grey; confirmed route-probe failures are red. Route selection has a separate marker and keeps the numbers' quality colours. Incoming and outgoing rates are graded independently, using the same `latencyLevel`, `speedLevel`, `incomingSpeedLevel` and `outgoingSpeedLevel` values exposed by the CLI. The menu omits the millisecond suffix and rounds seconds to one decimal; the panel keeps full units and precision.
