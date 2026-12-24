@@ -136,7 +136,7 @@ def main() -> int:
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     passed = all(report["checks"].values())
     detail(("热更新三项通过：" if passed else "热更新未通过：") + json.dumps(report["checks"]), app_id=APP_ID,
-           evidence=os.path.relpath(path.resolve(), ROOT.resolve()), evidence_sha256=sha(path))
+           evidence=f"perf/acceptance/{path.name}", evidence_sha256=sha(path))  # 验收在仓库副本里跑，按 ROOT 算会指到仓外
     return 0 if passed else 1
 
 
