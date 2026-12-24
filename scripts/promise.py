@@ -103,7 +103,10 @@ def ai_truth(errors):
         if len(parts) < 3 or parts[0] not in claude:
             continue
         tokens = parts[2].split()
-        if tokens[1:2] == ["daemon"] or "--bg-pty-host" in tokens or "--bg-spare" in tokens or "--parent-session-id" in tokens:
+        if tokens[1:2] == ["daemon"] or "--bg-pty-host" in tokens or "--parent-session-id" in tokens:
+            continue
+        if "--bg-spare" in tokens:  # 预备进程：被后台会话占用后命令行不变，但有会话登记；没登记的还空着，不算
+            bare_n += (HOME / ".claude/sessions" / (parts[0] + ".json")).exists()
             continue
         if parts[1] not in ("??", "-"):
             tty_n += 1
