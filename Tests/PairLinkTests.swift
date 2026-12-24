@@ -1,6 +1,31 @@
 import Foundation
 
 func runPairLinkTests(_ check: (Bool, String) -> Void) {
+    var polling = PairLinkPolling()
+    var requests = 0
+    func poll(_ time: Double, open: Bool = false, state: String = "fresh") {
+        _ = polling.sample(panelOpen: open, now: time) {
+            requests += 1
+            return PairLinkReading(state: state)
+        }
+    }
+    poll(0); poll(2); poll(4)
+    check(requests == 2, "link: closed panel skips alternate ticks")
+    poll(4.2, open: true)
+    check(requests == 3, "link: opening panel samples immediately")
+    var time = 6.0
+    for delay in [2.0, 4, 8, 16, 32, 60, 60] {
+        let before = requests
+        poll(time, open: true, state: "unavailable")
+        check(requests == before + 1, "link: retry due")
+        time += delay
+        poll(time - 0.1, open: true)
+        check(requests == before + 1, "link: backoff \(delay) survives forced refresh")
+    }
+    poll(time, state: "warming")
+    poll(time + 2, open: true, state: "unavailable")
+    poll(time + 4)
+    check(requests == 13, "link: successful warmup restores cadence and resets backoff")
     let now = Date(timeIntervalSince1970: 1_000)
     let formatter = ISO8601DateFormatter()
     func row(_ incoming: Any, _ outgoing: Any, address: String = "192.168.1.2:22001", type: String = "tcp-client", start: String = "session-1", at: Date = now) -> [String: Any] {
@@ -19,7 +44,19 @@ func runPairLinkTests(_ check: (Bool, String) -> Void) {
     check(sample.direct.bytesPerSecond == 2000 && sample.direct.incomingBytesPerSecond == 500
           && sample.direct.outgoingBytesPerSecond == 1500 && sample.relay.state == "inactive"
           && sample.relay.bytesPerSecond == nil && sample.currentRoute == "direct", "link: per-connection deltas, no aggregate double count")
+    let forced = next.addingTimeInterval(0.3)
+    check(sampler.sample(bytes(row(1200, 3300, at: next)), peer: "peer", now: forced) == sample,
+          "link: a forced sample within half a second keeps the last speed")
     let switched = now.addingTimeInterval(4)
+    let quick = PairLinkCounter()
+    _ = quick.sample(bytes(row(100, 200)), peer: "peer", now: now)
+    _ = quick.sample(bytes(row(1100, 3200, at: next)), peer: "peer", now: next)
+    _ = quick.sample(bytes(row(1200, 3300, at: next)), peer: "peer", now: forced)
+    check(quick.sample(bytes(row(2100, 4200, at: switched)), peer: "peer", now: switched).direct.bytesPerSecond == 1000,
+          "link: the next timed sample measures from the kept baseline")
+    let hopped = quick.sample(bytes(row(5, 5, address: "127.0.0.1:22003", at: switched)), peer: "peer", now: switched.addingTimeInterval(0.3))
+    check(hopped.direct.bytesPerSecond == nil && hopped.relay.state == "warming" && hopped.currentRoute == "relay",
+          "link: a route change within half a second never keeps the old path's speed")
     let relayRow = row(1, 2, address: "127.0.0.1:22003", at: switched)
     let relay = sampler.sample(bytes(relayRow), peer: "peer", now: switched)
     check(relay.direct.bytesPerSecond == nil && relay.relay.bytesPerSecond == nil && relay.currentRoute == "relay",

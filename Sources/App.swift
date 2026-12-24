@@ -291,7 +291,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     private let benchmark: String?
     private let launchTime = ProcessInfo.processInfo.systemUptime
     private var didReportReady = false
-    private var menuOpen = false
+    private var linkPanelOpen = false // Access only on the sampler queue.
+    private var menuOpen = false {
+        didSet { queue.async { [weak self, menuOpen] in self?.linkPanelOpen = menuOpen } }
+    }
     fileprivate var lastTitle = ""
     private var latestSessions = SessionSummary()
     private var latestPeer = MiniResources()
@@ -549,7 +552,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let linkOn = policy?.monitorsLinkSpeeds ?? false
         let clockOn = policy?.showsMenuBarClock ?? true, airOn = policy?.showsMenuBarAir ?? false
         let miniOn = policy?.showsMenuBarMini ?? true, powerOn = policy?.showsMenuBarPower ?? true
-        var snapshot = sampler.sample(forceDisk: forceDisk, includeLink: linkOn)
+        var snapshot = sampler.sample(forceDisk: forceDisk, includeLink: linkOn, linkPanelOpen: linkPanelOpen)
         blackBox?.record(snapshot.power)
         if !linkOn { snapshot.link = PairLinkReading(state: "paused") }
         let sessions = SessionSummary.read()

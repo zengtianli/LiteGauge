@@ -241,7 +241,8 @@ final class PairLinkCounter {
     struct Counter { let route: String, incoming: UInt64, outgoing: UInt64 }
     private var previous: [String: Counter] = [:]
     private var previousAt: Date?
-    func reset() { previous = [:]; previousAt = nil }
+    private var last: PairLinkReading?
+    func reset() { previous = [:]; previousAt = nil; last = nil }
     static func loopback(_ address: String) -> Bool {
         address.hasPrefix("127.") || address.hasPrefix("[::1]:") || address.hasPrefix("[::ffff:127.")
     }
@@ -296,6 +297,16 @@ final class PairLinkCounter {
         result.currentRoute = (rows.first?["address"] as? String).flatMap { address in
             (rows.first?["type"] as? String).flatMap { Self.route(address: address, type: $0) }
         }
+        // A forced sample right after the timer's (menu opened, refresh): too short to measure, so the last reading
+        // and its baseline stand. Any changed or reset connection still starts over below.
+        if var last, interval >= 0, interval < 0.5, counters.count == previous.count,
+           counters.allSatisfy({ key, counter in
+               guard let old = previous[key] else { return false }
+               return old.route == counter.route && counter.incoming >= old.incoming && counter.outgoing >= old.outgoing
+           }) {
+            last.currentRoute = result.currentRoute
+            return last
+        }
         func lane(_ route: String) -> LinkLane {
             let current = counters.filter { $0.value.route == route }
             guard !current.isEmpty else { return LinkLane(state: "inactive") }
@@ -319,7 +330,7 @@ final class PairLinkCounter {
             return Self.route(address: address, type: type) != "relay" || (Self.loopback(address) && !type.lowercased().hasPrefix("relay"))
         }
         result.state = result.direct.state == "fresh" || result.relay.state == "fresh" ? "fresh" : "warming"
-        previous = counters; previousAt = now
+        previous = counters; previousAt = now; last = result
         return result
     }
 }
@@ -356,6 +367,26 @@ final class PairLinkConfiguration: NSObject, XMLParserDelegate {
 private final class LoopbackSessionGuard: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
+}
+
+struct PairLinkPolling {
+    private var lastAttempt: TimeInterval = -.infinity
+    private var retryDelay: TimeInterval = 0
+    private var last: PairLinkReading?
+
+    mutating func sample(panelOpen: Bool, now: TimeInterval, read: () -> PairLinkReading) -> PairLinkReading {
+        // Two ticks leave headroom below the counter's 6 s limit. Allow timer leeway.
+        let interval = retryDelay > 0 ? retryDelay : (panelOpen ? 0 : 3.8)
+        if let last, now - lastAttempt < interval { return last }
+        lastAttempt = now
+        let reading = read()
+        switch reading.state {
+        case "fresh", "warming", "disconnected": retryDelay = 0
+        default: retryDelay = min(60, max(2, retryDelay * 2))
+        }
+        last = reading
+        return reading
+    }
 }
 
 final class PairLinkSampler {

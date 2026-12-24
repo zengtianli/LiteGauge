@@ -232,6 +232,7 @@ final class MetricsSampler {
     private var lastDiskRead: TimeInterval = -.infinity
     private var diskError: String?
     private var linkSampler: PairLinkSampler?
+    private var linkPolling = PairLinkPolling()
     private lazy var powerReader = SMCPowerReader()
     /// CPU/memory cadence of the running App (and `watch`'s default); disk capacity is cached for `diskInterval`.
     static let sampleInterval: TimeInterval = 2
@@ -239,9 +240,9 @@ final class MetricsSampler {
 
     deinit { mach_port_deallocate(mach_task_self_, host) }
 
-    func resetCPU() { previous = nil; linkSampler?.reset() }
+    func resetCPU() { previous = nil; linkSampler?.reset(); linkPolling = PairLinkPolling() }
 
-    func sample(forceDisk: Bool = false, includeLink: Bool = false) -> MetricsSnapshot {
+    func sample(forceDisk: Bool = false, includeLink: Bool = false, linkPanelOpen: Bool? = nil) -> MetricsSnapshot {
         var errors: [String] = []
         let now = Date()
         let ticks = readCPU()
@@ -261,8 +262,16 @@ final class MetricsSampler {
         snapshot.power = powerReader?.read()
         if includeLink {
             if linkSampler == nil { linkSampler = PairLinkSampler() }
-            snapshot.link = linkSampler?.sample()
-        } else { linkSampler?.reset() }
+            if let linkPanelOpen, let reader = linkSampler {
+                snapshot.link = linkPolling.sample(panelOpen: linkPanelOpen, now: ProcessInfo.processInfo.systemUptime,
+                                                   read: reader.sample)
+            } else {
+                snapshot.link = linkSampler?.sample()
+            }
+        } else {
+            linkSampler?.reset()
+            linkPolling = PairLinkPolling()
+        }
         return snapshot
     }
 
