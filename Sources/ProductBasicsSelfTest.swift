@@ -256,7 +256,9 @@ enum ProductBasicsSelfTest {
         } catch {
             facts["error"] = error.localizedDescription
         }
-        checks["ui.hidden_no_dock"] = NSApp.activationPolicy() == .prohibited && NSApp.windows.allSatisfy { !$0.isVisible }
+        // Only .regular shows in the Dock. The bundle is an LSUIElement: on a busy machine its late check-in with the system puts
+        // .prohibited back to .accessory during the run (2026-12-25), which is still no Dock icon and no window.
+        checks["ui.hidden_no_dock"] = NSApp.activationPolicy() != .regular && NSApp.windows.allSatisfy { !$0.isVisible }
         facts["ui_state"] = ["activation_policy": NSApp.activationPolicy().rawValue,
                              "visible_windows": NSApp.windows.filter(\.isVisible).map { "\(type(of: $0)) \($0.title)" }]
         let passed = checks.count >= 15 && checks.values.allSatisfy { $0 }
