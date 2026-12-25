@@ -459,8 +459,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         activity.target = self
         menu.addItem(activity)
         if resident {
-            let settings = NSMenuItem(title: String(localized: "设置…"), action: #selector(openSettings), keyEquivalent: ",")
-            settings.target = self; menu.addItem(settings)
+            // Title and ⌘, come from the shared settings entry; the action goes through openSettings so the panel closes first.
+            let settings = AppLifecycleUI.settingsMenuItem()
+            settings.target = self; settings.action = #selector(openSettings); menu.addItem(settings)
             let update = NSMenuItem(title: String(localized: "检查更新…"), action: #selector(checkUpdates), keyEquivalent: "")
             update.target = self; menu.addItem(update)
         }
@@ -708,7 +709,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             careStatusItem?.title = text; summary.setCare(text: text, enabled: autoItem?.state == .on)
         }
     }
-    @objc private func openSettings() { popover.performClose(nil); AppLifecycleUI.shared.show() }
+    @objc private func openSettings() { popover.performClose(nil); AppLifecycleUI.openStandardSettings() }
     @objc private func checkUpdates() {
         popover.performClose(nil); AppLifecycleUI.shared.checkForUpdates()
         queue.async { [weak self] in self?.lastDataRefresh = Date(); HotData.refresh() }
@@ -977,6 +978,7 @@ extension AppDelegate {
             guard let item, let button = summary.buttons[item.title] else { return false }
             return button.action == item.action && button.target as? NSObject === self && button.keyEquivalent == item.keyEquivalent
         } && summary.budgetSwitch.action == auto?.action && summary.budgetSwitch.target as? NSObject === self
+        checks["panel_settings_cmd_comma"] = summary.buttons[String(localized: "设置…")].map { $0.keyEquivalent == "," && $0.keyEquivalentModifierMask == .command } == true
         checks["keyboard_control_loop"] = summary.keyControls.enumerated().allSatisfy { index, view in view.nextKeyView === summary.keyControls[(index + 1) % summary.keyControls.count] }
         let probe = PanelActionProbe()
         for button in summary.buttons.values {
