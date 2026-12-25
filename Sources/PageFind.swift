@@ -35,9 +35,13 @@ import SwiftUI
 import WebKit
 
 /// 能被查找的东西。`query` 为空 = 清掉高亮；`direction` 1 下一处、-1 上一处、0 就地重找。回报（第几处，共几处），没有就是 (0, 0)。
+/// 找得慢的（查后端）可以晚点才回报，没回报之前查找条写“正在找…”。
 protocol PageFindTarget: AnyObject {
     func pageFind(_ query: String, direction: Int, done: @escaping (_ current: Int, _ total: Int) -> Void)
+    /// 下一处在屏幕上是往上走的（聊天记录：第 1 处是最新的，回车往更早）：上下箭头跟着对调，箭头指哪就往哪走。
+    var forwardGoesUp: Bool { get }
 }
+extension PageFindTarget { var forwardGoesUp: Bool { false } }
 
 enum PageFindText {
     static func chinese() -> Bool { (Bundle.main.preferredLocalizations.first ?? Locale.preferredLanguages.first ?? "zh").hasPrefix("zh") }
@@ -50,6 +54,7 @@ enum PageFindText {
     /// ⌥⌘F 那一项菜单上的字：产品给了（非空）就用产品的（Chapter“搜索全部产品…”），不给是“全部里查找…”
     static func allTitle(_ custom: String?) -> String { custom.flatMap { $0.isEmpty ? nil : $0 } ?? all }
     static var none: String { pick("没有找到", "Not found") }
+    static var looking: String { pick("正在找…", "Searching…") }
     static var done: String { pick("完成", "Done") }
     static var closeHelp: String { pick("关掉查找（Esc）", "Close find (Esc)") }
     static var nextHelp: String { pick("下一处（回车 / ⌘G）", "Next (Return / ⌘G)") }
@@ -62,6 +67,8 @@ final class PageFindModel: ObservableObject {
     @Published var text = ""
     @Published private(set) var current = 0
     @Published private(set) var total = 0
+    /// 换了词还没等到回报：上一个词的数不能拿来当这个词的，也还不能说没有
+    @Published private(set) var looking = false
     /// 每次要把光标放回查找框时加一（查找条盯着它）
     @Published private(set) var focusTick = 0
     /// 现在找的是谁；这一页没有可找的就是 nil（菜单变灰）。换页时产品重设；换了就按现在的词重找。
@@ -102,8 +109,13 @@ final class PageFindModel: ObservableObject {
         return "page"
     }
     var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
-    /// “3 / 12”、“没有找到”；没输词时是空的
-    var status: String { query.isEmpty ? "" : total == 0 ? PageFindText.none : "\(current) / \(total)" }
+    /// “3 / 12”、“正在找…”、“没有找到”；没输词时是空的
+    var status: String { query.isEmpty ? "" : looking ? PageFindText.looking : total == 0 ? PageFindText.none : "\(current) / \(total)" }
+    /// 找完了、真没有（查找条标红）
+    var missed: Bool { !query.isEmpty && !looking && total == 0 }
+    var forwardGoesUp: Bool { target?.forwardGoesUp ?? false }
+    /// 这个箭头按下去是不是“下一处”：往上走的页面，上箭头才是下一处
+    func isNext(up: Bool) -> Bool { up == forwardGoesUp }
 
     /// ⌘F：开查找条、光标进去（已经开着就只是把光标放回去并全选）。`seed`：选中的那几个字，有就先填上。
     func begin(seed: String? = nil) {
@@ -129,17 +141,20 @@ final class PageFindModel: ObservableObject {
     func end() {
         guard active else { return }
         active = false
-        current = 0; total = 0
+        current = 0; total = 0; looking = false; asked = ""
         target?.pageFind("", direction: 0) { _, _ in }
     }
 
     private var ticket = 0
+    private var asked = ""
     private func run(_ direction: Int) {
         ticket += 1
         let mine = ticket, q = query
-        guard let target else { current = 0; total = 0; return }
+        guard let target else { current = 0; total = 0; looking = false; return }
+        if q != asked { asked = q; looking = !q.isEmpty }   // 同一个词走下一处不闪“正在找”
         target.pageFind(q, direction: direction) { [weak self] current, total in
             guard let self, self.ticket == mine, self.active else { return }   // 晚到的旧结果不盖新结果
+            self.looking = false
             self.current = total == 0 ? 0 : current
             self.total = total
         }
@@ -219,6 +234,13 @@ struct PageFindBar: View {
     var placeholder: String = PageFindText.find
     @FocusState private var focused: Bool
 
+    private func arrow(up: Bool) -> some View {
+        let forward = model.isNext(up: up)
+        return Button { model.step(forward: forward) } label: { Image(systemName: up ? "chevron.up" : "chevron.down") }
+            .buttonStyle(.borderless).disabled(model.total < 2).help(forward ? PageFindText.nextHelp : PageFindText.previousHelp)
+            .accessibilityIdentifier(forward ? "pageFind.next" : "pageFind.previous")
+    }
+
     var body: some View {
         if model.active {
             HStack(spacing: 6) {
@@ -231,14 +253,10 @@ struct PageFindBar: View {
                     .onExitCommand { model.end() }
                     .accessibilityIdentifier("pageFind.field")
                 Text(model.status).font(.caption).monospacedDigit().lineLimit(1)
-                    .foregroundStyle(model.total == 0 && !model.query.isEmpty ? Color.red : Color.secondary)
+                    .foregroundStyle(model.missed ? Color.red : Color.secondary)
                     .accessibilityIdentifier("pageFind.count")
-                Button { model.step(forward: false) } label: { Image(systemName: "chevron.up") }
-                    .buttonStyle(.borderless).disabled(model.total < 2).help(PageFindText.previousHelp)
-                    .accessibilityIdentifier("pageFind.previous")
-                Button { model.step(forward: true) } label: { Image(systemName: "chevron.down") }
-                    .buttonStyle(.borderless).disabled(model.total < 2).help(PageFindText.nextHelp)
-                    .accessibilityIdentifier("pageFind.next")
+                arrow(up: true)
+                arrow(up: false)
                 Button(PageFindText.done) { model.end() }.buttonStyle(.borderless).help(PageFindText.closeHelp)
                     .accessibilityIdentifier("pageFind.done")
             }
@@ -483,7 +501,24 @@ window.__pageFind=function(q,dir,root){
         checks["pageFind.previous"] = model.status == "3 / 3" && probe.calls.last?.1 == -1
         probe.hits = 0
         model.text = "没有的词"; model.textChanged()
-        checks["pageFind.none"] = model.status == PageFindText.none && model.total == 0
+        checks["pageFind.none"] = model.status == PageFindText.none && model.total == 0 && model.missed
+        final class Slow: PageFindTarget {   // 查后端的：晚点才回报；第 1 处是最新的，下一处往上走
+            var reply: ((Int, Int) -> Void)?
+            func pageFind(_ query: String, direction: Int, done: @escaping (Int, Int) -> Void) { if query.isEmpty { done(0, 0) } else { reply = done } }
+            var forwardGoesUp: Bool { true }
+        }
+        let slowly = PageFindModel(), slow = Slow()
+        slowly.target = slow; slowly.text = "词"; slowly.begin()
+        let before = slowly.status == PageFindText.looking && !slowly.missed
+        slow.reply?(1, 4)
+        slowly.step(forward: true)
+        let stepping = slowly.status == "1 / 4"   // 同一个词走下一处：旧的数留着，不闪
+        slow.reply?(2, 4)
+        slowly.text = "另一个"; slowly.textChanged()
+        let changed = slowly.status == PageFindText.looking
+        slow.reply?(0, 0)
+        checks["pageFind.saysLookingUntilAnswered"] = before && stepping && changed && slowly.missed && slowly.status == PageFindText.none
+        checks["pageFind.arrowsFollowTheScreen"] = slowly.isNext(up: true) && !slowly.isNext(up: false) && !model.isNext(up: true) && model.isNext(up: false)
         model.begin(seed: "选中的字")
         checks["pageFind.seed"] = model.text == "选中的字" && model.focusTick == 2
         model.begin(seed: "两行\n的字")
