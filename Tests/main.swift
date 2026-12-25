@@ -1240,4 +1240,10 @@ check(ConnectionWords.parse(Data(#"{"direct": "Direct"}"#.utf8)) == ["direct": "
 runSessionSummaryTests { value, message in check(value, message) }
 runMiniResourcesTests { value, message in check(value, message) }
 runPairLinkTests { value, message in check(value, message) }
+let unpaired = URL(fileURLWithPath: "/var/empty", isDirectory: true)
+check(MacRole.local(home: unpaired, hostname: "Someone-Mac-Mini") == "mini" && MacRole.local(home: unpaired, hostname: "MacBook-Air") == "air",
+      "an unpaired Mac's role follows its name")
+let nameStarted = DispatchTime.now().uptimeNanoseconds, ownName = MacRole.hostname
+check(!ownName.isEmpty && !ownName.contains(".") && Double(DispatchTime.now().uptimeNanoseconds - nameStarted) / 1e9 < 5,
+      "this Mac's name comes from the system configuration, never from a DNS lookup")
 print("PASS \(checks) checks")

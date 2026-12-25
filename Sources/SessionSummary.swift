@@ -1,4 +1,5 @@
 import Foundation
+import SystemConfiguration
 
 /// Cadence's bounded, derived summary only. Never reads conversations, enumerates processes or collects sessions.
 struct SessionSummary: Encodable, Equatable {
@@ -116,14 +117,17 @@ struct SessionSummary: Encodable, Equatable {
 /// Canonical slots stay Air, Mini even when the installed app is running on Mini.
 enum MacRole {
     static func local(home: URL = FileManager.default.homeDirectoryForCurrentUser,
-                      hostname: String = ProcessInfo.processInfo.hostName) -> String {
+                      hostname: @autoclosure () -> String = MacRole.hostname) -> String {
         let file = home.appendingPathComponent("Library/Application Support/macmini-handoff/paired-claims.json")
         if let bytes = try? Data(contentsOf: file), bytes.count <= 65_536,
            let object = (try? JSONSerialization.jsonObject(with: bytes)) as? [String: Any],
            object["enabled"] as? Bool == true, object["protocol"] as? Int == 1,
            let role = object["role"] as? String, ["air", "mini"].contains(role) { return role }
-        return hostname.lowercased().contains("mini") ? "mini" : "air"
+        return hostname().lowercased().contains("mini") ? "mini" : "air"
     }
+    /// This Mac's own name from the system configuration. ProcessInfo.hostName asks DNS for it, which held the launch on
+    /// the main thread for half a minute while DNS did not answer (2026-12-25).
+    static var hostname: String { (SCDynamicStoreCopyLocalHostName(nil) as String?) ?? "" }
     static var peer: String { local() == "air" ? "mini" : "air" }
     /// Mini's group is this machine's own reading when the app runs on Mini, so only a shown Air group needs the peer.
     static func menuBarShowsPeer(localRole: String, showsAir: Bool) -> Bool { localRole == "air" || showsAir }
