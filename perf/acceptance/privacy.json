@@ -5,18 +5,19 @@
   "command": "bash scripts/accept/privacy.sh",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-09T17:43:24.362749+08:00",
-  "finished_at": "2026-10-09T17:43:24.909464+08:00",
-  "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
-  "log": "perf/acceptance/run-1knut6ww/privacy.log",
-  "log_sha256": "bf2635e0b6b0bb18498753ff9ae5512985711a88fdc5210c78b6ab1c89a242e7",
-  "summary": "隐私边界 6/6 项通过（运行实例无网络套接字）",
+  "started_at": "2026-12-25T03:10:50.134635+08:00",
+  "finished_at": "2026-12-25T03:10:50.387406+08:00",
+  "input_sha256": "6df6e5df42b588dbd8ff6b4251b0c439e1950ef8e32fde4e0a2ee8f32ab458a4",
+  "log": "perf/acceptance/run-9bvgxbm1/privacy.log",
+  "log_sha256": "a9784b9672b639b49f4819ef0db881c1bc3055963e9957b84fe11beb4764552e",
+  "summary": "隐私边界 7/7 项通过（运行实例无网络套接字）",
   "detail": {
-    "summary": "隐私边界 6/6 项通过（运行实例无网络套接字）",
+    "summary": "隐私边界 7/7 项通过（运行实例无网络套接字）",
     "checks": {
       "system_libraries_only": true,
       "metric_modules_network_confined": true,
       "link_api_loopback_only_no_redirect_or_proxy": true,
+      "settings_import_runs_only_bsdtar": true,
       "embedded_update_urls_whitelisted": true,
       "no_entitlements": true,
       "no_privacy_usage_strings": true
@@ -27,14 +28,44 @@
       "urls": "https://itunes.apple.com/lookup?id=\nhttps://api.github.com/repos/",
       "source_hits": "",
       "running_sockets": "0",
-      "existing_product_preference_paths": "1"
+      "existing_product_preference_paths": "2"
     },
     "scope": "Metric/diagnostic collection uses native libproc, offline. Opt-in automatic care keeps its policy and at most 20 results locally in the owner-only LiteGauge support folder. Memory reclaim (0.5.0) sends one SIGTERM to allowlisted idle system agents of the current user and starts the system's /usr/bin/memory_pressure directly (posix_spawn, fixed arguments, no shell, empty environment). Since 0.5.1 a reclaim also asks unprotected apps to quit through NSRunningApplication.terminate (never forced) and reads the process table and argv locally (sysctl) to find apps hosting claude / codex commands; nothing leaves the machine. OrbStack restart invokes its bundled official CLI without a shell; Shadowrocket restart uses the local OS connection API. Lifecycle update requests can create sockets and UI preferences; metric samples are never uploaded."
   },
-  "previous_observation": {
-    "path": "perf/acceptance/attempts/privacy/20261009T174324361897+0800-68s3abbv",
-    "manifest_sha256": "7f6e2942b57be5320747c8a7cddecd4e0f5b2d7b3e3b0a66c0d8a82133316158"
+  "acceptance_target": {
+    "scope": "candidate",
+    "installed": false,
+    "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-2/build/LiteGauge.app",
+    "receipt": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-2/build/accept/candidate-receipt.json",
+    "artifact": {
+      "bundle_id": "cyou.tianli.litegauge",
+      "version": "0.8.2",
+      "build": "27",
+      "executable": "Contents/MacOS/LiteGauge",
+      "sha256": "260f4e4e0ce84cbdb62fb4cd60c9d3e44d5261febe1e35cd72d4b67919f3e6d6",
+      "icon": {
+        "path": "Contents/Resources/AppIcon.icns",
+        "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
+      }
+    },
+    "receipt_sha256": "a7fcf2d96a96dcef1b8756ceda55de6873239b0dfb8400b730b60f686ef7cbff",
+    "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
+    "version": "0.8.2",
+    "build": "27",
+    "built": false,
+    "reused": true,
+    "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+    "registered": true
   },
-  "run_id": "run-1knut6ww",
-  "evidence_file": "perf/acceptance/run-1knut6ww/privacy.json"
+  "executed_command": "bash scripts/accept/privacy.sh",
+  "build_place": {
+    "mode": "worktree",
+    "commit": "snapshot:81b74dbfe2f7236b"
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/privacy/20261225T031049505847+0800-zgy1y5zs",
+    "manifest_sha256": "e00811b4b5725494dc585ec22e3f7314fb3e504a7f3835b80b7685122e248969"
+  },
+  "run_id": "run-9bvgxbm1",
+  "evidence_file": "perf/acceptance/run-9bvgxbm1/privacy.json"
 }

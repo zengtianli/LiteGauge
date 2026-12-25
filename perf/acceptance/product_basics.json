@@ -5,23 +5,23 @@
   "command": "~/Dev/.venv/bin/python scripts/accept/product_basics.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-07T13:07:38.415063+08:00",
-  "finished_at": "2026-12-07T13:07:40.635321+08:00",
-  "input_sha256": "695d0dd481cbf3a8d44d4e998f8f9f6b2f5c3c15d5325087f59ebb75e5b5075f",
-  "log": "perf/acceptance/run-3ntwt2wh/product_basics.log",
+  "started_at": "2026-12-25T10:21:32.606763+08:00",
+  "finished_at": "2026-12-25T10:21:36.349041+08:00",
+  "input_sha256": "4170d84d2525f970c55dc6b00f7932796172bb54b81123dc15a6d3c1939d2114",
+  "log": "perf/acceptance/run-jqq1_0iz/product_basics.log",
   "log_sha256": "414bcb747a6b900b756cd2ab85be1b6790bfd05bbf97cb13daed05fde868d5dd",
   "summary": "基础四项真实验收通过：15/15 项",
   "detail": {
     "schema_version": 1,
     "app_id": "litegauge",
-    "spec_digest": "9d9f48813ef982a0097248885527a92d17951deca3a983a948f662d3a915769d",
+    "spec_digest": "94b06fe13b0be4d09ec72a48f5c3c5bb9859280b6d4acac364765b3ddac4b810",
     "summary": "基础四项真实验收通过：15/15 项",
     "features": {
       "settings": {
         "result": "passed",
         "method": "real_product",
         "evidence": "perf/acceptance/product-basics.json",
-        "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+        "evidence_sha256": "ba22b0a12de3095a45dc2c3c5ce8cca769f14ca934047c5bf7dbebd394b6617b",
         "checks": [
           "settings.error_preserves_data",
           "settings.interaction",
@@ -32,7 +32,7 @@
         "result": "passed",
         "method": "real_product",
         "evidence": "perf/acceptance/product-basics.json",
-        "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+        "evidence_sha256": "ba22b0a12de3095a45dc2c3c5ce8cca769f14ca934047c5bf7dbebd394b6617b",
         "checks": [
           "shortcuts.action_path",
           "shortcuts.conflict_or_reserved_keys",
@@ -43,7 +43,7 @@
         "result": "passed",
         "method": "real_product",
         "evidence": "perf/acceptance/product-basics.json",
-        "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+        "evidence_sha256": "ba22b0a12de3095a45dc2c3c5ce8cca769f14ca934047c5bf7dbebd394b6617b",
         "checks": [
           "icloud.conflict_or_corrupt_recovery",
           "icloud.disable_preserves_data",
@@ -55,7 +55,7 @@
         "result": "passed",
         "method": "real_product",
         "evidence": "perf/acceptance/product-basics.json",
-        "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+        "evidence_sha256": "ba22b0a12de3095a45dc2c3c5ce8cca769f14ca934047c5bf7dbebd394b6617b",
         "checks": [
           "updates.check_result",
           "updates.data_preservation",
@@ -68,33 +68,37 @@
   "acceptance_target": {
     "scope": "candidate",
     "installed": false,
-    "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
-    "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
+    "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/LiteGauge.app",
+    "receipt": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/accept/candidate-receipt.json",
     "artifact": {
       "bundle_id": "cyou.tianli.litegauge",
-      "version": "0.8.0",
-      "build": "25",
+      "version": "0.8.2",
+      "build": "27",
       "executable": "Contents/MacOS/LiteGauge",
-      "sha256": "3e24a0ed2c6d8abe7b17ad2e61fadab9e89b9749fb6b031ff728261e19920b6c",
+      "sha256": "72df9bbbd71c4f319e083c0d98ed397ec86ec604f4ff00fa385f3c2216b22bdc",
       "icon": {
         "path": "Contents/Resources/AppIcon.icns",
         "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
       }
     },
-    "receipt_sha256": "36de34f307e24e50ce2c4c93cb2230a4a3355d554b6a98cbc782bfe6226b0a6a",
-    "source_sha256": "282fc78f6dbf08ece5511d58280faf5082f1423837bcb29f7032f51cdd3ae6a3",
-    "version": "0.8.0",
-    "build": "25",
+    "receipt_sha256": "982e5b03faed7a7ed9577ea55d61feac36362ff19f643f1ab08561f47ac75e2b",
+    "source_sha256": "a052f18f5d4e6dcd620626f4c7f166d2ae5a68ba5113472b7aeb2fa6db1ee8e9",
+    "version": "0.8.2",
+    "build": "27",
     "built": false,
-    "reused": false,
+    "reused": true,
     "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
     "registered": true
   },
   "executed_command": "~/Dev/.venv/bin/python scripts/accept/product_basics.py",
-  "previous_observation": {
-    "path": "perf/acceptance/attempts/product_basics/20261207T130738273557+0800-k4emkbxw",
-    "manifest_sha256": "e897ea324a8bcdb6c881ab108cb61dff8393ae66cf8a22f2e1536cc4403cde06"
+  "build_place": {
+    "mode": "worktree",
+    "commit": "snapshot:9e870890450bb3e4"
   },
-  "run_id": "run-3ntwt2wh",
-  "evidence_file": "perf/acceptance/run-3ntwt2wh/product_basics.json"
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/product_basics/20261225T101921884030+0800-50t7wj_k",
+    "manifest_sha256": "b912571df3b568e49e4691261ab7cf11a66bc6db2463a8a8a802e5c4357148bf"
+  },
+  "run_id": "run-jqq1_0iz",
+  "evidence_file": "perf/acceptance/run-jqq1_0iz/product_basics.json"
 }

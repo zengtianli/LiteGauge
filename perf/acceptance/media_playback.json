@@ -5,20 +5,20 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/media_playback.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-09T17:55:23.468544+08:00",
-  "finished_at": "2026-10-09T17:55:28.941186+08:00",
-  "input_sha256": "0eefd95c22ec67e4b7dc64c3d4e6bdf16d513d0b2b9e5300fd64eb39e7ae6f4b",
-  "log": "perf/acceptance/run-gvu1zxcb/media_playback.log",
-  "log_sha256": "32d8bc90867cb11a577f9a062b94d67d786a240345ce59fc1bf68039805311b7",
-  "summary": "1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.0/24s）",
+  "started_at": "2026-12-25T02:18:44.082620+08:00",
+  "finished_at": "2026-12-25T02:18:49.751124+08:00",
+  "input_sha256": "d37dc454cc7befddaf1578957f0518e005e6fbf157cbabce5a84e94477ff5084",
+  "log": "perf/acceptance/run-2uj9xf77/media_playback.log",
+  "log_sha256": "02dfb16d33c7f075611f954b8ce2811d44edc08f6aad265bb7eca514246709ab",
+  "summary": "1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.1/24s）",
   "detail": {
-    "summary": "1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.0/24s）",
+    "summary": "1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.1/24s）",
     "passed": true,
     "local_videos": [
       {
         "path": "docs/media/demo.mp4",
-        "bytes": 277303,
-        "sha256": "1cb8d7370f69bad0b0d0629ce8ecfbe991a2a0c970c7e71ec39de10924f80437",
+        "bytes": 214738,
+        "sha256": "7ac557aa7985e881c04d2e19384d84c2130c4dd21b2a3b17a21decd49914f7ef",
         "duration": 24.0,
         "codec": "h264",
         "size": [
@@ -31,12 +31,288 @@
       }
     ],
     "page_url": "https://litegauge.tianli.cyou/",
+    "page_diagnostics": {
+      "title": "轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态",
+      "inner_width": 1440,
+      "inner_height": 900,
+      "scroll_width": 1440,
+      "client_width": 1440,
+      "scroll_height": 5559,
+      "images": [
+        {
+          "src": "https://litegauge.tianli.cyou/assets/AppIcon.png",
+          "complete": true,
+          "natural_width": 1024,
+          "natural_height": 1024,
+          "rendered_width": 44,
+          "rendered_height": 44,
+          "alt": ""
+        },
+        {
+          "src": "https://litegauge.tianli.cyou/media/panel.png",
+          "complete": true,
+          "natural_width": 360,
+          "natural_height": 1054,
+          "rendered_width": 262,
+          "rendered_height": 767,
+          "alt": "轻仪详情面板，显示 CPU、内存已用与总量、内存压力、交换空间和启动磁盘剩余容量"
+        },
+        {
+          "src": "https://litegauge.tianli.cyou/media/diagnosis.png",
+          "complete": true,
+          "natural_width": 760,
+          "natural_height": 900,
+          "rendered_width": 676,
+          "rendered_height": 800,
+          "alt": "具体资源建议、自动处理状态与可核对的进程明细"
+        },
+        {
+          "src": "https://litegauge.tianli.cyou/assets/AppIcon.png",
+          "complete": true,
+          "natural_width": 1024,
+          "natural_height": 1024,
+          "rendered_width": 88,
+          "rendered_height": 88,
+          "alt": ""
+        }
+      ],
+      "videos": [
+        {
+          "src": "https://litegauge.tianli.cyou/media/demo.mp4",
+          "ready_state": 4,
+          "duration": 24,
+          "current_time": 1.0934,
+          "paused": false,
+          "error": null,
+          "video_width": 1280,
+          "video_height": 900,
+          "tracks": 1,
+          "play_error": null
+        }
+      ],
+      "waited_ms": 2371,
+      "timed_out": false,
+      "play": true,
+      "entry_status": 200,
+      "entry_proxy_status": 200,
+      "completed_requests": [
+        {
+          "path": "/",
+          "media": false,
+          "range": null,
+          "status": 200,
+          "bytes": 17819,
+          "complete": true,
+          "phase": "complete",
+          "elapsed_s": 0.95,
+          "proxy_status": 200,
+          "status_source": "upstream",
+          "attempts": [
+            {
+              "status": 200,
+              "bytes": 17819
+            }
+          ],
+          "transport_error": null,
+          "client_closed": false,
+          "http_error": false,
+          "content_type": "text/html; charset=utf-8",
+          "content_length": null,
+          "content_range": null
+        },
+        {
+          "path": "/style.css",
+          "media": false,
+          "range": null,
+          "status": 200,
+          "bytes": 14093,
+          "complete": true,
+          "phase": "complete",
+          "elapsed_s": 1.03,
+          "proxy_status": 200,
+          "status_source": "upstream",
+          "attempts": [
+            {
+              "status": 200,
+              "bytes": 14093
+            }
+          ],
+          "transport_error": null,
+          "client_closed": false,
+          "http_error": false,
+          "content_type": "text/css",
+          "content_length": "14093",
+          "content_range": null
+        },
+        {
+          "path": "/media/demo-poster.jpg",
+          "media": false,
+          "range": null,
+          "status": 200,
+          "bytes": 65659,
+          "complete": true,
+          "phase": "complete",
+          "elapsed_s": 1.04,
+          "proxy_status": 200,
+          "status_source": "upstream",
+          "attempts": [
+            {
+              "status": 200,
+              "bytes": 65659
+            }
+          ],
+          "transport_error": null,
+          "client_closed": false,
+          "http_error": false,
+          "content_type": "image/jpeg",
+          "content_length": "65659",
+          "content_range": null
+        },
+        {
+          "path": "/media/panel.png",
+          "media": false,
+          "range": null,
+          "status": 200,
+          "bytes": 85902,
+          "complete": true,
+          "phase": "complete",
+          "elapsed_s": 1.29,
+          "proxy_status": 200,
+          "status_source": "upstream",
+          "attempts": [
+            {
+              "status": 200,
+              "bytes": 85902
+            }
+          ],
+          "transport_error": null,
+          "client_closed": false,
+          "http_error": false,
+          "content_type": "image/png",
+          "content_length": "85902",
+          "content_range": null
+        },
+        {
+          "path": "/assets/AppIcon.png",
+          "media": false,
+          "range": null,
+          "status": 200,
+          "bytes": 708385,
+          "complete": true,
+          "phase": "complete",
+          "elapsed_s": 1.33,
+          "proxy_status": 200,
+          "status_source": "upstream",
+          "attempts": [
+            {
+              "status": 200,
+              "bytes": 708385
+            }
+          ],
+          "transport_error": null,
+          "client_closed": false,
+          "http_error": false,
+          "content_type": "image/png",
+          "content_length": "708385",
+          "content_range": null
+        },
+        {
+          "path": "/media/diagnosis.png",
+          "media": false,
+          "range": null,
+          "status": 200,
+          "bytes": 121564,
+          "complete": true,
+          "phase": "complete",
+          "elapsed_s": 1.35,
+          "proxy_status": 200,
+          "status_source": "upstream",
+          "attempts": [
+            {
+              "status": 200,
+              "bytes": 121564
+            }
+          ],
+          "transport_error": null,
+          "client_closed": false,
+          "http_error": false,
+          "content_type": "image/png",
+          "content_length": "121564",
+          "content_range": null
+        },
+        {
+          "path": "/media/demo.zh.vtt",
+          "media": false,
+          "range": null,
+          "status": 200,
+          "bytes": 355,
+          "complete": true,
+          "phase": "complete",
+          "elapsed_s": 0.82,
+          "proxy_status": 200,
+          "status_source": "upstream",
+          "attempts": [
+            {
+              "status": 200,
+              "bytes": 355
+            }
+          ],
+          "transport_error": null,
+          "client_closed": false,
+          "http_error": false,
+          "content_type": "text/vtt",
+          "content_length": "355",
+          "content_range": null
+        },
+        {
+          "path": "/media/demo.mp4",
+          "media": true,
+          "range": "bytes=0-",
+          "status": 206,
+          "bytes": 248604,
+          "complete": true,
+          "phase": "complete",
+          "status_source": "upstream",
+          "http_error": false,
+          "content_type": "video/mp4",
+          "content_length": "248604",
+          "content_range": "bytes 0-248603/248604",
+          "elapsed_s": 1.54,
+          "proxy_status": 206,
+          "attempts": [
+            {
+              "status": 206,
+              "bytes": 248604,
+              "streamed": true
+            }
+          ],
+          "transport_error": null,
+          "client_closed": false
+        }
+      ],
+      "inflight_requests": [],
+      "browser": {
+        "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        "kind": "headless_shell",
+        "version": "Google Chrome for Testing 159.0.8154.6",
+        "exit_code": 0,
+        "error": null,
+        "stderr_tail": "[1225/021844.647925:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1225/021844.713092:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1225/021844.753689:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n197659 bytes written to file /Users/tianli/Apps/litegauge/perf/acceptance/media_playback.png\n"
+      },
+      "requested_wait_ms": 20000,
+      "requested_url": "https://litegauge.tianli.cyou/",
+      "failed_requests": [],
+      "transport_errors": [],
+      "retried_requests": [],
+      "requests": 8,
+      "elapsed_s": 5.31
+    },
     "page_videos": [
       {
         "src": "https://litegauge.tianli.cyou/media/demo.mp4",
         "ready_state": 4,
         "duration": 24,
-        "current_time": 1.035247,
+        "current_time": 1.0934,
         "paused": false,
         "error": null,
         "video_width": 1280,
@@ -49,12 +325,15 @@
     "page_title": "轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态",
     "page_screenshot": "perf/acceptance/media_playback.png",
     "browser": {
-      "binary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-      "kind": "chrome_headless",
-      "version": "Google Chrome 155.0.8059.40"
+      "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+      "kind": "headless_shell",
+      "version": "Google Chrome for Testing 159.0.8154.6",
+      "exit_code": 0,
+      "error": null,
+      "stderr_tail": "[1225/021844.647925:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1225/021844.713092:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1225/021844.753689:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n197659 bytes written to file /Users/tianli/Apps/litegauge/perf/acceptance/media_playback.png\n"
     },
     "local_sha256": [
-      "1cb8d7370f69bad0b0d0629ce8ecfbe991a2a0c970c7e71ec39de10924f80437"
+      "7ac557aa7985e881c04d2e19384d84c2130c4dd21b2a3b17a21decd49914f7ef"
     ],
     "method": "ffprobe/ffmpeg 全量解码 + 隔离无界面浏览器静音播放（readyState/currentTime/duration）",
     "limits": [
@@ -62,9 +341,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/media_playback/20261009T175523467547+0800-46i1a2_r",
-    "manifest_sha256": "445b3bfb7fe9106bb01cf8b39acec819801302ae043dfeaf14c75236238dfec4"
+    "path": "perf/acceptance/attempts/media_playback/20261225T021844023806+0800-gb_n9qol",
+    "manifest_sha256": "1e99f2e23cb7e45124e5c109aa570c829809b78d9cd472c24d480e7427560951"
   },
-  "run_id": "run-gvu1zxcb",
-  "evidence_file": "perf/acceptance/run-gvu1zxcb/media_playback.json"
+  "run_id": "run-2uj9xf77",
+  "evidence_file": "perf/acceptance/run-2uj9xf77/media_playback.json"
 }

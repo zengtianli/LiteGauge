@@ -5,21 +5,21 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/installed_icon.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-09T17:41:01.192834+08:00",
-  "finished_at": "2026-10-09T17:41:01.635312+08:00",
+  "started_at": "2026-12-25T02:14:00.098957+08:00",
+  "finished_at": "2026-12-25T02:14:00.914579+08:00",
   "input_sha256": "cb805e2771334242870ab2c3b94839faf85376dfbfd172c07d1912783c92e40e",
-  "log": "perf/acceptance/run-o1pfgdzf/installed_icon.log",
-  "log_sha256": "c7482b198f4bd482f3f2c86d9e69868643a96c5f51f0a32123dfe9e9a80ab9b2",
-  "summary": "系统实际显示的装机图标与源图标一致（LiteGauge.app 0.6.2 (22)：256px 均差 5.27 超差 0.00%，512px 均差 7.42 超差 0.07%；macOS 27.0.0，离屏读取）",
+  "log": "perf/acceptance/run-1_0gydfi/installed_icon.log",
+  "log_sha256": "74872c2a4f8b5427dec331a882048db5536a05b0d42a579a7d4b88d3291bed90",
+  "summary": "系统实际显示的装机图标与源图标一致（LiteGauge.app 0.8.2 (27)：256px 均差 5.27 超差 0.00%，512px 均差 7.42 超差 0.07%；macOS 27.4.0，离屏读取）",
   "detail": {
-    "summary": "系统实际显示的装机图标与源图标一致（LiteGauge.app 0.6.2 (22)：256px 均差 5.27 超差 0.00%，512px 均差 7.42 超差 0.07%；macOS 27.0.0，离屏读取）",
+    "summary": "系统实际显示的装机图标与源图标一致（LiteGauge.app 0.8.2 (27)：256px 均差 5.27 超差 0.00%，512px 均差 7.42 超差 0.07%；macOS 27.4.0，离屏读取）",
     "passed": true,
     "method": "NSWorkspace.icon(forFile:)（IconServices，Finder/Dock 同源）离屏渲染 256/512 px，与源图标比对内部像素；不启动 App、不开窗口、不合成输入、不抢焦点",
     "source_icon": "icon/AppIcon.icns",
     "source_icon_sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f",
     "system": {
-      "os": "27.0.0",
-      "os_build": "Version 27.0 (Build 26A428)",
+      "os": "27.4.0",
+      "os_build": "Version 27.4 (Build 26D5036l)",
       "appearance": "aqua",
       "system_icon_api": "NSWorkspace.shared.icon(forFile:)"
     },
@@ -29,6 +29,11 @@
       512
     ],
     "tolerance": {
+      "optical_enlargement_range": [
+        1.0,
+        1.06
+      ],
+      "same_scale_at_both_sizes": true,
       "erode_fraction": 0.08,
       "mean_max": 12.0,
       "bad_level": 48,
@@ -43,8 +48,8 @@
       {
         "app": "/Applications/LiteGauge.app",
         "bundle_id": "cyou.tianli.litegauge",
-        "version": "0.6.2",
-        "build": "22",
+        "version": "0.8.2",
+        "build": "27",
         "bundle_icon": "/Applications/LiteGauge.app/Contents/Resources/AppIcon.icns",
         "bundle_icon_sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f",
         "passed": true,
@@ -80,12 +85,12 @@
       }
     ],
     "contact_sheet": "perf/acceptance/installed_icon.png",
-    "contact_sheet_sha256": "9910b7c0dd2c8de6ace0e3059f9af8b1565895775f4c2908977421b4959f1ddf"
+    "contact_sheet_sha256": "7baaa99f85237688f43e47541c55c39eb0a2f7e313ae6122235e28b66223f53b"
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/installed_icon/20261009T174101192158+0800-dxoi5w6h",
-    "manifest_sha256": "7b615d8cf885954bb4492c43e51ec804ec03b2a84070509cdf0ee45d4e154190"
+    "path": "perf/acceptance/attempts/installed_icon/20261225T021400037079+0800-ppc3yh6h",
+    "manifest_sha256": "db5f065d40adf06be56fd0d47ebd600aec901007354b06a16ba8294b76acdedd"
   },
-  "run_id": "run-o1pfgdzf",
-  "evidence_file": "perf/acceptance/run-o1pfgdzf/installed_icon.json"
+  "run_id": "run-1_0gydfi",
+  "evidence_file": "perf/acceptance/run-1_0gydfi/installed_icon.json"
 }

@@ -1,9 +1,10 @@
 {
-  "summary": "隐私边界 6/6 项通过（运行实例无网络套接字）",
+  "summary": "隐私边界 7/7 项通过（运行实例无网络套接字）",
   "checks": {
     "system_libraries_only": true,
     "metric_modules_network_confined": true,
     "link_api_loopback_only_no_redirect_or_proxy": true,
+    "settings_import_runs_only_bsdtar": true,
     "embedded_update_urls_whitelisted": true,
     "no_entitlements": true,
     "no_privacy_usage_strings": true
@@ -14,7 +15,7 @@
     "urls": "https://itunes.apple.com/lookup?id=\nhttps://api.github.com/repos/",
     "source_hits": "",
     "running_sockets": "0",
-    "existing_product_preference_paths": "1"
+    "existing_product_preference_paths": "2"
   },
   "scope": "Metric/diagnostic collection uses native libproc, offline. Opt-in automatic care keeps its policy and at most 20 results locally in the owner-only LiteGauge support folder. Memory reclaim (0.5.0) sends one SIGTERM to allowlisted idle system agents of the current user and starts the system's /usr/bin/memory_pressure directly (posix_spawn, fixed arguments, no shell, empty environment). Since 0.5.1 a reclaim also asks unprotected apps to quit through NSRunningApplication.terminate (never forced) and reads the process table and argv locally (sysctl) to find apps hosting claude / codex commands; nothing leaves the machine. OrbStack restart invokes its bundled official CLI without a shell; Shadowrocket restart uses the local OS connection API. Lifecycle update requests can create sockets and UI preferences; metric samples are never uploaded."
 }

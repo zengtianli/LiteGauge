@@ -5,14 +5,14 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/homepage.py --viewport mobile",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-09T20:34:08.401564+08:00",
-  "finished_at": "2026-10-09T20:34:12.786037+08:00",
-  "input_sha256": "5aba859d1b401c2e2cb1acf67edc1febb0b3a846262bb7120d5fc959c11ea0bb",
-  "log": "perf/acceptance/run-w4s3h4q0/homepage_mobile.log",
-  "log_sha256": "3cc6304dce1b63282e57e34813f7a217c13ea21e903aced6d7b215a94bd506cc",
-  "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，5 张图片全部加载",
+  "started_at": "2026-12-22T22:08:05.098995+08:00",
+  "finished_at": "2026-12-22T22:08:11.977125+08:00",
+  "input_sha256": "cacd7eca3e74a8f1200cb138699a9912595a3829cf760bf06a36d5eb4c38db3e",
+  "log": "perf/acceptance/run-k207nczf/homepage_mobile.log",
+  "log_sha256": "6949337eb0d66146099b7baeae921e0c5f1b4f2817f891c7c8ee7128fadb7bbe",
+  "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，4 张图片全部加载",
   "detail": {
-    "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，5 张图片全部加载",
+    "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，4 张图片全部加载",
     "passed": true,
     "url": "https://litegauge.tianli.cyou/",
     "viewport": [
@@ -35,30 +35,21 @@
         "alt": ""
       },
       {
-        "src": "https://litegauge.tianli.cyou/media/menubar.png",
-        "complete": true,
-        "natural_width": 112,
-        "natural_height": 36,
-        "rendered_width": 112,
-        "rendered_height": 36,
-        "alt": "轻仪菜单栏：CPU 标签与百分比上下排列，右侧依次为内存和磁盘竖条"
-      },
-      {
         "src": "https://litegauge.tianli.cyou/media/panel.png",
         "complete": true,
-        "natural_width": 304,
-        "natural_height": 276,
+        "natural_width": 360,
+        "natural_height": 1054,
         "rendered_width": 290,
-        "rendered_height": 263,
+        "rendered_height": 849,
         "alt": "轻仪详情面板，显示 CPU、内存已用与总量、内存压力、交换空间和启动磁盘剩余容量"
       },
       {
         "src": "https://litegauge.tianli.cyou/media/diagnosis.png",
         "complete": true,
-        "natural_width": 740,
-        "natural_height": 740,
+        "natural_width": 760,
+        "natural_height": 900,
         "rendered_width": 350,
-        "rendered_height": 350,
+        "rendered_height": 414,
         "alt": "具体资源建议、自动处理状态与可核对的进程明细"
       },
       {
@@ -87,14 +78,17 @@
     ],
     "failed_requests": [],
     "retried_requests": [],
-    "requests": 9,
+    "requests": 8,
     "screenshot": "perf/acceptance/homepage_mobile.png",
-    "screenshot_sha256": "3403c606a460939677a431fa5b595b3ff59fbdb508688ffef44fb2a0cfb8e088",
-    "screenshot_check": "极差 255，标准差 49.5",
+    "screenshot_sha256": "fe4d5a754bcbe05159f6c707ea1f921570490f27be3ce966e42619e5e2887275",
+    "screenshot_check": "极差 255，标准差 56.3",
     "browser": {
-      "binary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-      "kind": "chrome_headless",
-      "version": "Google Chrome 155.0.8059.40"
+      "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+      "kind": "headless_shell",
+      "version": "Google Chrome for Testing 159.0.8154.6",
+      "exit_code": 0,
+      "error": null,
+      "stderr_tail": "[1222/220806.203120:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1222/220806.255371:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1222/220806.572596:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n78031 bytes written to file /Users/tianli/Apps/litegauge/perf/acceptance/homepage_mobile.png\n"
     },
     "probe_timed_out": false,
     "method": "隔离无界面浏览器（临时配置、无调试端口、不操作桌面）经本地透传代理加载线上页面，探针读取布局与资源状态",
@@ -104,9 +98,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/homepage_mobile/20261009T203408400492+0800-ikj8vf0l",
-    "manifest_sha256": "26bc90d2937d783332425413caa30c8df1a3b2127c8b0731c3dec4f857b479bb"
+    "path": "perf/acceptance/attempts/homepage_mobile/20261222T220804864335+0800-t1gvbkf_",
+    "manifest_sha256": "8d22e0ba672a02dce59ed45cbc2cf23d05c4c8ddb99067536e355384a200a2ad"
   },
-  "run_id": "run-w4s3h4q0",
-  "evidence_file": "perf/acceptance/run-w4s3h4q0/homepage_mobile.json"
+  "run_id": "run-k207nczf",
+  "evidence_file": "perf/acceptance/run-k207nczf/homepage_mobile.json"
 }

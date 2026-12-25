@@ -1,8 +1,8 @@
 {
-  "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
+  "summary": "界面功能对照 53 项：命令 48 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
   "passed": true,
   "registered": true,
-  "digest": "ab51f65fd46f2a4553062595763ac48b94d2fb3787029e3728cb40c30ffd9829",
+  "digest": "8bea63e1116fb1505169b65044ccf59999dbe726d3729ae29ad988e05bb22c11",
   "form": "mac",
   "readback": "litegauge care status",
   "readback_found": true,
@@ -10,8 +10,8 @@
     "exit_code": 0
   },
   "counts": {
-    "total": 52,
-    "command": 47,
+    "total": 53,
+    "command": 48,
     "human": 5,
     "device": 0,
     "missing": 0
@@ -47,7 +47,7 @@
       "exit_code": 0,
       "has_json": true,
       "has_exit_codes": true,
-      "summary": "轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+      "summary": "轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
       "error": null
     }
   },
@@ -97,7 +97,7 @@
     {
       "name": "菜单栏显示开关：东八区时间、Air、Mini（菜单、面板、设置同源）",
       "kind": "command",
-      "value": "litegauge menubar clock|air|mini on|off",
+      "value": "litegauge menubar clock|air|mini|power on|off",
       "found": true
     },
     {
@@ -279,6 +279,12 @@
     },
     {
       "name": "设置：导入配置…",
+      "kind": "command",
+      "value": "litegauge config import",
+      "found": true
+    },
+    {
+      "name": "设置：从别的 Mac 带来（文件、文件夹、压缩包，选择或拖入，先预览再确认）",
       "kind": "command",
       "value": "litegauge config import",
       "found": true

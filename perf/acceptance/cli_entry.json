@@ -5,14 +5,14 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-10T18:29:53.715630+08:00",
-  "finished_at": "2026-12-10T18:29:54.880191+08:00",
-  "input_sha256": "0aea6ff4b563c1bdcabb46d05ed4ec02922e7073520b44e7eea811dde778f8d5",
-  "log": "perf/acceptance/run-bgk0m2cb/cli_entry.log",
-  "log_sha256": "be1d4c4a5d4c9016cf59f244b2c6cff7e0c1da71fc191f47da682b90865c94c4",
-  "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+  "started_at": "2026-12-25T09:54:18.869504+08:00",
+  "finished_at": "2026-12-25T09:54:19.368444+08:00",
+  "input_sha256": "99ecf27cf5daa4f74ea9bc721de7bac85092bd840a9e91101e59f97c08e89ee4",
+  "log": "perf/acceptance/run-or7dll_8/cli_entry.log",
+  "log_sha256": "a8f9f9f76df9c3a68bebe411628249f624077985bac789025f693ae383d00437",
+  "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
   "detail": {
-    "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+    "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
     "passed": true,
     "commands": [
       "litegauge"
@@ -21,7 +21,7 @@
     "host_app": "/Applications/LiteGauge.app",
     "target": "/Applications/LiteGauge.app/Contents/MacOS/LiteGauge",
     "inside_app": true,
-    "help_summary": "轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+    "help_summary": "轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
     "entries": [
       {
         "command": "litegauge",
@@ -30,15 +30,15 @@
         "inside_app": true,
         "executable": true,
         "exit_code": 0,
-        "summary": "轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+        "summary": "轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
         "error": null
       }
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/cli_entry/20261210T182953586677+0800-58hoqefo",
-    "manifest_sha256": "ef49b08ad20fdd3620cad956658ff6ae890518ad27520a1231f00135e498dc36"
+    "path": "perf/acceptance/attempts/cli_entry/20261225T095418704817+0800-1p_tmkq3",
+    "manifest_sha256": "85805b62afe458f2d0813d649e88b88ad7831e5b38b35b7887185a405189b687"
   },
-  "run_id": "run-bgk0m2cb",
-  "evidence_file": "perf/acceptance/run-bgk0m2cb/cli_entry.json"
+  "run_id": "run-or7dll_8",
+  "evidence_file": "perf/acceptance/run-or7dll_8/cli_entry.json"
 }

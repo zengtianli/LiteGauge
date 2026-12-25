@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-07T13:11:07.982529+08:00",
-  "finished_at": "2026-12-07T13:11:10.639295+08:00",
-  "input_sha256": "75ff2e6691442d88f64c013ce6d92b7b263e4529a8c72d4f6ad1c21d19a58fb7",
-  "log": "perf/acceptance/run-zqs_q841/localization.log",
+  "started_at": "2026-12-25T03:11:05.438025+08:00",
+  "finished_at": "2026-12-25T03:11:05.943189+08:00",
+  "input_sha256": "8a53c78d0b5a680b8a0702865029c701bc7846e8dce0ea4d06ef6b7d9b719918",
+  "log": "perf/acceptance/run-jgyh95a2/localization.log",
   "log_sha256": "aa6dfb4ca11103e631ca2d6c564cfe4564a3323dfa8d967f00f8af06ec02b2f1",
   "summary": "英文与简体中文资源及当前输入截图齐全",
   "detail": {
@@ -32,7 +32,7 @@
         "Info.plist"
       ],
       "inspection_basis": "source",
-      "total_keys": 483,
+      "total_keys": 557,
       "missing_english_keys": [],
       "missing_english_count": 0,
       "missing_english_ratio": 0.0,
@@ -87,6 +87,9 @@
           "en/native-ui-settings-dark.png",
           "en/native-ui-settings-off.png",
           "en/native-ui-settings.png",
+          "en/status-air-clock.png",
+          "en/status-air-only.png",
+          "en/status-clock-only.png",
           "en/status-mini-offline.png",
           "en/status-mini.png",
           "en/status-no-clock.png",
@@ -135,6 +138,9 @@
           "en/native-ui-settings-dark.png",
           "en/native-ui-settings-off.png",
           "en/native-ui-settings.png",
+          "en/status-air-clock.png",
+          "en/status-air-only.png",
+          "en/status-clock-only.png",
           "en/status-mini-offline.png",
           "en/status-mini.png",
           "en/status-no-clock.png",
@@ -185,6 +191,9 @@
           "zh-Hans/native-ui-settings-dark.png",
           "zh-Hans/native-ui-settings-off.png",
           "zh-Hans/native-ui-settings.png",
+          "zh-Hans/status-air-clock.png",
+          "zh-Hans/status-air-only.png",
+          "zh-Hans/status-clock-only.png",
           "zh-Hans/status-mini-offline.png",
           "zh-Hans/status-mini.png",
           "zh-Hans/status-no-clock.png",
@@ -233,15 +242,23 @@
           "zh-Hans/native-ui-settings-dark.png",
           "zh-Hans/native-ui-settings-off.png",
           "zh-Hans/native-ui-settings.png",
+          "zh-Hans/status-air-clock.png",
+          "zh-Hans/status-air-only.png",
+          "zh-Hans/status-clock-only.png",
           "zh-Hans/status-mini-offline.png",
           "zh-Hans/status-mini.png",
           "zh-Hans/status-no-clock.png",
           "zh-Hans/status-with-air.png"
         ]
       },
-      "input_sha256": "75ff2e6691442d88f64c013ce6d92b7b263e4529a8c72d4f6ad1c21d19a58fb7",
+      "input_sha256": "8a53c78d0b5a680b8a0702865029c701bc7846e8dce0ea4d06ef6b7d9b719918",
       "current_binding": true,
-      "issues": []
+      "current_receipts": [
+        "en/receipt.json",
+        "zh-Hans/receipt.json"
+      ],
+      "issues": [],
+      "missing": []
     },
     "localization_status": "passed"
   },
@@ -252,19 +269,19 @@
     "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
     "artifact": {
       "bundle_id": "cyou.tianli.litegauge",
-      "version": "0.8.0",
-      "build": "25",
+      "version": "0.8.2",
+      "build": "27",
       "executable": "Contents/MacOS/LiteGauge",
-      "sha256": "3e24a0ed2c6d8abe7b17ad2e61fadab9e89b9749fb6b031ff728261e19920b6c",
+      "sha256": "2a19af0a2ca53885a21daf484a43c5755bc2728b26dce257c9c83c5058b9e95a",
       "icon": {
         "path": "Contents/Resources/AppIcon.icns",
         "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
       }
     },
-    "receipt_sha256": "36de34f307e24e50ce2c4c93cb2230a4a3355d554b6a98cbc782bfe6226b0a6a",
-    "source_sha256": "282fc78f6dbf08ece5511d58280faf5082f1423837bcb29f7032f51cdd3ae6a3",
-    "version": "0.8.0",
-    "build": "25",
+    "receipt_sha256": "981c8dd4f783c2a7236e8676d1312ce2c81693f9705c759c6b4f47ac3b75eb3c",
+    "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
+    "version": "0.8.2",
+    "build": "27",
     "built": false,
     "reused": false,
     "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
@@ -272,9 +289,9 @@
   },
   "executed_command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py",
   "previous_observation": {
-    "path": "perf/acceptance/attempts/localization/20261207T131107713382+0800-l3ttervd",
-    "manifest_sha256": "3fd1b3d1d7cf20a7cc79b4814c98611f02b7320f3a52e1c30bf1a1c0bad0d15b"
+    "path": "perf/acceptance/attempts/localization/20261225T031105370381+0800-pk0kqnp2",
+    "manifest_sha256": "54915f137ca30dfa14da35ea42cabadad1f9efb3ea65447a29f96a82bd80401e"
   },
-  "run_id": "run-zqs_q841",
-  "evidence_file": "perf/acceptance/run-zqs_q841/localization.json"
+  "run_id": "run-jgyh95a2",
+  "evidence_file": "perf/acceptance/run-jgyh95a2/localization.json"
 }

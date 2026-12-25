@@ -5,18 +5,26 @@
   "command": "~/Dev/.venv/bin/python scripts/accept/hot_update.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-07T13:05:24.899661+08:00",
-  "finished_at": "2026-12-07T13:05:29.628623+08:00",
-  "input_sha256": "3f0aedf4a943216e5840d47e1f40d0a99852d72553b2bcf4d60dec0190617d51",
-  "log": "perf/acceptance/run-wxnn89a3/hot_update.log",
+  "started_at": "2026-12-25T03:10:50.515941+08:00",
+  "finished_at": "2026-12-25T03:10:55.297865+08:00",
+  "input_sha256": "4a725a08f46e1611e1b328b90a3742db1869964b43f14c65106b0a1f4f22e403",
+  "log": "perf/acceptance/run-8qc8vglu/hot_update.log",
   "log_sha256": "617ce70ef32e988cf7494060bd2ea5f28287b3dbfb88f3d4cae851fbc10c6cda",
   "summary": "热更新三项通过：{\"override\": true, \"malformed_fallback\": true, \"legacy_client\": true}",
   "detail": {
     "summary": "热更新三项通过：{\"override\": true, \"malformed_fallback\": true, \"legacy_client\": true}",
     "app_id": "litegauge",
     "evidence": "perf/acceptance/hot_update.checks.json",
-    "evidence_sha256": "b0d7cb2df318ab60aa31fa536bbea4024c0f244cdda58a62ca2424d37fb82796"
+    "evidence_sha256": "8040350ac84c7a0e94fd03fd9977af9707a3c644d3d1a06457a0a90396133fee"
   },
-  "run_id": "run-wxnn89a3",
-  "evidence_file": "perf/acceptance/run-wxnn89a3/hot_update.json"
+  "build_place": {
+    "mode": "worktree",
+    "commit": "snapshot:44144269f719bf35"
+  },
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/hot_update/20261225T031050483932+0800-5z0goahd",
+    "manifest_sha256": "bb1082b1f0971ef04dcccd75d2447bc993025c1d3e1e2ae510f13faa5a163d22"
+  },
+  "run_id": "run-8qc8vglu",
+  "evidence_file": "perf/acceptance/run-8qc8vglu/hot_update.json"
 }

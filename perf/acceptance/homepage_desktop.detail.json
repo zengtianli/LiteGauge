@@ -25,18 +25,18 @@
       "src": "https://litegauge.tianli.cyou/media/panel.png",
       "complete": true,
       "natural_width": 360,
-      "natural_height": 736,
+      "natural_height": 1054,
       "rendered_width": 262,
-      "rendered_height": 536,
+      "rendered_height": 767,
       "alt": "轻仪详情面板，显示 CPU、内存已用与总量、内存压力、交换空间和启动磁盘剩余容量"
     },
     {
       "src": "https://litegauge.tianli.cyou/media/diagnosis.png",
       "complete": true,
-      "natural_width": 740,
-      "natural_height": 740,
+      "natural_width": 760,
+      "natural_height": 900,
       "rendered_width": 676,
-      "rendered_height": 676,
+      "rendered_height": 800,
       "alt": "具体资源建议、自动处理状态与可核对的进程明细"
     },
     {
@@ -67,12 +67,15 @@
   "retried_requests": [],
   "requests": 8,
   "screenshot": "perf/acceptance/homepage_desktop.png",
-  "screenshot_sha256": "9741661f6b5c289e11cbed4de03849c6e193a550171569b8e2aafb6648e2b183",
-  "screenshot_check": "极差 255，标准差 33.3",
+  "screenshot_sha256": "8bafdae9687495492bfec9df3702271cd8f9fad7c471dbcbd33ccd7e54ef521f",
+  "screenshot_check": "极差 255，标准差 33.6",
   "browser": {
-    "binary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "kind": "chrome_headless",
-    "version": "Google Chrome 155.0.8059.40"
+    "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+    "kind": "headless_shell",
+    "version": "Google Chrome for Testing 159.0.8154.6",
+    "exit_code": 0,
+    "error": null,
+    "stderr_tail": "[1222/220801.743363:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1222/220802.044206:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1222/220802.336213:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n197659 bytes written to file /Users/tianli/Apps/litegauge/perf/acceptance/homepage_desktop.png\n"
   },
   "probe_timed_out": false,
   "method": "隔离无界面浏览器（临时配置、无调试端口、不操作桌面）经本地透传代理加载线上页面，探针读取布局与资源状态",

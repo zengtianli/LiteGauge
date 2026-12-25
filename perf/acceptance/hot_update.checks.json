@@ -8,8 +8,8 @@
   },
   "observations": {
     "current": {
-      "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
-      "exe_sha256": "6add1f713405b25c047a027593a23a2c60bb55664320543cc8318df110c3a4d9",
+      "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-2/build/LiteGauge.app",
+      "exe_sha256": "260f4e4e0ce84cbdb62fb4cd60c9d3e44d5261febe1e35cd72d4b67919f3e6d6",
       "baseline": [
         90,
         97

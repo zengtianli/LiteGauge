@@ -1,5 +1,5 @@
 {
-  "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，5 张图片全部加载",
+  "summary": "mobile 390px：HTTP 200，标题「轻仪 LiteGauge — 小小菜单栏，看清 Mac 状态」，无横向溢出，4 张图片全部加载",
   "passed": true,
   "url": "https://litegauge.tianli.cyou/",
   "viewport": [
@@ -22,30 +22,21 @@
       "alt": ""
     },
     {
-      "src": "https://litegauge.tianli.cyou/media/menubar.png",
-      "complete": true,
-      "natural_width": 112,
-      "natural_height": 36,
-      "rendered_width": 112,
-      "rendered_height": 36,
-      "alt": "轻仪菜单栏：CPU 标签与百分比上下排列，右侧依次为内存和磁盘竖条"
-    },
-    {
       "src": "https://litegauge.tianli.cyou/media/panel.png",
       "complete": true,
-      "natural_width": 304,
-      "natural_height": 276,
+      "natural_width": 360,
+      "natural_height": 1054,
       "rendered_width": 290,
-      "rendered_height": 263,
+      "rendered_height": 849,
       "alt": "轻仪详情面板，显示 CPU、内存已用与总量、内存压力、交换空间和启动磁盘剩余容量"
     },
     {
       "src": "https://litegauge.tianli.cyou/media/diagnosis.png",
       "complete": true,
-      "natural_width": 740,
-      "natural_height": 740,
+      "natural_width": 760,
+      "natural_height": 900,
       "rendered_width": 350,
-      "rendered_height": 350,
+      "rendered_height": 414,
       "alt": "具体资源建议、自动处理状态与可核对的进程明细"
     },
     {
@@ -74,14 +65,17 @@
   ],
   "failed_requests": [],
   "retried_requests": [],
-  "requests": 9,
+  "requests": 8,
   "screenshot": "perf/acceptance/homepage_mobile.png",
-  "screenshot_sha256": "3403c606a460939677a431fa5b595b3ff59fbdb508688ffef44fb2a0cfb8e088",
-  "screenshot_check": "极差 255，标准差 49.5",
+  "screenshot_sha256": "fe4d5a754bcbe05159f6c707ea1f921570490f27be3ce966e42619e5e2887275",
+  "screenshot_check": "极差 255，标准差 56.3",
   "browser": {
-    "binary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "kind": "chrome_headless",
-    "version": "Google Chrome 155.0.8059.40"
+    "binary": "/Users/tianli/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+    "kind": "headless_shell",
+    "version": "Google Chrome for Testing 159.0.8154.6",
+    "exit_code": 0,
+    "error": null,
+    "stderr_tail": "[1222/220806.203120:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1222/220806.255371:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n[1222/220806.572596:ERROR:ui/display/mac/cv_display_link_mac.mm:192] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670\n78031 bytes written to file /Users/tianli/Apps/litegauge/perf/acceptance/homepage_mobile.png\n"
   },
   "probe_timed_out": false,
   "method": "隔离无界面浏览器（临时配置、无调试端口、不操作桌面）经本地透传代理加载线上页面，探针读取布局与资源状态",

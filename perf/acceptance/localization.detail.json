@@ -19,7 +19,7 @@
       "Info.plist"
     ],
     "inspection_basis": "source",
-    "total_keys": 483,
+    "total_keys": 557,
     "missing_english_keys": [],
     "missing_english_count": 0,
     "missing_english_ratio": 0.0,
@@ -74,6 +74,9 @@
         "en/native-ui-settings-dark.png",
         "en/native-ui-settings-off.png",
         "en/native-ui-settings.png",
+        "en/status-air-clock.png",
+        "en/status-air-only.png",
+        "en/status-clock-only.png",
         "en/status-mini-offline.png",
         "en/status-mini.png",
         "en/status-no-clock.png",
@@ -122,6 +125,9 @@
         "en/native-ui-settings-dark.png",
         "en/native-ui-settings-off.png",
         "en/native-ui-settings.png",
+        "en/status-air-clock.png",
+        "en/status-air-only.png",
+        "en/status-clock-only.png",
         "en/status-mini-offline.png",
         "en/status-mini.png",
         "en/status-no-clock.png",
@@ -172,6 +178,9 @@
         "zh-Hans/native-ui-settings-dark.png",
         "zh-Hans/native-ui-settings-off.png",
         "zh-Hans/native-ui-settings.png",
+        "zh-Hans/status-air-clock.png",
+        "zh-Hans/status-air-only.png",
+        "zh-Hans/status-clock-only.png",
         "zh-Hans/status-mini-offline.png",
         "zh-Hans/status-mini.png",
         "zh-Hans/status-no-clock.png",
@@ -220,15 +229,23 @@
         "zh-Hans/native-ui-settings-dark.png",
         "zh-Hans/native-ui-settings-off.png",
         "zh-Hans/native-ui-settings.png",
+        "zh-Hans/status-air-clock.png",
+        "zh-Hans/status-air-only.png",
+        "zh-Hans/status-clock-only.png",
         "zh-Hans/status-mini-offline.png",
         "zh-Hans/status-mini.png",
         "zh-Hans/status-no-clock.png",
         "zh-Hans/status-with-air.png"
       ]
     },
-    "input_sha256": "75ff2e6691442d88f64c013ce6d92b7b263e4529a8c72d4f6ad1c21d19a58fb7",
+    "input_sha256": "8a53c78d0b5a680b8a0702865029c701bc7846e8dce0ea4d06ef6b7d9b719918",
     "current_binding": true,
-    "issues": []
+    "current_receipts": [
+      "en/receipt.json",
+      "zh-Hans/receipt.json"
+    ],
+    "issues": [],
+    "missing": []
   },
   "localization_status": "passed"
 }

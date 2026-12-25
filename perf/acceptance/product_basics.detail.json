@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "app_id": "litegauge",
-  "spec_digest": "9d9f48813ef982a0097248885527a92d17951deca3a983a948f662d3a915769d",
+  "spec_digest": "94b06fe13b0be4d09ec72a48f5c3c5bb9859280b6d4acac364765b3ddac4b810",
   "summary": "基础四项真实验收通过：15/15 项",
   "features": {
     "settings": {
       "result": "passed",
       "method": "real_product",
       "evidence": "perf/acceptance/product-basics.json",
-      "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+      "evidence_sha256": "ba22b0a12de3095a45dc2c3c5ce8cca769f14ca934047c5bf7dbebd394b6617b",
       "checks": [
         "settings.error_preserves_data",
         "settings.interaction",
@@ -19,7 +19,7 @@
       "result": "passed",
       "method": "real_product",
       "evidence": "perf/acceptance/product-basics.json",
-      "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+      "evidence_sha256": "ba22b0a12de3095a45dc2c3c5ce8cca769f14ca934047c5bf7dbebd394b6617b",
       "checks": [
         "shortcuts.action_path",
         "shortcuts.conflict_or_reserved_keys",
@@ -30,7 +30,7 @@
       "result": "passed",
       "method": "real_product",
       "evidence": "perf/acceptance/product-basics.json",
-      "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+      "evidence_sha256": "ba22b0a12de3095a45dc2c3c5ce8cca769f14ca934047c5bf7dbebd394b6617b",
       "checks": [
         "icloud.conflict_or_corrupt_recovery",
         "icloud.disable_preserves_data",
@@ -42,7 +42,7 @@
       "result": "passed",
       "method": "real_product",
       "evidence": "perf/acceptance/product-basics.json",
-      "evidence_sha256": "77c5ef658aec42a5637704c19d59331b48c15c0db65dc3a7dab860781d624bde",
+      "evidence_sha256": "ba22b0a12de3095a45dc2c3c5ce8cca769f14ca934047c5bf7dbebd394b6617b",
       "checks": [
         "updates.check_result",
         "updates.data_preservation",

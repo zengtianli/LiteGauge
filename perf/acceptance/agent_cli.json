@@ -5,17 +5,17 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-10T18:29:53.744602+08:00",
-  "finished_at": "2026-12-10T18:29:54.193027+08:00",
-  "input_sha256": "e282f78368dd8239dfcc7198826f654b9ad1071f726062345d7943c2b1929c90",
-  "log": "perf/acceptance/run-gmlf5pck/agent_cli.log",
-  "log_sha256": "66c5bc5afdb77cdabcf992fd2d0e04c1cd319d7f7200c66f273bb359e417f651",
-  "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
+  "started_at": "2026-12-25T09:54:18.853818+08:00",
+  "finished_at": "2026-12-25T09:54:19.417887+08:00",
+  "input_sha256": "1c006d60a8e3af508ac573f3003ae85c6b9b35be798f2a0d238c52fbfcbee474",
+  "log": "perf/acceptance/run-7uoafogd/agent_cli.log",
+  "log_sha256": "3c8ff6617217373a0d421353835b956d0c3d0c55821fe006bf4791f9e94e7b42",
+  "summary": "界面功能对照 53 项：命令 48 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
   "detail": {
-    "summary": "界面功能对照 52 项：命令 47 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
+    "summary": "界面功能对照 53 项：命令 48 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
     "passed": true,
     "registered": true,
-    "digest": "ab51f65fd46f2a4553062595763ac48b94d2fb3787029e3728cb40c30ffd9829",
+    "digest": "8bea63e1116fb1505169b65044ccf59999dbe726d3729ae29ad988e05bb22c11",
     "form": "mac",
     "readback": "litegauge care status",
     "readback_found": true,
@@ -23,8 +23,8 @@
       "exit_code": 0
     },
     "counts": {
-      "total": 52,
-      "command": 47,
+      "total": 53,
+      "command": 48,
       "human": 5,
       "device": 0,
       "missing": 0
@@ -60,7 +60,7 @@
         "exit_code": 0,
         "has_json": true,
         "has_exit_codes": true,
-        "summary": "轻仪 LiteGauge 0.8.0 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
+        "summary": "轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
         "error": null
       }
     },
@@ -110,7 +110,7 @@
       {
         "name": "菜单栏显示开关：东八区时间、Air、Mini（菜单、面板、设置同源）",
         "kind": "command",
-        "value": "litegauge menubar clock|air|mini on|off",
+        "value": "litegauge menubar clock|air|mini|power on|off",
         "found": true
       },
       {
@@ -297,6 +297,12 @@
         "found": true
       },
       {
+        "name": "设置：从别的 Mac 带来（文件、文件夹、压缩包，选择或拖入，先预览再确认）",
+        "kind": "command",
+        "value": "litegauge config import",
+        "found": true
+      },
+      {
         "name": "设置：「导入与导出」一行下的配置同步状态那句话",
         "kind": "command",
         "value": "litegauge config status",
@@ -375,9 +381,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/agent_cli/20261210T182953592178+0800-mm1vjkch",
-    "manifest_sha256": "654621bb35667078ec29c8ff665bd79be3b30f0e858da29b03f3ddcc0699162e"
+    "path": "perf/acceptance/attempts/agent_cli/20261225T095418704902+0800-m5x2giep",
+    "manifest_sha256": "1d0abcc7596773255eb224f3aa25aebc8ae539b2a0b3ae6740cae709ff92a9fe"
   },
-  "run_id": "run-gmlf5pck",
-  "evidence_file": "perf/acceptance/run-gmlf5pck/agent_cli.json"
+  "run_id": "run-7uoafogd",
+  "evidence_file": "perf/acceptance/run-7uoafogd/agent_cli.json"
 }

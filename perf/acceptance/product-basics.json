@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "app_id": "litegauge",
-  "spec_digest": "9d9f48813ef982a0097248885527a92d17951deca3a983a948f662d3a915769d",
+  "spec_digest": "94b06fe13b0be4d09ec72a48f5c3c5bb9859280b6d4acac364765b3ddac4b810",
   "checks": {
     "icloud.conflict_or_corrupt_recovery": true,
     "icloud.disable_preserves_data": true,
@@ -19,7 +19,7 @@
     "updates.failure_recovery": true,
     "updates.options_or_store_entry": true
   },
-  "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+  "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/LiteGauge.app",
   "coverage": {
     "icloud": "the shared configuration engine between two isolated domains through a local cloud folder; Apple's cross-device transport not exercised",
     "settings": "real settings controls (CareSettings, ShortcutSettings) on an isolated policy folder and preference domain, read back by a separate process of this build",
@@ -29,14 +29,14 @@
   "upgrade": {
     "configuration_sha256_after": "fb16306235c8e5e70a0383b6b072d4184be23ccbf2deb048785f109fd18eb4c3",
     "configuration_sha256_before": "fb16306235c8e5e70a0383b6b072d4184be23ccbf2deb048785f109fd18eb4c3",
-    "new_build": "26",
+    "new_build": "28",
     "new_copy_readback": {
       "action": "refresh",
       "binding": {
         "key": "r",
         "modifiers": 1048576
       },
-      "build": "26",
+      "build": "28",
       "choices": [
         "⌘R",
         "⇧⌘R"
@@ -47,7 +47,7 @@
       "scope": "application",
       "title": "立即刷新"
     },
-    "old_build": "25",
+    "old_build": "27",
     "policy_preserved": true,
     "replacement_exit": 0,
     "rollback_exit": 1

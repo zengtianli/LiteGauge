@@ -5,11 +5,11 @@
   "command": "bash scripts/accept/recovery.sh",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-10-09T17:43:56.442872+08:00",
-  "finished_at": "2026-10-09T17:43:57.776966+08:00",
-  "input_sha256": "784e0b568ed6a5d471e2e0de6eb40d820ee7ce328eb58d1f08ac9c89418e09ee",
-  "log": "perf/acceptance/run-to19bzhx/recovery.log",
-  "log_sha256": "c7d433c61524663d5afbbe4361b26936e391549a3aa054647fe354fdd9c00f13",
+  "started_at": "2026-12-25T03:10:49.448025+08:00",
+  "finished_at": "2026-12-25T03:10:50.144314+08:00",
+  "input_sha256": "6df6e5df42b588dbd8ff6b4251b0c439e1950ef8e32fde4e0a2ee8f32ab458a4",
+  "log": "perf/acceptance/run-uq35alb0/recovery.log",
+  "log_sha256": "3e2805705e9f0c674e0660166a03a859fdd460a156be7c333855cc271eeebb90",
   "summary": "非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过",
   "detail": {
     "summary": "非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过",
@@ -28,10 +28,36 @@
       "injected sampler read failure"
     ]
   },
-  "previous_observation": {
-    "path": "perf/acceptance/attempts/recovery/20261009T174356442202+0800-g9jp4_wp",
-    "manifest_sha256": "5258d02a0f7b6227dc04cc8c55f0ffa3dc20f31ff0fc490210027b47651af1ad"
+  "acceptance_target": {
+    "scope": "candidate",
+    "installed": false,
+    "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+    "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
+    "artifact": {
+      "bundle_id": "cyou.tianli.litegauge",
+      "version": "0.8.2",
+      "build": "27",
+      "executable": "Contents/MacOS/LiteGauge",
+      "sha256": "2a19af0a2ca53885a21daf484a43c5755bc2728b26dce257c9c83c5058b9e95a",
+      "icon": {
+        "path": "Contents/Resources/AppIcon.icns",
+        "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
+      }
+    },
+    "receipt_sha256": "981c8dd4f783c2a7236e8676d1312ce2c81693f9705c759c6b4f47ac3b75eb3c",
+    "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
+    "version": "0.8.2",
+    "build": "27",
+    "built": false,
+    "reused": false,
+    "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+    "registered": true
   },
-  "run_id": "run-to19bzhx",
-  "evidence_file": "perf/acceptance/run-to19bzhx/recovery.json"
+  "executed_command": "bash scripts/accept/recovery.sh",
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/recovery/20261225T031049245544+0800-wy6phjyr",
+    "manifest_sha256": "08667570235f2bb919be8a5ac880a35e3171bb83b136930662ffd3a63d03105e"
+  },
+  "run_id": "run-uq35alb0",
+  "evidence_file": "perf/acceptance/run-uq35alb0/recovery.json"
 }
