@@ -5,11 +5,11 @@
   "command": "bash scripts/accept/privacy.sh",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-25T03:10:50.134635+08:00",
-  "finished_at": "2026-12-25T03:10:50.387406+08:00",
-  "input_sha256": "6df6e5df42b588dbd8ff6b4251b0c439e1950ef8e32fde4e0a2ee8f32ab458a4",
-  "log": "perf/acceptance/run-9bvgxbm1/privacy.log",
-  "log_sha256": "a9784b9672b639b49f4819ef0db881c1bc3055963e9957b84fe11beb4764552e",
+  "started_at": "2026-12-25T13:06:31.086521+08:00",
+  "finished_at": "2026-12-25T13:06:32.525766+08:00",
+  "input_sha256": "26f9de557a8fc2d246a997092aee3c99a530dfc79fd35aab5052ced96b5e99b3",
+  "log": "perf/acceptance/run-j4hmfa3p/privacy.log",
+  "log_sha256": "60947a878e00c14b01edc08590c8fe9f7359b3470610b8486f443998f8c1eb85",
   "summary": "隐私边界 7/7 项通过（运行实例无网络套接字）",
   "detail": {
     "summary": "隐私边界 7/7 项通过（运行实例无网络套接字）",
@@ -35,37 +35,33 @@
   "acceptance_target": {
     "scope": "candidate",
     "installed": false,
-    "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-2/build/LiteGauge.app",
-    "receipt": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-2/build/accept/candidate-receipt.json",
+    "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+    "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
     "artifact": {
       "bundle_id": "cyou.tianli.litegauge",
       "version": "0.8.2",
       "build": "27",
       "executable": "Contents/MacOS/LiteGauge",
-      "sha256": "260f4e4e0ce84cbdb62fb4cd60c9d3e44d5261febe1e35cd72d4b67919f3e6d6",
+      "sha256": "6b1ffe1689b1900d99d0e844336f01519de105a807cdb162dc45fc78ae19093c",
       "icon": {
         "path": "Contents/Resources/AppIcon.icns",
         "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
       }
     },
-    "receipt_sha256": "a7fcf2d96a96dcef1b8756ceda55de6873239b0dfb8400b730b60f686ef7cbff",
-    "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
+    "receipt_sha256": "b4f0c388ce6888f99706a866fdf95fb84cd7bf12beecfa768559de698dfa7905",
+    "source_sha256": "a052f18f5d4e6dcd620626f4c7f166d2ae5a68ba5113472b7aeb2fa6db1ee8e9",
     "version": "0.8.2",
     "build": "27",
     "built": false,
-    "reused": true,
+    "reused": false,
     "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
     "registered": true
   },
   "executed_command": "bash scripts/accept/privacy.sh",
-  "build_place": {
-    "mode": "worktree",
-    "commit": "snapshot:81b74dbfe2f7236b"
-  },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/privacy/20261225T031049505847+0800-zgy1y5zs",
-    "manifest_sha256": "e00811b4b5725494dc585ec22e3f7314fb3e504a7f3835b80b7685122e248969"
+    "path": "perf/acceptance/attempts/privacy/20261225T130630842011+0800-wuh40n9g",
+    "manifest_sha256": "076e3c49f41f51daf6563c08e4339b6b0a605bd06b592de32e935d71832d59bf"
   },
-  "run_id": "run-9bvgxbm1",
-  "evidence_file": "perf/acceptance/run-9bvgxbm1/privacy.json"
+  "run_id": "run-j4hmfa3p",
+  "evidence_file": "perf/acceptance/run-j4hmfa3p/privacy.json"
 }

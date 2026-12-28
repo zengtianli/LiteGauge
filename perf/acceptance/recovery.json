@@ -5,11 +5,11 @@
   "command": "bash scripts/accept/recovery.sh",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-25T03:10:49.448025+08:00",
-  "finished_at": "2026-12-25T03:10:50.144314+08:00",
-  "input_sha256": "6df6e5df42b588dbd8ff6b4251b0c439e1950ef8e32fde4e0a2ee8f32ab458a4",
-  "log": "perf/acceptance/run-uq35alb0/recovery.log",
-  "log_sha256": "3e2805705e9f0c674e0660166a03a859fdd460a156be7c333855cc271eeebb90",
+  "started_at": "2026-12-25T13:06:31.345855+08:00",
+  "finished_at": "2026-12-25T13:06:32.664255+08:00",
+  "input_sha256": "26f9de557a8fc2d246a997092aee3c99a530dfc79fd35aab5052ced96b5e99b3",
+  "log": "perf/acceptance/run-iqett04f/recovery.log",
+  "log_sha256": "da2a7c547fd62d7b5976506ad87315d2d389490f787c02c5160efe33ea40a6cf",
   "summary": "非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过",
   "detail": {
     "summary": "非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过",
@@ -31,21 +31,21 @@
   "acceptance_target": {
     "scope": "candidate",
     "installed": false,
-    "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
-    "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
+    "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/LiteGauge.app",
+    "receipt": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/accept/candidate-receipt.json",
     "artifact": {
       "bundle_id": "cyou.tianli.litegauge",
       "version": "0.8.2",
       "build": "27",
       "executable": "Contents/MacOS/LiteGauge",
-      "sha256": "2a19af0a2ca53885a21daf484a43c5755bc2728b26dce257c9c83c5058b9e95a",
+      "sha256": "72df9bbbd71c4f319e083c0d98ed397ec86ec604f4ff00fa385f3c2216b22bdc",
       "icon": {
         "path": "Contents/Resources/AppIcon.icns",
         "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
       }
     },
-    "receipt_sha256": "981c8dd4f783c2a7236e8676d1312ce2c81693f9705c759c6b4f47ac3b75eb3c",
-    "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
+    "receipt_sha256": "982e5b03faed7a7ed9577ea55d61feac36362ff19f643f1ab08561f47ac75e2b",
+    "source_sha256": "a052f18f5d4e6dcd620626f4c7f166d2ae5a68ba5113472b7aeb2fa6db1ee8e9",
     "version": "0.8.2",
     "build": "27",
     "built": false,
@@ -54,10 +54,14 @@
     "registered": true
   },
   "executed_command": "bash scripts/accept/recovery.sh",
-  "previous_observation": {
-    "path": "perf/acceptance/attempts/recovery/20261225T031049245544+0800-wy6phjyr",
-    "manifest_sha256": "08667570235f2bb919be8a5ac880a35e3171bb83b136930662ffd3a63d03105e"
+  "build_place": {
+    "mode": "worktree",
+    "commit": "snapshot:6eb6ad5609a6cb1b"
   },
-  "run_id": "run-uq35alb0",
-  "evidence_file": "perf/acceptance/run-uq35alb0/recovery.json"
+  "previous_observation": {
+    "path": "perf/acceptance/attempts/recovery/20261225T130631154548+0800-wpwnuj2c",
+    "manifest_sha256": "920aa7eabc2f9b1b8c3f170ab66cc1620f562033be969458bd68c6a8e3f340f2"
+  },
+  "run_id": "run-iqett04f",
+  "evidence_file": "perf/acceptance/run-iqett04f/recovery.json"
 }

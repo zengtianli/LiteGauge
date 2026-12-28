@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-25T03:11:05.438025+08:00",
-  "finished_at": "2026-12-25T03:11:05.943189+08:00",
-  "input_sha256": "8a53c78d0b5a680b8a0702865029c701bc7846e8dce0ea4d06ef6b7d9b719918",
-  "log": "perf/acceptance/run-jgyh95a2/localization.log",
+  "started_at": "2026-12-25T13:11:52.034068+08:00",
+  "finished_at": "2026-12-25T13:11:53.006339+08:00",
+  "input_sha256": "8c6c917176eb57377cfe3c1e85e841be3fde1756e42341a6647c5cd89c43dfbe",
+  "log": "perf/acceptance/run-2tqky4wu/localization.log",
   "log_sha256": "aa6dfb4ca11103e631ca2d6c564cfe4564a3323dfa8d967f00f8af06ec02b2f1",
   "summary": "英文与简体中文资源及当前输入截图齐全",
   "detail": {
@@ -251,7 +251,7 @@
           "zh-Hans/status-with-air.png"
         ]
       },
-      "input_sha256": "8a53c78d0b5a680b8a0702865029c701bc7846e8dce0ea4d06ef6b7d9b719918",
+      "input_sha256": "8c6c917176eb57377cfe3c1e85e841be3fde1756e42341a6647c5cd89c43dfbe",
       "current_binding": true,
       "current_receipts": [
         "en/receipt.json",
@@ -272,14 +272,14 @@
       "version": "0.8.2",
       "build": "27",
       "executable": "Contents/MacOS/LiteGauge",
-      "sha256": "2a19af0a2ca53885a21daf484a43c5755bc2728b26dce257c9c83c5058b9e95a",
+      "sha256": "4fd23974ed733f52b4239a634b7baba6733333dda7e96be0394197819f91f7a8",
       "icon": {
         "path": "Contents/Resources/AppIcon.icns",
         "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
       }
     },
-    "receipt_sha256": "981c8dd4f783c2a7236e8676d1312ce2c81693f9705c759c6b4f47ac3b75eb3c",
-    "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
+    "receipt_sha256": "dcbc260ca2531f0bdf86fca9922a05f8adb45786d59e4147828fa8670fa62ca4",
+    "source_sha256": "a052f18f5d4e6dcd620626f4c7f166d2ae5a68ba5113472b7aeb2fa6db1ee8e9",
     "version": "0.8.2",
     "build": "27",
     "built": false,
@@ -289,9 +289,9 @@
   },
   "executed_command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py",
   "previous_observation": {
-    "path": "perf/acceptance/attempts/localization/20261225T031105370381+0800-pk0kqnp2",
-    "manifest_sha256": "54915f137ca30dfa14da35ea42cabadad1f9efb3ea65447a29f96a82bd80401e"
+    "path": "perf/acceptance/attempts/localization/20261225T131151902601+0800-4oku9ml9",
+    "manifest_sha256": "e87f6505c5b1df4bf25d3583bb4c3102acf36cdde4a04768b504d36f43585307"
   },
-  "run_id": "run-jgyh95a2",
-  "evidence_file": "perf/acceptance/run-jgyh95a2/localization.json"
+  "run_id": "run-2tqky4wu",
+  "evidence_file": "perf/acceptance/run-2tqky4wu/localization.json"
 }

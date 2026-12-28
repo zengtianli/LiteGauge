@@ -25,11 +25,11 @@
       "result": "passed",
       "scope": "media",
       "method": "ui_automation",
-      "checked_at": "2026-12-25T02:18:49.751124+08:00",
-      "input_sha256": "d37dc454cc7befddaf1578957f0518e005e6fbf157cbabce5a84e94477ff5084",
-      "evidence": "perf/acceptance/run-2uj9xf77/media_playback.json",
-      "evidence_sha256": "f79389935de5d0b7f6a2b7223db4e6e089bf607c132f8c3d315ca77a103cecbf",
-      "detail": "builtin:media_playback：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/media_playback.py → 1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.1/24s）"
+      "checked_at": "2026-12-25T13:06:37.829698+08:00",
+      "input_sha256": "0a75d0590f5db7a868bd34fd5a7a57565457c37e5ed1bc4432aefaa9540e888b",
+      "evidence": "perf/acceptance/run-pfpwxbdo/media_playback.json",
+      "evidence_sha256": "b05be703be6f09993d11d3dbcccccbdc8feb6eec736731e25014b0b8a89ffef0",
+      "detail": "builtin:media_playback：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/media_playback.py → 1 个本地视频 ffprobe/ffmpeg 全量解码通过（docs/media/demo.mp4 24.0s h264）；推广页 1 个视频在无界面浏览器中实际播放（1.0/24s）"
     },
     "installed_icon": {
       "result": "passed",
@@ -80,29 +80,29 @@
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-12-25T03:10:50.144314+08:00",
-      "input_sha256": "6df6e5df42b588dbd8ff6b4251b0c439e1950ef8e32fde4e0a2ee8f32ab458a4",
-      "evidence": "perf/acceptance/run-uq35alb0/recovery.json",
-      "evidence_sha256": "1f600b445ba8ebd2376a59b739eea9cf43036135609d75674e5f268f842a15d7",
+      "checked_at": "2026-12-25T13:06:32.664255+08:00",
+      "input_sha256": "26f9de557a8fc2d246a997092aee3c99a530dfc79fd35aab5052ced96b5e99b3",
+      "evidence": "perf/acceptance/run-iqett04f/recovery.json",
+      "evidence_sha256": "87cbccdd789c7abb8a5fce9b0a45b388db8ef91e10f14ebfe8bac9eb48c199d3",
       "detail": "sop.accept：bash scripts/accept/recovery.sh → 非法参数退出 2、重复实例自行退出、暂停/唤醒/基线测试通过",
       "acceptance_target": {
         "scope": "candidate",
         "installed": false,
-        "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
-        "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
+        "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/LiteGauge.app",
+        "receipt": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/accept/candidate-receipt.json",
         "artifact": {
           "bundle_id": "cyou.tianli.litegauge",
           "version": "0.8.2",
           "build": "27",
           "executable": "Contents/MacOS/LiteGauge",
-          "sha256": "2a19af0a2ca53885a21daf484a43c5755bc2728b26dce257c9c83c5058b9e95a",
+          "sha256": "72df9bbbd71c4f319e083c0d98ed397ec86ec604f4ff00fa385f3c2216b22bdc",
           "icon": {
             "path": "Contents/Resources/AppIcon.icns",
             "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
           }
         },
-        "receipt_sha256": "981c8dd4f783c2a7236e8676d1312ce2c81693f9705c759c6b4f47ac3b75eb3c",
-        "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
+        "receipt_sha256": "982e5b03faed7a7ed9577ea55d61feac36362ff19f643f1ab08561f47ac75e2b",
+        "source_sha256": "a052f18f5d4e6dcd620626f4c7f166d2ae5a68ba5113472b7aeb2fa6db1ee8e9",
         "version": "0.8.2",
         "build": "27",
         "built": false,
@@ -115,56 +115,11 @@
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-12-25T03:10:50.387406+08:00",
-      "input_sha256": "6df6e5df42b588dbd8ff6b4251b0c439e1950ef8e32fde4e0a2ee8f32ab458a4",
-      "evidence": "perf/acceptance/run-9bvgxbm1/privacy.json",
-      "evidence_sha256": "94c870cb42eb318d92d609389a7bb886102b9f9d1ba66d73cd550edf19f4d026",
+      "checked_at": "2026-12-25T13:06:32.525766+08:00",
+      "input_sha256": "26f9de557a8fc2d246a997092aee3c99a530dfc79fd35aab5052ced96b5e99b3",
+      "evidence": "perf/acceptance/run-j4hmfa3p/privacy.json",
+      "evidence_sha256": "6400b61ee96c5f8bd50a016aa45b13bbdfba7342abe76ffaaf72b90f001d96de",
       "detail": "sop.accept：bash scripts/accept/privacy.sh → 隐私边界 7/7 项通过（运行实例无网络套接字）",
-      "acceptance_target": {
-        "scope": "candidate",
-        "installed": false,
-        "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-2/build/LiteGauge.app",
-        "receipt": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-2/build/accept/candidate-receipt.json",
-        "artifact": {
-          "bundle_id": "cyou.tianli.litegauge",
-          "version": "0.8.2",
-          "build": "27",
-          "executable": "Contents/MacOS/LiteGauge",
-          "sha256": "260f4e4e0ce84cbdb62fb4cd60c9d3e44d5261febe1e35cd72d4b67919f3e6d6",
-          "icon": {
-            "path": "Contents/Resources/AppIcon.icns",
-            "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
-          }
-        },
-        "receipt_sha256": "a7fcf2d96a96dcef1b8756ceda55de6873239b0dfb8400b730b60f686ef7cbff",
-        "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
-        "version": "0.8.2",
-        "build": "27",
-        "built": false,
-        "reused": true,
-        "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
-        "registered": true
-      }
-    },
-    "icon_review": {
-      "result": "passed",
-      "scope": "icon",
-      "method": "ui_automation",
-      "checked_at": "2026-10-09T17:40:28.439186+08:00",
-      "input_sha256": "86e77dbb32d5e4400568b038b5225c4932001114980da632936c9d898e779850",
-      "evidence": "perf/acceptance/run-y7z5ehxv/icon_review.json",
-      "evidence_sha256": "c54f079cd28a8eb540c43d4e7ec0c1ed5916bfba4103116a0cd09812df581917",
-      "detail": "builtin:icon_review：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/icon_review.py → 机器审阅：尺寸齐全、非空白（16–1024 px 共 10 个表示，浅色/深色底拼图已存）"
-    },
-    "native_ui": {
-      "result": "passed",
-      "scope": "ui",
-      "method": "ui_automation",
-      "checked_at": "2026-12-25T10:14:50.737710+08:00",
-      "input_sha256": "58799851371c6abc4398801489e5d10178e78985e2d0952826abd9c31116c9bb",
-      "evidence": "perf/acceptance/run-vhye41ph/native_ui.json",
-      "evidence_sha256": "031e72bbae53ac6e03c50c84b6c2cd590d5b4903fce3b9d849780992b05cf205",
-      "detail": "sop.accept：bash scripts/accept/native_ui.sh → 进程内离屏界面自检 240/240 项通过（当前源码构建，可执行 6b1ffe1689b1）",
       "acceptance_target": {
         "scope": "candidate",
         "installed": false,
@@ -191,24 +146,69 @@
         "registered": true
       }
     },
+    "icon_review": {
+      "result": "passed",
+      "scope": "icon",
+      "method": "ui_automation",
+      "checked_at": "2026-10-09T17:40:28.439186+08:00",
+      "input_sha256": "86e77dbb32d5e4400568b038b5225c4932001114980da632936c9d898e779850",
+      "evidence": "perf/acceptance/run-y7z5ehxv/icon_review.json",
+      "evidence_sha256": "c54f079cd28a8eb540c43d4e7ec0c1ed5916bfba4103116a0cd09812df581917",
+      "detail": "builtin:icon_review：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/icon_review.py → 机器审阅：尺寸齐全、非空白（16–1024 px 共 10 个表示，浅色/深色底拼图已存）"
+    },
+    "native_ui": {
+      "result": "passed",
+      "scope": "ui",
+      "method": "ui_automation",
+      "checked_at": "2026-12-25T13:31:51.673175+08:00",
+      "input_sha256": "92820e3917c8ae7d349a3ba922a07bebeb49f1fdb921be121da18502bcb45e65",
+      "evidence": "perf/acceptance/run-h6cts2i2/native_ui.json",
+      "evidence_sha256": "189820ab66f91c6401e767893c5e82dd393b5ce839fc32525d175c717b839055",
+      "detail": "sop.accept：bash scripts/accept/native_ui.sh → 进程内离屏界面自检 240/240 项通过（当前源码构建，可执行 4fd23974ed73）",
+      "acceptance_target": {
+        "scope": "candidate",
+        "installed": false,
+        "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+        "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
+        "artifact": {
+          "bundle_id": "cyou.tianli.litegauge",
+          "version": "0.8.2",
+          "build": "27",
+          "executable": "Contents/MacOS/LiteGauge",
+          "sha256": "4fd23974ed733f52b4239a634b7baba6733333dda7e96be0394197819f91f7a8",
+          "icon": {
+            "path": "Contents/Resources/AppIcon.icns",
+            "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
+          }
+        },
+        "receipt_sha256": "dcbc260ca2531f0bdf86fca9922a05f8adb45786d59e4147828fa8670fa62ca4",
+        "source_sha256": "a052f18f5d4e6dcd620626f4c7f166d2ae5a68ba5113472b7aeb2fa6db1ee8e9",
+        "version": "0.8.2",
+        "build": "27",
+        "built": false,
+        "reused": false,
+        "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
+        "registered": true
+      }
+    },
     "cli_entry": {
       "result": "passed",
       "scope": "cli_entry",
       "method": "real_product",
-      "checked_at": "2026-12-25T09:54:19.368444+08:00",
-      "input_sha256": "99ecf27cf5daa4f74ea9bc721de7bac85092bd840a9e91101e59f97c08e89ee4",
-      "evidence": "perf/acceptance/run-or7dll_8/cli_entry.json",
-      "evidence_sha256": "fa253895b4e8d700ad8fff37dc9b3cfd2817196b837808961b552e324ad1d56b",
+      "checked_at": "2026-12-25T13:16:32.378327+08:00",
+      "input_sha256": "a589a111fa0bda6295ea5e076e529c45f5b4a41b3c1ff812ff551af34a7478af",
+      "evidence": "perf/acceptance/run-ecd4nwh8/cli_entry.json",
+      "evidence_sha256": "2de3a16142fd5ad3c4627f1c3e5a2798c7d7e0e9df84734d657196ea984a3238",
       "detail": "builtin:cli_entry：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py → 命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）"
     },
     "agent_cli": {
       "result": "passed",
       "scope": "agent_cli",
       "method": "real_product",
-      "checked_at": "2026-12-25T09:54:19.417887+08:00",
-      "input_sha256": "1c006d60a8e3af508ac573f3003ae85c6b9b35be798f2a0d238c52fbfcbee474",
-      "evidence": "perf/acceptance/run-7uoafogd/agent_cli.json",
-      "evidence_sha256": "bbd78cee14cef4fefb90760dd9595e611bb4204401327e03fb1a277847ec5db3",
+      "checked_at": "2026-12-25T13:16:32.391321+08:00",
+      "input_sha256": "2d92f389e9f0279a3f263ece09c0863063a4a57029aa41628c4ff83be50c2468",
+      "evidence": "perf/acceptance/run-g0vv0z8s/agent_cli.json",
+      "evidence_sha256": "8df76b3f72d5095d1063198624a047e080800fb520abccb69ea096804237dd07",
       "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 53 项：命令 48 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status"
     },
     "product_basics": {
@@ -250,20 +250,20 @@
       "result": "passed",
       "scope": "hot_update",
       "method": "real_product",
-      "checked_at": "2026-12-25T03:10:55.297865+08:00",
-      "input_sha256": "4a725a08f46e1611e1b328b90a3742db1869964b43f14c65106b0a1f4f22e403",
-      "evidence": "perf/acceptance/run-8qc8vglu/hot_update.json",
-      "evidence_sha256": "66214be06b38bd8e5c538d8a3dedcd805f56a86c2501d338d441dd359c1657d8",
+      "checked_at": "2026-12-25T13:06:36.547182+08:00",
+      "input_sha256": "a32322ecb45441e625ad131dc3427c017bd68ac23273ba1cccc031fc3111ed1c",
+      "evidence": "perf/acceptance/run-pkflpae5/hot_update.json",
+      "evidence_sha256": "654fac647936713387b68534fa09bf9e1b05a91cfbfc1f00c313bbdc93d8c62f",
       "detail": "sop.accept：~/Dev/.venv/bin/python scripts/accept/hot_update.py → 热更新三项通过：{\"override\": true, \"malformed_fallback\": true, \"legacy_client\": true}"
     },
     "localization": {
       "result": "passed",
       "scope": "localization",
       "method": "real_product",
-      "checked_at": "2026-12-25T03:11:05.943189+08:00",
-      "input_sha256": "8a53c78d0b5a680b8a0702865029c701bc7846e8dce0ea4d06ef6b7d9b719918",
-      "evidence": "perf/acceptance/run-jgyh95a2/localization.json",
-      "evidence_sha256": "47e552609442573dd71266fa11f4d4513b12e62d186a0c623113de4a2ba8a303",
+      "checked_at": "2026-12-25T13:11:53.006339+08:00",
+      "input_sha256": "8c6c917176eb57377cfe3c1e85e841be3fde1756e42341a6647c5cd89c43dfbe",
+      "evidence": "perf/acceptance/run-2tqky4wu/localization.json",
+      "evidence_sha256": "77822df388350aced9232472bc54b39be37d026ebe245a3d5ea2c0f3a67a0cbd",
       "detail": "builtin:localization：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/localization.py → 英文与简体中文资源及当前输入截图齐全",
       "acceptance_target": {
         "scope": "candidate",
@@ -275,14 +275,14 @@
           "version": "0.8.2",
           "build": "27",
           "executable": "Contents/MacOS/LiteGauge",
-          "sha256": "2a19af0a2ca53885a21daf484a43c5755bc2728b26dce257c9c83c5058b9e95a",
+          "sha256": "4fd23974ed733f52b4239a634b7baba6733333dda7e96be0394197819f91f7a8",
           "icon": {
             "path": "Contents/Resources/AppIcon.icns",
             "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
           }
         },
-        "receipt_sha256": "981c8dd4f783c2a7236e8676d1312ce2c81693f9705c759c6b4f47ac3b75eb3c",
-        "source_sha256": "5188ddb758e321304535ef18bc8bea4c72dccefa0a7d0a82eb8866da5528c003",
+        "receipt_sha256": "dcbc260ca2531f0bdf86fca9922a05f8adb45786d59e4147828fa8670fa62ca4",
+        "source_sha256": "a052f18f5d4e6dcd620626f4c7f166d2ae5a68ba5113472b7aeb2fa6db1ee8e9",
         "version": "0.8.2",
         "build": "27",
         "built": false,
@@ -327,5 +327,5 @@
       }
     }
   },
-  "updated_at": "2026-12-25T10:21:49.863499+08:00"
+  "updated_at": "2026-12-25T13:31:51.741934+08:00"
 }
