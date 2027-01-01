@@ -535,6 +535,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     @objc private func togglePanel() {
         if popover.isShown { popover.performClose(nil); return }
         guard let button = statusItem.button else { return }
+        // A mouse click on the item does not activate the app; while the guide is still waiting to be seen, this one does, so it comes up.
+        if AppGuide.due, !AppGuide.offscreen { NSApp.activate(ignoringOtherApps: true) }
         menuWillOpen(menu)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         summary.window?.makeFirstResponder(summary.buttons[String(localized: "立即刷新")])
