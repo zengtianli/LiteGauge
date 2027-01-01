@@ -52,6 +52,7 @@
 - 主窗口是新的正门：程序坞图标、⌘Tab、菜单栏图标都进它。菜单栏弹层缩到几个读数加“打开轻仪”。
 - 删掉：`SlimUI.swift` 的窗口、面板「精简…」按钮、断电诊断（`PowerEventsUI.swift`、面板“供电与断电”块、菜单项、`power status`、断电记录采集 `PowerEvents.swift`）。`PowerInput.swift` 管菜单栏电压，留着。
 - 改：`Sources/SessionSummaryUI.swift` 里 `SessionNavigation.url` 现在是 `cadence://sessions`，换成 `tally://open`，文案和命令 `sessions open`、自检一起改。
+- 首次引导（2027-01-02 加的，第一次打开自己弹）在 `Sources/FirstRun.swift`：三张卡现在指菜单栏面板、资源建议、设置；主窗口做好后换成新的页，自检里的张数跟着改。没放「精简」和断电诊断。
 - 共享模块先查再写：`BatchList.swift`（勾选、批量、撤销）、`QuickPreview`、`SplitPane.swift`。新源码文件要加进 `build.sh` 两处和 `scripts/capture-media.sh`。
 - 命令 `litegauge slim` 是否改名跟着新页名走；改了同步 `project.yaml`、帮助、`Tests/main.swift`。
 - 主图进 `Resources/` 前抠掉白底、压小（六张原图共约 2.2 MB），这款一直守着小体积。

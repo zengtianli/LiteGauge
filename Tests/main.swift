@@ -605,6 +605,9 @@ check(parsed(["config", "status", "--json"]) == .lifecycle(arguments: ["config",
 check(parsed(["config", "import", "x.json", "--yes", "--help"]) == .help && parsed(["config", "sync", "on", "--yes", "-h"]) == .help
       && parsed(["update", "install", "--yes", "--help"]) == .help && parsed(["update", "install", "--yes", "-h"]) == .help,
       "help never imports a configuration, flips the sync switch or replaces the app")
+// The first-run guide: the shared guide command parses its own words too.
+check(parsed(["guide"]) == .guide(arguments: ["guide"]) && parsed(["guide", "reset", "--json"]) == .guide(arguments: ["guide", "reset", "--json"])
+      && parsed(["guide", "reset", "--help"]) == .help && CLI.helpText.contains("litegauge guide status"), "guide goes to the shared guide command whole")
 check(parsed(["--lifecycle-self-test"]) == .lifecycleSelfTest(dir: nil) && parsed(["--lifecycle-self-test", "out"]) == .lifecycleSelfTest(dir: "out")
       && rejected(["--lifecycle-self-test", "a", "b"]), "the lifecycle self-test takes at most one directory")
 let spliced = CLI.help(CLI.LifecycleHelp(read: "  config status   READ-LINE\n  update check   UPDATE-LINE", write: "  config sync on|off --yes   WRITE-LINE\n  update install --yes   INSTALL-LINE"))

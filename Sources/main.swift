@@ -104,9 +104,9 @@ if let mode = cliArguments.first, ["--ui-self-test", "--snapshot", "--lifecycle-
     let argv = ([exe] + Array(CommandLine.arguments.dropFirst()) + ["-AppleLanguages", "(zh-Hans)"]).map { strdup($0) } + [nil]
     execv(Bundle.main.executablePath ?? exe, argv)
 }
-/// 精简 keeps its last scan for the window, in the app's own language. Through the ~/.local/bin link the system does not know
+/// 精简 keeps its last scan for the window, in the app's own language; the guide's "seen" is the app's own preference. Through the ~/.local/bin link the system does not know
 /// which app this is, nor its language setting, so the command starts again from the real path.
-if cliArguments.first == "slim", let linked = Bundle.main.executablePath, let real = resolved(Bundle.main.executableURL), real != linked, hostBundleURL != nil {
+if ["slim", "guide"].contains(cliArguments.first), let linked = Bundle.main.executablePath, let real = resolved(Bundle.main.executableURL), real != linked, hostBundleURL != nil {
     execv(real, ([real] + Array(CommandLine.arguments.dropFirst())).map { strdup($0) } + [nil])
 }
 switch CLI.parse(cliArguments, invokedAs: CommandLine.arguments.first ?? "") {
@@ -463,6 +463,9 @@ case .appQuit(let json, let dryRun, let pid):
 case .lifecycle(let arguments):
     // config … | update check: the shared command layer, built from the same factory as the settings window.
     exit(ProductLifecycle.run(arguments))
+case .guide(let arguments):
+    AppGuide.content = FirstRun.guide
+    exit(AppGuide.run(arguments, command: "litegauge"))
 case .snapshot(let path):
     NSApplication.shared.setActivationPolicy(.prohibited)
     try renderSnapshot(to: path)

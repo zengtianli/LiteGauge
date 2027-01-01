@@ -396,6 +396,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             // ⌃⌥L opens or closes the panel from anywhere (本人 2026-12-13：“加一个菜单栏打开的快捷键，我不用鼠标过去点击”).
             // The shared row in Settings records another chord or clears it.
             MenuBarHotKey.install(default: "⌃⌥L", defaults: ProductLifecycle.defaults()) { [weak self] in self?.togglePanelFromKeyboard() }
+            // No window of its own: a background launch (login, after an install) waits until LiteGauge is brought to the front.
+            AppGuide.content = FirstRun.guide
+            AppGuide.showOnFirstLaunch(over: nil)
         }
         requestSample(forceDisk: true)
         startTimer()
@@ -525,6 +528,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
 
     /// Snapshot and capture use this same full content without launching or showing any UI.
     func preparePanelForSnapshot() -> GaugePanelView { buildMenu(); summary.updateSessions(); return summary }
+
+    /// The guide's card: the panel is open afterwards, whatever it was before.
+    func openPanel() { if !popover.isShown { togglePanelFromKeyboard() } }
 
     @objc private func togglePanel() {
         if popover.isShown { popover.performClose(nil); return }
@@ -706,7 +712,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     }
 
     @objc private func refreshNow() { lastImageAt = 0; requestSample(forceDisk: true) }
-    @objc private func openDiagnosis() {
+    @objc func openDiagnosis() {
         popover.performClose(nil)
         if diagnosticWindow == nil {
             let controller = DiagnosticWindowController()
@@ -723,7 +729,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             careStatusItem?.title = text; summary.setCare(text: text, enabled: autoItem?.state == .on)
         }
     }
-    @objc private func openSettings() { popover.performClose(nil); AppLifecycleUI.openStandardSettings() }
+    @objc func openSettings() { popover.performClose(nil); AppLifecycleUI.openStandardSettings() }
     @objc private func checkUpdates() {
         popover.performClose(nil); AppLifecycleUI.shared.checkForUpdates()
         queue.async { [weak self] in self?.lastDataRefresh = Date(); HotData.refresh() }
@@ -1429,6 +1435,11 @@ extension AppDelegate {
         checks["gestures.table_other_keys_pass"] = spaces == 1
         for (k, v) in QuickPreview.selfTest() { checks["preview." + k] = v }
         for (k, v) in PageFind.selfTest() { checks["find." + k] = v }
+        // The first-run guide: drawn and reached from the Help menu off screen; every card does something, no permission is asked for.
+        AppGuide.content = FirstRun.guide; AppGuide.offscreen = true
+        for (k, v) in MainActor.assumeIsolated({ AppGuide.selfTest() }) { checks[k] = v }
+        checks["guide_every_card_acts"] = FirstRun.guide.steps.count == 3 && FirstRun.guide.steps.allSatisfy { $0.action != nil }
+        checks["guide_needs_no_permission"] = FirstRun.guide.permissions.isEmpty
         let found = diagnosticView.findMatches(diagnosticView.rows.first?.name ?? "—")
         checks["find.diagnosis_rows"] = !found.isEmpty
         checks["dock.policy"] = DockPresence.policy(dockOn: true, windowOpen: false) == .regular

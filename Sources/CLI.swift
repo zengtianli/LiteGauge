@@ -34,6 +34,7 @@ enum CLICommand: Equatable {
     case watch(WatchOptions)
     case appStatus(json: Bool)
     case appQuit(json: Bool, dryRun: Bool, pid: Int32?)
+    case guide(arguments: [String])   // guide status | reset | seen | picture: the shared first-run guide (AppGuide) parses the rest
     case lifecycle(arguments: [String])   // config … | update check|install: the shared「配置与更新」command layer parses the rest
     case gui(benchmark: String?)     // no arguments via the bundle executable, --background, --benchmark <file>
     case snapshot(path: String)
@@ -98,6 +99,9 @@ enum CLI {
           只记决定，不动东西。later 第二天会再出现；do、skip 用在自家 App 那一页。
       litegauge slim restore (--dry-run | --yes) [--json]
           把上一次 slim act 移进废纸篓的放回原处。
+      litegauge guide status | guide reset | guide seen | guide picture --out <png> [--json]
+          第一次打开时自己弹出的引导（帮助菜单 → 首次引导随时能再看）：看过没有、下次打开再弹、记成看过、画成图（不上屏）。
+          改完用 litegauge guide status 读回。
       litegauge diagnose [--sort memory|cpu] [--limit 1..50|all] [--json]
           按需扫描并合并应用进程；all 返回全部可读取分组。报告覆盖范围；CPU 的 100% 表示一个核心。
       litegauge care plan|status [--json]
@@ -167,13 +171,13 @@ enum CLI {
       --background            启动菜单栏 App（Chapter 实测使用）。
 
     读命令（只读，不写任何文件或状态）：
-      litegauge status | resources status | data status | shortcuts status | link status | menubar status | watch | diagnose | care plan | care status | care budget status | care protect list | app status | sessions status | --version
+      litegauge status | guide status | resources status | data status | shortcuts status | link status | menubar status | watch | diagnose | care plan | care status | care budget status | care protect list | app status | sessions status | --version
       预览同样只读：care reclaim --dry-run、care run --dry-run、process quit|restart --dry-run、app quit --dry-run、sessions open --dry-run。
       打开窗口：sessions open 请求 Cadence 打开 AI 会话页，只在用户主动调用时执行，不采集会话。
       配置与更新（litegauge 之后接下面的子命令）：
     \(lifecycle.read)
     写命令（与菜单、设置窗口改的是同一份设置；改完用 care status 读回）：
-      litegauge data refresh、shortcuts on|off|bind、care reopen、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|mini|power|dock on|off
+      litegauge data refresh、guide reset|seen、guide picture（只写指定的图）、shortcuts on|off|bind、care reopen、care budget set|idle|on|off|close-apps|keep-apps、care protect add|remove|reset、care enable|disable、care browsers、link on|off、menubar clock|air|mini|power|dock on|off
       配置与更新（改完用 litegauge config status、update check 读回）：
     \(lifecycle.write)
     有真实后果的写命令（必须显式 --yes，缺了按参数错误退出 2）：
@@ -387,6 +391,8 @@ enum CLI {
             default:
                 return fail("未知的 app 子命令：\(action)（可用 status、quit）")
             }
+        case "guide":
+            return .success(.guide(arguments: args))
         case "config", "update":
             // The shared「配置与更新」command layer parses and answers these itself, usage errors included.
             return .success(.lifecycle(arguments: args))

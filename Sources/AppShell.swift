@@ -42,6 +42,10 @@ enum MainMenu {
         window.addItem(.separator())
         window.addItem(withTitle: String(localized: "前置全部窗口"), action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
         root.addItem(submenu: window)
+        let help = NSMenu(title: LifecycleText.pick("Help", "帮助"))
+        for item in AppGuide.helpMenuItems() { help.addItem(item) }
+        root.addItem(submenu: help)
+        NSApp.helpMenu = help
         NSApp.mainMenu = root
         NSApp.windowsMenu = window
     }

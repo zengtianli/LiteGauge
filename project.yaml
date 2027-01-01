@@ -69,6 +69,9 @@ sop:
       updates:
         entry: 应用菜单与菜单栏「检查更新…」、设置窗口「升级到新版…」；本人两台读 iCloud 私有发行渠道 private，没有该渠道的 Mac 读公开 GitHub Releases
         readback: litegauge update check --json
+  guide:
+    entry: 第一次打开自己弹出；帮助菜单 → 首次引导
+    readback: litegauge guide status --json
   shareable:
     data:
       not_applicable: 没有资料目录：读数现采现显，本机只存策略与处理结果（~/Library/Application Support/LiteGauge，第一次用是默认值，自动处理全关）；保护名单可在设置里导出、导入
@@ -78,8 +81,6 @@ sop:
     updates: 没有作者 iCloud 私有渠道的 Mac 读公开 GitHub Releases zengtianli/LiteGauge（ProductLifecycle.releaseSource，0.8.2 之后的版本起；已发布的 0.8.2 及更早仍只读私有渠道，别人要手动换一次）；作者两台照旧读私有渠道
     import: 设置「从别的 Mac 带来」选择或拖入：导出的配置 JSON、文件夹、Finder 套壳 ZIP、Windows GBK 文件名 ZIP、RAR、7z，以及散装的 care-policy.json 与逐行写 bundle id 的文本；确认框列出认成什么、会导入和不导入的。命令 litegauge config import <路径> --dry-run --json 可预览、--yes 应用；逐种形态在 clean_env 里导一遍，拖入与取消在 --lifecycle-self-test 离屏验
     clean_env: python3 ~/Dev/tools/dev/lib/tools/macapp/clean_env.py scripts/accept/clean_env.py（共享原生模式：候选包 build/LiteGauge.app 拷进临时目录，空家目录、系统 PATH、沙箱挡本人家目录与偏好；第一次打开的读数与默认值、六种形态逐种导入并读回、别的 App 的文件被拒、读公开 GitHub 更新源、断网给原因；记录 build/clean-env/report.json）
-    guide:
-      not_applicable: 打开即用的小工具：菜单栏直接显示读数，点开就是详情面板，README 有中英图文说明；本人 2026-11-18 选小工具不加首次引导
   # 有可选中的行：资源建议窗口的「可以关 / 你加的保护」（共享 BatchList）和下面的进程表。
   gestures:
     handoff: handoffs/apple-gestures-20261225.md
@@ -182,6 +183,8 @@ sop:
       human: 只是打开设置窗口（菜单 ⌘, 与诊断窗口里的按钮）；窗口里的项各有命令（care status、care budget、care protect、care enable、config、update check、update install）
     - name: 检查更新…（菜单与设置窗口）
       command: litegauge update check
+    - name: 首次引导（第一次打开自己弹出；帮助菜单）
+      command: litegauge guide status
     - name: 退出轻仪（⌘Q）
       command: litegauge app quit
     - name: 菜单栏实例是否在运行、已装版本

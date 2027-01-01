@@ -23,7 +23,7 @@ COMPILER=(xcrun swiftc -j "$BUILD_JOBS" -num-threads "$BUILD_JOBS" -swift-versio
 build/tests
 if [ "${1:-}" = '--test-only' ]; then exit 0; fi
 LIFECYCLE_VENDOR="${APP_LIFECYCLE_VENDOR:-$HOME/Dev/tools/dev/lib/tools/macapp/swift-shared/vendor-lifecycle.py}"
-if [ -f "$LIFECYCLE_VENDOR" ]; then python3 "$LIFECYCLE_VENDOR" --platform mac --target-source-dir "$PWD/Sources"; fi
+if [ -f "$LIFECYCLE_VENDOR" ]; then python3 "$LIFECYCLE_VENDOR" --platform mac --target-source-dir "$PWD/Sources" --guide; fi
 APP=build/LiteGauge.app
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
@@ -32,7 +32,7 @@ if [ -f icon/AppIcon.icns ]; then cp icon/AppIcon.icns "$APP/Contents/Resources/
 cp Resources/*.json "$APP/Contents/Resources/"
 # MacKit's keyboard catalog links keys.d/litegauge.json to the installed copy of this file (scripts/install.sh).
 cp keys.json "$APP/Contents/Resources/keys.json"
-"${COMPILER[@]}" -Xlinker -dead_strip Sources/Metrics.swift Sources/PowerInput.swift Sources/PowerEvents.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/Slim.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/PowerEventsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/ProductBasics.swift Sources/ProductBasicsSelfTest.swift Sources/AppShortcuts.swift Sources/SettingsImport.swift Sources/LaneSignal.swift Sources/DiagnosisList.swift Sources/SlimUI.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift Sources/main.swift -o "$APP/Contents/MacOS/LiteGauge"
+"${COMPILER[@]}" -Xlinker -dead_strip Sources/Metrics.swift Sources/PowerInput.swift Sources/PowerEvents.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/Slim.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/PowerEventsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/ProductBasics.swift Sources/ProductBasicsSelfTest.swift Sources/AppShortcuts.swift Sources/SettingsImport.swift Sources/LaneSignal.swift Sources/DiagnosisList.swift Sources/SlimUI.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift Sources/AppGuide.swift Sources/FirstRun.swift Sources/main.swift -o "$APP/Contents/MacOS/LiteGauge"
 # String Catalog (en development language, zh-Hans): swiftc has no resource phase, so compile it into en.lproj / zh-Hans.lproj.
 for CATALOG in Resources/*.xcstrings; do xcrun xcstringstool compile "$CATALOG" --output-directory "$APP/Contents/Resources"; done
 # 中英双名「LiteGauge · 轻仪」：Spotlight、访达搜中文、搜英文都出来（本人 2026-11-24）。
