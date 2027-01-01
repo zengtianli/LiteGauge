@@ -91,7 +91,8 @@ final class GaugePanelView: NSVisualEffectView {
         label(ConnectionWords.load()["header"] ?? String(localized: "两机连接"), frame: NSRect(x: 20, y: 413, width: 270, height: 20), size: 12, weight: .semibold)
         linkSwitch.setAccessibilityLabel(String(localized: "两机速度监测")); addSubview(linkSwitch); addSubview(links)
         separator(573)
-        action(String(localized: "资源建议与自动处理…"), y: 586)
+        action(String(localized: "资源建议与自动处理…"), y: 586, frame: NSRect(x: 16, y: 586, width: 210, height: 24))
+        action(SlimText.pick("Slim Down…", "精简…"), y: 586, frame: NSRect(x: 244, y: 586, width: 100, height: 24))
         label(String(localized: "内存超预算时自动处理"), frame: NSRect(x: 20, y: 621, width: 270, height: 20), size: 12)
         budgetSwitch.setAccessibilityLabel(String(localized: "内存超预算时自动处理"))
         addSubview(budgetSwitch)
@@ -200,7 +201,7 @@ final class GaugePanelView: NSVisualEffectView {
         rebuildKeyLoop()
     }
     var keyControls: [NSView] {
-        let controls: [NSView?] = [buttons[String(localized: "立即刷新")], sessions.button, clockSwitch, airSwitch, miniSwitch, buttons[String(localized: "断电诊断…")], linkSwitch, buttons[String(localized: "资源建议与自动处理…")], budgetSwitch,
+        let controls: [NSView?] = [buttons[String(localized: "立即刷新")], sessions.button, clockSwitch, airSwitch, miniSwitch, buttons[String(localized: "断电诊断…")], linkSwitch, buttons[String(localized: "资源建议与自动处理…")], buttons[SlimText.pick("Slim Down…", "精简…")], budgetSwitch,
          buttons[String(localized: "打开活动监视器…")], buttons[String(localized: "设置…")], buttons[String(localized: "检查更新…")], buttons[String(localized: "刷新")], buttons[String(localized: "退出轻仪")]]
         return controls.compactMap { $0 }
     }

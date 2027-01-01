@@ -5,13 +5,15 @@ import AppKit
 /// the app menu after 关于; this builds everything around them. Actions with a nil target go down the responder chain,
 /// so 拷贝 / 全选 / 关闭 act on whatever window is in front.
 enum MainMenu {
-    static func install(quit: Selector, diagnose: Selector, target: AnyObject) {
+    static func install(quit: Selector, diagnose: Selector, slim: Selector, target: AnyObject) {
         let root = NSMenu()
         let appMenu = NSMenu(title: String(localized: "轻仪"))
         appMenu.addItem(withTitle: String(localized: "关于轻仪"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
         let diagnoseItem = NSMenuItem(title: String(localized: "资源建议与自动处理…"), action: diagnose, keyEquivalent: "")
         diagnoseItem.target = target; appMenu.addItem(diagnoseItem)
+        let slimItem = NSMenuItem(title: SlimText.pick("Slim Down…", "精简…"), action: slim, keyEquivalent: "")
+        slimItem.target = target; appMenu.addItem(slimItem)
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: String(localized: "隐藏轻仪"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let others = appMenu.addItem(withTitle: String(localized: "隐藏其他"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")

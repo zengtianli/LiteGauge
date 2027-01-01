@@ -328,6 +328,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     /// The last minute of DC input, kept on disk for after a power cut. Touched on the sampler queue only.
     private var blackBox: PowerBlackBox?
     private var powerWindow: PowerDiagnosisWindowController?
+    private var slimWindow: SlimWindowController?
 
     /// `-lane_quiet YES` (LaneSignal.swift): the cold start of a hidden copy is being timed. The sampler, menu, status
     /// picture and panel are the real ones, drawn in memory. Everything that is the owner's stays out: the policy is the
@@ -347,7 +348,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         }
         if resident {
             // The main menu first: the shared layer inserts 设置… (⌘,) and 检查更新… into its app menu.
-            MainMenu.install(quit: #selector(quit), diagnose: #selector(openDiagnosis), target: self)
+            MainMenu.install(quit: #selector(quit), diagnose: #selector(openDiagnosis), slim: #selector(openSlim), target: self)
             // The settings window, the portable configuration and following `litegauge config …` (ProductLifecycle.swift).
             let side = ProductLifecycle.installApp(isHandling: { [weak self] in self?.isHandlingCare == true })
             careSettings = side.settings
@@ -416,6 +417,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         }
     }
 
+    /// 精简: what to uninstall, quit and clear.
+    @objc func openSlim() {
+        if popover.isShown { popover.performClose(nil) }
+        if slimWindow == nil {
+            let window = SlimWindowController()
+            window.closed = { DockPresence.shared.update() }
+            slimWindow = window
+        }
+        slimWindow?.present()
+        DockPresence.shared.update()
+    }
     @objc private func openPowerDiagnosis() {
         if popover.isShown { popover.performClose(nil) }
         if powerWindow == nil {
@@ -436,6 +448,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         menu.addItem(refresh)
         let diagnose = NSMenuItem(title: String(localized: "资源建议与自动处理…"), action: #selector(openDiagnosis), keyEquivalent: "")
         diagnose.target = self
+        let slim = NSMenuItem(title: SlimText.pick("Slim Down…", "精简…"), action: #selector(openSlim), keyEquivalent: "")
+        slim.target = self; menu.addItem(slim)
         menu.addItem(diagnose)
         let auto = NSMenuItem(title: String(localized: "内存超预算时自动处理"), action: #selector(toggleAutomatic), keyEquivalent: "")
         auto.target = self; autoItem = auto; menu.addItem(auto)
@@ -965,7 +979,7 @@ extension AppDelegate {
         checks["partial_keeps_known_without_false_total"] = summary.sessions.displayedText.contains(String(localized: "已核 5")) && summary.sessions.displayedText.contains("Mini")
             && summary.sessions.value.forHost("air").mainSessions == nil && summary.sessions.value.forHost("mini").mainSessions == 5
         checks["full_container_and_actions"] = summary.material == .popover && popover.contentSize == GaugePanelView.size
-            && summary.buttons.count == 7 + (GaugePanelView.showsPower ? 1 : 0) && summary.keyControls.count == 13 + (GaugePanelView.showsPower ? 1 : 0) && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
+            && summary.buttons.count == 8 + (GaugePanelView.showsPower ? 1 : 0) && summary.keyControls.count == 14 + (GaugePanelView.showsPower ? 1 : 0) && summary.subviews.allSatisfy { summary.bounds.contains($0.frame) }
         checks["primary_button_available_and_emphasized"] = summary.sessions.button.isEnabled == (SessionNavigation.availability() == nil) && summary.sessions.button.prominent
         func firstColumn() -> NSView? { summary.sessions.subviews.compactMap { $0 as? NSStackView }.first?.arrangedSubviews.first }
         let builtColumn = firstColumn()
@@ -1399,6 +1413,13 @@ extension AppDelegate {
         let listWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: true)
         for (k, v) in MainActor.assumeIsolated({ DiagnosisListModel.selfTest(window: listWindow) }) { checks[k] = v }
         for (k, v) in MainActor.assumeIsolated({ BatchSelection.selfTest() }) { checks[k] = v }
+        let slimHost = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: true)
+        for (k, v) in MainActor.assumeIsolated({ SlimModel.selfTest(window: slimHost) }) { checks[k] = v }
+        for (name, view) in MainActor.assumeIsolated({ SlimModel.pictures() }) {
+            let holder = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: true)
+            holder.contentView = view; view.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+            checks["slim.\(name)"] = png(view, name) > 1000
+        }
         // The process table's one key of its own: space previews; ⌘-space and Return are left alone.
         let keyTable = KeyTableView(); var spaces = 0
         keyTable.onSpace = { spaces += 1 }

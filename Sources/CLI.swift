@@ -23,6 +23,7 @@ enum CLICommand: Equatable {
     case menubar(item: String?, on: Bool, json: Bool)   // item nil = status
     case power(json: Bool)                              // power-cut history and diagnosis (PowerEvents.swift)
     case sessions(json: Bool, open: Bool, dryRun: Bool)
+    case slim(action: String, ids: [String], tab: String?, choice: String?, json: Bool, dryRun: Bool)   // scan | status | act | decide | restore
     case diagnose(json: Bool, sort: DiagnosticSort, limit: Int)
     case processAction(json: Bool, dryRun: Bool, action: String, pid: Int32, token: String)
     case care(operation: String, json: Bool, dryRun: Bool)
@@ -88,6 +89,15 @@ enum CLI {
           status 分别输出 Air 与 Mini 各自 AI 计数，不显示合计。只读 Cadence 派生摘要。
           每台独立过期；缺失、损坏、过期时该机数量为未知（JSON null），退出 1。
           open 请求已安装 Cadence 打开 AI 会话页；--dry-run 仅检查跳转入口，不打开窗口。
+      litegauge slim scan | slim status [--tab apps|own|now|disk] [--json]
+          精简：同一件事装了几个的 App、自家 App 的改写清单、开机以来谁最占处理器和内存、没人管的缓存。
+          scan 现扫一遍（含逐个量文件夹，约一两分钟）并存下结果；status 读上次的结果。与「精简」窗口同源。
+      litegauge slim act <id>... (--dry-run | --yes) [--json]
+          照这一行办：卸掉和移到废纸篓的能用 slim restore 放回；退出只发正常退出；清缓存、结束程序不能撤。
+      litegauge slim decide keep|later|do|skip|reset <id>... [--json]
+          只记决定，不动东西。later 第二天会再出现；do、skip 用在自家 App 那一页。
+      litegauge slim restore (--dry-run | --yes) [--json]
+          把上一次 slim act 移进废纸篓的放回原处。
       litegauge diagnose [--sort memory|cpu] [--limit 1..50|all] [--json]
           按需扫描并合并应用进程；all 返回全部可读取分组。报告覆盖范围；CPU 的 100% 表示一个核心。
       litegauge care plan|status [--json]
@@ -224,10 +234,29 @@ enum CLI {
     static let windowOnly: [(name: String, note: String)] = [
         ("资源建议与自动处理…", "打开诊断窗口；内容用 diagnose、care plan 读"),
         ("设置…", "打开设置窗口；各项用 care status、config status、update check 读，care budget、care protect、care enable|disable、config sync|import、update install 改"),
+        ("精简…", "打开精简窗口；内容用 slim status 读，slim act、slim decide、slim restore 办"),
         ("打开活动监视器…", "打开系统自带的活动监视器；进程占用用 diagnose 读"),
         ("资源建议窗口：空格预览、⌘C 拷贝、右键、⌘F 本页找", "只在窗口里有意义的键盘与预览；同样的数据由 care reclaim --dry-run、diagnose 读"),
         ("主菜单：关于、隐藏、窗口菜单", "系统标准菜单项，没有对应的数据或设置"),
     ]
+
+    private static func slim(_ rest: [String]) -> Result<CLICommand, CLIUsageError> {
+        guard let action = rest.first, ["scan", "status", "act", "decide", "restore"].contains(action) else { return fail("slim 需要 scan、status、act、decide 或 restore") }
+        var args = Array(rest.dropFirst()), choice: String?
+        if action == "decide" {
+            guard let value = args.first, SlimChoices.values.contains(value) || value == "reset" else { return fail("slim decide 需要 keep、later、do、skip 或 reset，再跟 id") }
+            choice = value; args.removeFirst()
+        }
+        let ids = args.prefix { !$0.hasPrefix("--") }
+        let switches: Set<String> = action == "act" || action == "restore" ? ["--json", "--yes", "--dry-run"] : ["--json"]
+        return options(Array(args.dropFirst(ids.count)), switches: switches, valued: action == "status" || action == "scan" ? ["--tab"] : []).flatMap { found in
+            if ["act", "decide"].contains(action) && ids.isEmpty { return fail("slim \(action) 需要至少一个 id（slim status 里有）") }
+            if ["scan", "status", "restore"].contains(action) && !ids.isEmpty { return fail("slim \(action) 不接 id") }
+            if let tab = found["--tab"], SlimItem.Tab(rawValue: tab) == nil { return fail("--tab 须为 apps、own、now 或 disk") }
+            if switches.contains("--yes") && (found["--yes"] != nil) == (found["--dry-run"] != nil) { return fail("slim \(action) 需要 --dry-run 或 --yes，任选一个") }
+            return .success(.slim(action: action, ids: Array(ids), tab: found["--tab"], choice: choice, json: found["--json"] != nil, dryRun: found["--dry-run"] != nil))
+        }
+    }
 
     /// `--json` anywhere in the arguments: a usage error is then also reported as a JSON object on stdout.
     static func wantsJSON(_ args: [String]) -> Bool { args.contains("--json") }
@@ -295,6 +324,8 @@ enum CLI {
             return options(Array(rest.dropFirst()), switches: action == "open" ? ["--json", "--dry-run"] : ["--json"]).map {
                 .sessions(json: $0["--json"] != nil, open: action == "open", dryRun: $0["--dry-run"] != nil)
             }
+        case "slim":
+            return slim(rest)
         case "diagnose":
             return options(rest, switches: ["--json"], valued: ["--sort", "--limit"]).flatMap { found in
                 let rawLimit = found["--limit"] ?? "10"

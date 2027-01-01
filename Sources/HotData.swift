@@ -11,10 +11,11 @@ import Foundation
 /// timer of its own); `litegauge data refresh|status` does the same from the command line.
 ///
 /// Files: connection-words(.en).json and session-summary-words(.en).json (text; the plain name is the Chinese copy, the
-/// format 0.7.1 already reads), thresholds.json (resource and link colour thresholds).
+/// format 0.7.1 already reads), thresholds.json (resource and link colour thresholds), slim-catalog.json (which apps do the
+/// same job and which caches can be rebuilt, for 精简).
 enum HotData {
     static let files = ["thresholds.json", "connection-words.json", "connection-words.en.json",
-                        "session-summary-words.json", "session-summary-words.en.json"]
+                        "session-summary-words.json", "session-summary-words.en.json", "slim-catalog.json"]
     static let maximumBytes = 16_384
     static let refreshInterval: TimeInterval = 30 * 60
 
@@ -37,6 +38,7 @@ enum HotData {
     static func valid(_ name: String, _ data: Data) -> Bool {
         switch name {
         case "thresholds.json": return HotThresholds(data: data) != nil
+        case "slim-catalog.json": return SlimCatalog.parse(data) != nil
         case let n where n.hasPrefix("connection-words"): return ConnectionWords.parse(data) != nil
         case let n where n.hasPrefix("session-summary-words"): return SessionSummaryWords.parse(data) != nil
         default: return false

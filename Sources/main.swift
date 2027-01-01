@@ -390,6 +390,8 @@ case .careBudget(let action, let value, let json):
         if json { writeJSONObject(CLIFailure.object(code: "failed", message: message, extra: ["message": message])) } else { CLIOutput.write(message + "\n", to: .standardError) }
         exit(1)
     }
+case .slim(let action, let ids, let tab, let choice, let json, let dryRun):
+    exit(SlimCommand.run(action: action, ids: ids, tab: tab, choice: choice, json: json, dryRun: dryRun))
 case .careReopen(let ids, let json):
     let outcome = AppReopener.reopen(ids)
     let ok = outcome.missing.isEmpty && outcome.failed.isEmpty

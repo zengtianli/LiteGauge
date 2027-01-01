@@ -614,7 +614,7 @@ check(["\n  config status   READ-LINE\n  update check   UPDATE-LINE\n", "\n  con
       && ["\"sync_status\": {\"text\", \"at\", \"from\", \"live\"}", "\"download_url\", \"command\"}", "\"installed\"", "\"would_install\": {\"from\", \"to\"}", "\"old_app_cleanup\"",
           "manual_install", "needs_product_installer", "upgrade_failed", "app_busy", "replace_failed", "cleanup_failed"].allSatisfy(CLI.helpText.contains),
       "the shared layer's help lines are spliced in at line start, and the top-level help carries the config / update shapes and error codes")
-check(CLI.windowOnly.count == 5 && CLI.windowOnly.allSatisfy { CLI.helpText.contains("\n  \($0.name)（\($0.note)）") }, "each window-only item has its own help line")
+check(CLI.windowOnly.count == 6 && CLI.windowOnly.allSatisfy { CLI.helpText.contains("\n  \($0.name)（\($0.note)）") }, "each window-only item has its own help line")
 // The registration (project.yaml, sop.agent_cli) and the help name the same window-only items. Skipped outside the checkout.
 if let registration = try? String(contentsOfFile: "project.yaml", encoding: .utf8), registration.contains("agent_cli:") {
     let lines = registration.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
@@ -1237,6 +1237,74 @@ do {
 check(ConnectionWords.parse(Data(#"{"direct": "Direct"}"#.utf8)) == ["direct": "Direct"] && ConnectionWords.parse(Data("[]".utf8)) == nil
       && SessionSummaryWords.parse(Data(#"{"title": "x"}"#.utf8)) != nil && SessionSummaryWords.parse(Data(#"{"nope": "x"}"#.utf8)) == nil,
       "wording files use the production parsers")
+// 精简 (2027-01-01): which apps overlap, what may be deleted, what is only recorded.
+do {
+    let bundled = try! Data(contentsOf: URL(fileURLWithPath: "Resources/slim-catalog.json"))
+    let catalog = SlimCatalog.parse(bundled)
+    check(catalog != nil && bundled.count <= HotData.maximumBytes && HotData.valid("slim-catalog.json", bundled) && SlimCatalog.parse(Data("{}".utf8)) == nil,
+          "the shipped slim catalog parses and fits the hot-data limit")
+    let ids = catalog!.groups.flatMap(\.apps)
+    check(Set(ids).count == ids.count, "an app belongs to one group only")
+    check(catalog!.disk.filter { ["clear", "versions"].contains($0.action) }.flatMap(\.paths).allSatisfy { path in
+        let inside = String(path.dropFirst(2)); return SlimFiles.clearable.contains { inside.hasPrefix($0) }
+    }, "every folder the catalog clears is inside what may be cleared")
+
+    func app(_ id: String) -> SlimInstalled { SlimInstalled(bundleID: id, name: id, path: "/Applications/\(id).app") }
+    let small = SlimCatalog(groups: [.init(id: "g", zh: "组", en: "Group", apps: ["a", "b", "c", "d"]), .init(id: "one", zh: "单", en: "One", apps: ["z"])], disk: [])
+    let usage = ["a": SlimUsage(last: "2027-01-01", minutes: 90), "b": SlimUsage(last: "2026-12-20", minutes: 2)]
+    func verdicts(_ notes: SlimNotes, _ usage: [String: SlimUsage]?, running: [String] = []) -> [String: SlimItem.Verdict] {
+        let run = Dictionary(uniqueKeysWithValues: running.map { ("/Applications/\($0).app", (memory: UInt64(1), cpu: 1.0)) })
+        let rows = SlimScanner.apps([app("a"), app("b"), app("c"), app("d"), app("z")], catalog: small, notes: notes, usage: usage, running: run) { _ in 10 }
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0.name, $0.verdict) })
+    }
+    check(verdicts(SlimNotes(), usage, running: ["d"]) == ["a": .keep, "b": .ask, "c": .act, "d": .ask],
+          "most used stays, no record and not running is suggested, the rest is asked; a group of one is not listed")
+    check(!verdicts(SlimNotes(), nil).values.contains(.act), "without readable use records nothing is suggested")
+    var notes = SlimNotes(); notes.writtenAt = "2026-12-25"
+    notes.apps = ["a": .init(group: nil, name: nil, verdict: "act", note: "x"), "c": .init(group: nil, name: nil, verdict: "act", note: "x"), "d": .init(group: nil, name: nil, verdict: "keep", note: "x")]
+    check(verdicts(notes, usage) == ["a": .ask, "b": .ask, "c": .act, "d": .keep], "a note decides, but an app used since is asked instead of suggested")
+
+    let home = NSHomeDirectory()
+    check(SlimFiles.mayClear(home + "/.cache/uv") && SlimFiles.mayClear(home + "/Library/Caches/Homebrew") && !SlimFiles.mayClear(home + "/.cache/")
+          && !SlimFiles.mayClear(home + "/Library/Caches/") && !SlimFiles.mayClear(home + "/Documents") && !SlimFiles.mayClear(home + "/.cache/../Documents")
+          && !SlimFiles.mayClear("/System/Library/Caches/x") && !SlimFiles.mayClear(home), "only caches and old versions may be cleared, whatever a data file says")
+    func item(_ action: SlimItem.Action, _ path: String) -> SlimItem {
+        SlimItem(id: "t", tab: .disk, group: "", name: "t", note: "", verdict: .act, action: action, paths: [path])
+    }
+    check(SlimFiles.mayTrash(item(.uninstall, ""), "/Applications/X.app") && !SlimFiles.mayTrash(item(.uninstall, ""), "/System/Applications/Mail.app")
+          && !SlimFiles.mayTrash(item(.uninstall, ""), "/Applications/X") && !SlimFiles.mayTrash(item(.trash, ""), home + "/Documents/a")
+          && SlimFiles.mayTrash(item(.trash, ""), home + "/Library/Caches/a/b"), "only installed apps and cache folders go to the Trash")
+    check(!SlimFiles.clear(item(.clear, home + "/Documents/litegauge-none")).ok, "a folder outside the caches is refused before anything is read")
+
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("litegauge-slim-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try! FileManager.default.createDirectory(at: folder.appendingPathComponent("bundles"), withIntermediateDirectories: true)
+    for (name, text) in [("2.1.9", "x"), ("2.1.10", "x"), ("2.1.11", "x"), ("2.1.2", "x"), ("2.1.12", ""), ("notes", "x")] { try! Data(text.utf8).write(to: folder.appendingPathComponent(name)) }
+    let old = SlimFiles.oldVersions(folder.path, keep: 2, running: [folder.path + "/2.1.2"]).map { ($0 as NSString).lastPathComponent }
+    check(old == ["2.1.9"], "old versions: by number, newest two and the running one stay, empty and other files are left alone")
+    check((SlimReader.measure(folder.path, until: Date().addingTimeInterval(5)) ?? 0) >= 5 * 4096 && SlimReader.measureWide(folder.path) == SlimReader.measure(folder.path, until: Date().addingTimeInterval(5)).map { $0 - (SlimReader.folderBlocks(folder.path)) },
+          "a folder measured in parts adds up to the same")
+
+    var choices = SlimChoices()
+    let today = Date(timeIntervalSince1970: 1_798_800_000), tomorrow = today.addingTimeInterval(86_400)
+    choices.set("later", ["x"], now: today); choices.set("keep", ["y"], now: today)
+    check(choices.active("x", now: today) == "later" && choices.active("x", now: tomorrow) == nil && choices.active("y", now: tomorrow) == "keep", "tomorrow comes back the next day, keep stays")
+
+    func process(_ pid: Int32, _ parent: Int32, _ path: String, user: UInt32 = 501) -> SlimProcess {
+        SlimProcess(pid: pid, parent: parent, path: path, token: "\(pid):1:1", user: user, memory: 1, cpuSeconds: 1000, started: Date())
+    }
+    let python = process(50, 40, "/opt/homebrew/bin/python3"), sync = process(60, 1, "/opt/homebrew/bin/syncthing"), child = process(61, 60, "/opt/homebrew/bin/syncthing")
+    let parents = Dictionary(uniqueKeysWithValues: [python, sync, child].map { ($0.pid, $0) })
+    check(SlimScanner.canEnd(python, parents: parents, user: 501) && !SlimScanner.canEnd(sync, parents: parents, user: 501) && !SlimScanner.canEnd(child, parents: parents, user: 501)
+          && !SlimScanner.canEnd(process(70, 40, "/Users/x/.local/share/claude/versions/2.1.9"), parents: [:], user: 501) && !SlimScanner.canEnd(process(71, 40, "/bin/zsh"), parents: [:], user: 501)
+          && !SlimScanner.canEnd(process(72, 40, "/opt/homebrew/bin/python3", user: 0), parents: [:], user: 501), "only a stray program of the user's own can be ended")
+    check(SlimFiles.user(of: ["/c/a"], processes: [python], directory: { _ in "/c/a/b" }) != nil && SlimFiles.user(of: ["/c/a"], processes: [python], directory: { _ in "/c/ab" }) == nil,
+          "a folder a program works in counts as in use")
+    check(parsed(["slim", "status", "--tab", "disk", "--json"]) == .slim(action: "status", ids: [], tab: "disk", choice: nil, json: true, dryRun: false)
+          && parsed(["slim", "act", "app:/Applications/X.app", "--dry-run"]) == .slim(action: "act", ids: ["app:/Applications/X.app"], tab: nil, choice: nil, json: false, dryRun: true)
+          && parsed(["slim", "decide", "keep", "a", "b"]) == .slim(action: "decide", ids: ["a", "b"], tab: nil, choice: "keep", json: false, dryRun: false)
+          && rejected(["slim", "act", "a"]) && rejected(["slim", "act", "--yes"]) && rejected(["slim", "status", "--tab", "x"]) && rejected(["slim", "decide", "maybe", "a"]), "slim commands")
+}
 runSessionSummaryTests { value, message in check(value, message) }
 runMiniResourcesTests { value, message in check(value, message) }
 runPairLinkTests { value, message in check(value, message) }
