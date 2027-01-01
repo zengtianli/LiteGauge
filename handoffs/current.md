@@ -1,10 +1,18 @@
 # 轻仪 LiteGauge · 当前交付
 
-更新：2026-12-25（新加坡时间）
+更新：2027-01-01（新加坡时间）
 
 2026-12-22 以前的逐次记录整份在 [archive/current-至20261222.md](archive/current-至20261222.md)，查某次改动的经过、验证和回执去那里搜日期或版本号。菜单栏布局、阈值和自动处理的规矩在 [../CLAUDE.md](../CLAUDE.md)，这里不重复。
 
-## 现状（2026-12-25）：启动不再等域名解析
+## 现状（2027-01-01）：GitHub 上的 Core tests 恢复，机器换成 macos-26
+
+- `.github/workflows/ci.yml` 的 `macos-14` 换成 `macos-26`（`e39ee81`），已推。GitHub 在 2026-11-02 停掉了 macOS 14，报错是 `The configuration 'macos-14-arm64-us-default' is not supported`。本仓只有这一个 workflow。
+- 跑过的那次：[run 53070345834](https://github.com/zengtianli/LiteGauge/actions/runs/53070345834)，通过，470 项。本机是 472 项，差的 2 项在 `Tests/main.swift:42`，要读得到主板直流输入电压才跑，虚拟机没有。
+- 型号依据：[GitHub 官方型号表](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)、[macOS 14 停用公告](https://github.com/actions/runner-images/issues/13518)。没选 `macos-15`：[2027-08-02 开始停用、11-29 下线](https://github.com/actions/runner-images/issues/15456)。没用 `macos-latest`：它会自己换系统版本。
+- 只改 `ci.yml` 不会触发测试（触发路径里没有它），改完要手动跑：`gh workflow run ci.yml --ref main`。
+- `actions/checkout@v4` 有一条 Node 20 弃用警告，GitHub 已强制改用 Node 24 跑，不影响结果，没动。
+
+## 上一次记录（2026-12-25）：启动不再等域名解析
 
 - 判断这台是 Mini 还是 Air 时，原来用的取名方式会去查 DNS，解析不通时主线程卡半分钟。改成读系统里的本机名（`41c424b`），核心测试 472 项通过。
 - `ui.hidden_no_dock` 没过不是因为 DNS：自检要求激活策略必须是 `.prohibited`，机器忙时系统登记晚到会把它变回 `.accessory`（12-25 03:10 的回执记着策略 1、没有可见窗口）。两种都不进程序坞，断言改成“不是 `.regular` 且没有可见窗口”（`bd0e2fb`）。
@@ -34,7 +42,6 @@
 - 空闲 CPU 目标 0.3% 一直没达到，目标没抬高。能试的是图片按实际条形像素高度去重，收益未知。
 - 菜单栏 2 秒刷新一次，抓不到断电那一瞬间的电压；黑匣子只有 0.8.2 之后的记录。
 - 12-07 取消归档时列的待办在 [restart-20261207.md](restart-20261207.md)。
-- GitHub 上的 Core tests 从 2026-12-09 起一次都没真跑：`.github/workflows/ci.yml` 指定的 `macos-14` 机器 GitHub 不再提供，8 次都是一启动就被取消，不发邮件。最后一次通过是 2026-10-11。改法：换成 GitHub 现在提供的 macOS 型号，推一次看结果。12-31 发现，没改。
 
 ## 怎么接着做
 
