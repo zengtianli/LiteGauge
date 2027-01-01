@@ -560,7 +560,9 @@ enum SlimCommand {
         switch action {
         case "scan", "status":
             guard let report = action == "scan" ? engine.scan(.all, previous: SlimStore.report()) : SlimStore.report() else {
-                return finish([:], SlimText.pick("No scan yet. Run slim scan.", "还没扫过，先跑 slim scan。"), json: json, ok: false, code: "no_scan")
+                return action == "scan"
+                    ? finish([:], SlimText.pick("Cannot read the list of app groups. Reinstall LiteGauge.", "读不到 App 分组清单，请重装轻仪。"), json: json, ok: false, code: "no_catalog")
+                    : finish([:], SlimText.pick("No scan yet. Run slim scan.", "还没扫过，先跑 slim scan。"), json: json, ok: false, code: "no_scan")
             }
             let choices = SlimChoices.load(), items = report.items.filter { tab == nil || $0.tab.rawValue == tab }
             if json {

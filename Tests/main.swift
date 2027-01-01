@@ -1239,6 +1239,15 @@ check(ConnectionWords.parse(Data(#"{"direct": "Direct"}"#.utf8)) == ["direct": "
       "wording files use the production parsers")
 // 精简 (2027-01-01): which apps overlap, what may be deleted, what is only recorded.
 do {
+    do {   // the command runs through a link in ~/.local/bin; the bundled files are still found
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("litegauge-link-\(UUID().uuidString)").resolvingSymlinksInPath()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let program = root.appendingPathComponent("X.app/Contents/MacOS/X"), link = root.appendingPathComponent("bin/x")
+        for folder in [program.deletingLastPathComponent(), link.deletingLastPathComponent()] { try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        try! Data().write(to: program); try! FileManager.default.createSymbolicLink(at: link, withDestinationURL: program)
+        check(HotData.resourceDirectory(executable: link)?.path == root.appendingPathComponent("X.app/Contents/Resources").path
+            && HotData.resourceDirectory(executable: URL(fileURLWithPath: "/tmp/plain"), fallback: root)?.path == root.path, "bundled data is found through the command-line link")
+    }
     let bundled = try! Data(contentsOf: URL(fileURLWithPath: "Resources/slim-catalog.json"))
     let catalog = SlimCatalog.parse(bundled)
     check(catalog != nil && bundled.count <= HotData.maximumBytes && HotData.valid("slim-catalog.json", bundled) && SlimCatalog.parse(Data("{}".utf8)) == nil,

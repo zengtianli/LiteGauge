@@ -45,10 +45,17 @@ enum HotData {
         }
     }
 
+    /// Contents/Resources of the app this executable really lives in. Called through the ~/.local/bin link, Bundle.main points
+    /// at the link's folder and knows none of the bundled files, so the link is followed first.
+    static func resourceDirectory(executable: URL? = Bundle.main.executableURL, fallback: URL? = Bundle.main.resourceURL) -> URL? {
+        guard let real = executable?.resolvingSymlinksInPath(), real.deletingLastPathComponent().lastPathComponent == "MacOS" else { return fallback }
+        return real.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Resources", isDirectory: true)
+    }
+
     /// The copy a reader uses: the support folder's when it parses, otherwise the bundled one.
     static func data(_ name: String) -> (data: Data, source: String)? {
         if let local = read(supportDirectory.appendingPathComponent(name)), valid(name, local) { return (local, "support") }
-        if let url = Bundle.main.resourceURL?.appendingPathComponent(name), let bundled = read(url), valid(name, bundled) {
+        if let url = resourceDirectory()?.appendingPathComponent(name), let bundled = read(url), valid(name, bundled) {
             return (bundled, "bundled")
         }
         return nil
