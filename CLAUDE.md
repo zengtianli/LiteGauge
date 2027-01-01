@@ -1,6 +1,6 @@
 # LiteGauge · 极简菜单栏监控
 
-2027-01-01 本人：精简窗口（重叠的 App、自家要改的、谁在吃、硬盘）放轻仪里，由他自己点。`Sources/Slim.swift`、`SlimUI.swift`，`litegauge slim …` 同源。本仓公开：本人的评语只放 support 目录 `slim-notes.json`，仓里只有通用的 `Resources/slim-catalog.json`。能直接清空的路径写死在 `SlimFiles.clearable`，其它一律进废纸篓；不自动执行任何一项。
+2027-01-01 本人退回「精简」窗口：要有正式主界面，不再只是菜单栏；断电诊断去掉；AI 会话跳 `tally://open`；样板他挑定再改正式 App，框架见 `handoffs/current.md`。引擎 `Sources/Slim.swift` 和 `litegauge slim …` 留用。本仓公开：本人的评语只放 support 目录 `slim-notes.json`，仓里只有通用的 `Resources/slim-catalog.json`。能直接清空的路径写死在 `SlimFiles.clearable`，其它一律进废纸篓；不自动执行任何一项。
 
 2026-12-13 本人（0.8.2）：断电原因、次数显示出来并诊断。`Sources/PowerEvents.swift`：wtmp 里前面没有 shutdown 记录的 boot 记作一次断电；原因码取内核 `kern.shutdownreason`（启动时记进 support 目录 `power-journal.json`，内核只留最近一次）、PowerLog `DeviceBootReasons`；负载取 PowerLog SMC PSTR（约 20 分钟一采）；黑匣子 `power-blackbox.json` 由原 2 秒采样每 5 次 fsync 落盘，不另起定时器。面板「供电与断电」块只在无电池的 Mac 显示（面板高 +150pt），`断电诊断…` 窗口在 `PowerEventsUI.swift`，`litegauge power status [--json]` 同源。全局快捷键 ⌃⌥L 开关面板，用共享 `MenuBarHotKey`（设置里可重录），这是本人点名要的，下文“不添加全局快捷键”以此为准。
 
