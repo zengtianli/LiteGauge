@@ -1,6 +1,6 @@
 {
   "version": "0.8.2",
-  "recorded_at": "2026-12-25T10:17:48.082406+08:00",
+  "recorded_at": "2027-01-02T03:08:30.046034+08:00",
   "method": "Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.",
   "screenshots": "Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.",
   "coverage": [
@@ -18,10 +18,10 @@
     "Actual automated restarts and their outcomes"
   ],
   "sources_sha256": {
-    "Sources/App.swift": "2eda410f4559be920a883243f96f6fe652b0b200605331e4c34ff1690c4fad5d",
+    "Sources/App.swift": "03f5c59a7f38ea20d16ccc25164b51cfaba67fd109fc2e3262aa226bc71322f2",
     "Sources/Metrics.swift": "54dc93b553a57c08f76572f2646aabff423b7c10e32351f5265f3ba1dd4a6b42",
     "Sources/PairLink.swift": "ff9d52a6f3532f2047567b8d48ca82fa5ba4aaf1fe44134bb54147caa70a1300",
-    "Sources/PanelUI.swift": "91a11967cb242e1842681edfce4c288fb08ce06e2ba5e2583c3518e56eb4768e",
+    "Sources/PanelUI.swift": "48ab6fd816ef8cbc0d43905de0ba5f646b9903f70f46d51fb9d674b316cf8f24",
     "Sources/Diagnostics.swift": "f3419b9e2738737bc5deac91905ef1c374b6fa2d4b2b2e2e349f5203b45816d2",
     "Sources/DiagnosticsUI.swift": "6849fc2df32d253f9ca5b39baa76a057c7bd79417f6e45c52adc5d0a194b3433",
     "Sources/ResourceActions.swift": "6da3b891f8f7dd0adec7faa987c2391b974572677a33453ad8d9e504bd1c1cd9",
