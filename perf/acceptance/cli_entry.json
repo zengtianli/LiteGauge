@@ -5,10 +5,10 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-25T13:16:32.176029+08:00",
-  "finished_at": "2026-12-25T13:16:32.378327+08:00",
-  "input_sha256": "a589a111fa0bda6295ea5e076e529c45f5b4a41b3c1ff812ff551af34a7478af",
-  "log": "perf/acceptance/run-ecd4nwh8/cli_entry.log",
+  "started_at": "2027-01-01T23:34:06.757074+08:00",
+  "finished_at": "2027-01-01T23:34:07.059259+08:00",
+  "input_sha256": "c85b81814bde8087316821072632a38732611abc9ffdb09f0ad3ed7e3891a65b",
+  "log": "perf/acceptance/run-2fnlps3_/cli_entry.log",
   "log_sha256": "a8f9f9f76df9c3a68bebe411628249f624077985bac789025f693ae383d00437",
   "summary": "命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）",
   "detail": {
@@ -36,9 +36,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/cli_entry/20261225T131632060905+0800-myin8f3a",
-    "manifest_sha256": "d0b28a49ec70414db79c42ed9ebd2501359b0ed46aaea71ab5cf93e23ca64302"
+    "path": "perf/acceptance/attempts/cli_entry/20270101T233406628285+0800-dbnbb9u7",
+    "manifest_sha256": "0894c5475e6513d3033a86e22404f705d9758faa8b44c57607b1d9cafc7d5e36"
   },
-  "run_id": "run-ecd4nwh8",
-  "evidence_file": "perf/acceptance/run-ecd4nwh8/cli_entry.json"
+  "run_id": "run-2fnlps3_",
+  "evidence_file": "perf/acceptance/run-2fnlps3_/cli_entry.json"
 }

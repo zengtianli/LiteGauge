@@ -8,8 +8,8 @@
   },
   "observations": {
     "current": {
-      "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-1/build/LiteGauge.app",
-      "exe_sha256": "72df9bbbd71c4f319e083c0d98ed397ec86ec604f4ff00fa385f3c2216b22bdc",
+      "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
+      "exe_sha256": "3412ce507ce18828826acc13315c88b7d69a4ade064ade5870d07935e4f4e16c",
       "baseline": [
         90,
         97
@@ -23,7 +23,8 @@
         "connection-words.json": "updated",
         "connection-words.en.json": "updated",
         "session-summary-words.json": "absent",
-        "session-summary-words.en.json": "absent"
+        "session-summary-words.en.json": "absent",
+        "slim-catalog.json": "absent"
       },
       "word_shown": true
     },

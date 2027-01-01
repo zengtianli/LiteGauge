@@ -104,6 +104,11 @@ if let mode = cliArguments.first, ["--ui-self-test", "--snapshot", "--lifecycle-
     let argv = ([exe] + Array(CommandLine.arguments.dropFirst()) + ["-AppleLanguages", "(zh-Hans)"]).map { strdup($0) } + [nil]
     execv(Bundle.main.executablePath ?? exe, argv)
 }
+/// 精简 keeps its last scan for the window, in the app's own language. Through the ~/.local/bin link the system does not know
+/// which app this is, nor its language setting, so the command starts again from the real path.
+if cliArguments.first == "slim", let linked = Bundle.main.executablePath, let real = resolved(Bundle.main.executableURL), real != linked, hostBundleURL != nil {
+    execv(real, ([real] + Array(CommandLine.arguments.dropFirst())).map { strdup($0) } + [nil])
+}
 switch CLI.parse(cliArguments, invokedAs: CommandLine.arguments.first ?? "") {
 case .success(let parsed): command = parsed
 case .failure(let error):

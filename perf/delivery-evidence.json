@@ -45,32 +45,32 @@
       "result": "passed",
       "scope": "code",
       "method": "real_product",
-      "checked_at": "2026-12-25T10:15:01.709991+08:00",
-      "input_sha256": "26f9de557a8fc2d246a997092aee3c99a530dfc79fd35aab5052ced96b5e99b3",
-      "evidence": "perf/acceptance/run-f7kdxwbd/functionality.json",
-      "evidence_sha256": "c1aa3de831eb324c366dac4e354893f991e603e7882084828e2966e27f033967",
+      "checked_at": "2027-01-01T23:26:29.246898+08:00",
+      "input_sha256": "09106b3f1bcc20e0eb965e7f2624a3f2bca90c2b2cbaaf5b8bf23ef050e14ab4",
+      "evidence": "perf/acceptance/run-_euiuydh/functionality.json",
+      "evidence_sha256": "0326c93c566d5c5cd7380c9d024bdd7c470c4a90e388c037903cd075f5bbf9c4",
       "detail": "sop.accept：bash scripts/accept/functionality.sh → 当前源码构建：核心测试通过，CLI 读数与命令交叉核对 14/14 项通过",
       "acceptance_target": {
         "scope": "candidate",
         "installed": false,
-        "app": "/Users/tianli/Apps/litegauge/build/LiteGauge.app",
-        "receipt": "/Users/tianli/Apps/litegauge/build/accept/candidate-receipt.json",
+        "app": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/LiteGauge.app",
+        "receipt": "/Users/tianli/Library/Caches/chapter/clones/0612ba21e185-0/build/accept/candidate-receipt.json",
         "artifact": {
           "bundle_id": "cyou.tianli.litegauge",
           "version": "0.8.2",
           "build": "27",
           "executable": "Contents/MacOS/LiteGauge",
-          "sha256": "6b1ffe1689b1900d99d0e844336f01519de105a807cdb162dc45fc78ae19093c",
+          "sha256": "82bc6ecd56df0565034164b2538c117da63044c40194f958f11d099d8579e7ca",
           "icon": {
             "path": "Contents/Resources/AppIcon.icns",
             "sha256": "2bcee616e84ef4273727f859b9ea123bbc280d53ac16b918d7287bb7691c790f"
           }
         },
-        "receipt_sha256": "b4f0c388ce6888f99706a866fdf95fb84cd7bf12beecfa768559de698dfa7905",
-        "source_sha256": "a052f18f5d4e6dcd620626f4c7f166d2ae5a68ba5113472b7aeb2fa6db1ee8e9",
+        "receipt_sha256": "d42d6d020a299705c764c1ad697093e3e352686c1daffc7d66ebd0d7a7b2c77a",
+        "source_sha256": "7aeaa25e94625d7988ea678bcd1defad0623b04e2ad707a302de89e85cd90aff",
         "version": "0.8.2",
         "build": "27",
-        "built": false,
+        "built": true,
         "reused": false,
         "reason": "装机可执行文件、图标与当前构建输入均匹配 receipt",
         "registered": true
@@ -195,21 +195,21 @@
       "result": "passed",
       "scope": "cli_entry",
       "method": "real_product",
-      "checked_at": "2026-12-25T13:16:32.378327+08:00",
-      "input_sha256": "a589a111fa0bda6295ea5e076e529c45f5b4a41b3c1ff812ff551af34a7478af",
-      "evidence": "perf/acceptance/run-ecd4nwh8/cli_entry.json",
-      "evidence_sha256": "2de3a16142fd5ad3c4627f1c3e5a2798c7d7e0e9df84734d657196ea984a3238",
+      "checked_at": "2027-01-01T23:34:07.059259+08:00",
+      "input_sha256": "c85b81814bde8087316821072632a38732611abc9ffdb09f0ad3ed7e3891a65b",
+      "evidence": "perf/acceptance/run-2fnlps3_/cli_entry.json",
+      "evidence_sha256": "765e523880d56d5cf47df4f29fe1c554e5103e8ee88a26b77216d34063e3aa09",
       "detail": "builtin:cli_entry：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/cli_entry.py → 命令行在 App 里：litegauge — 轻仪 LiteGauge 0.8.2 — 极简 CPU / 内存 / 磁盘监控（菜单栏 App 与命令行共用同一采集层）"
     },
     "agent_cli": {
       "result": "passed",
       "scope": "agent_cli",
       "method": "real_product",
-      "checked_at": "2026-12-25T13:16:32.391321+08:00",
-      "input_sha256": "2d92f389e9f0279a3f263ece09c0863063a4a57029aa41628c4ff83be50c2468",
-      "evidence": "perf/acceptance/run-g0vv0z8s/agent_cli.json",
-      "evidence_sha256": "8df76b3f72d5095d1063198624a047e080800fb520abccb69ea096804237dd07",
-      "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 53 项：命令 48 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status"
+      "checked_at": "2027-01-01T23:34:07.073768+08:00",
+      "input_sha256": "501951bade36eb0adbca040a7a6fad93a0cc34a42c6ea672a71ae7cf0132e91f",
+      "evidence": "perf/acceptance/run-q7x6pdyw/agent_cli.json",
+      "evidence_sha256": "9eb37345e0e376777cb6c8e79a13b5ef429b2008e30ed865c40680a0fedf9676",
+      "detail": "builtin:agent_cli：~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py → 界面功能对照 59 项：命令 53 项，只能真人或只在窗口 6 项，暂缺 0 项；读回 litegauge care status"
     },
     "product_basics": {
       "result": "passed",
@@ -327,5 +327,5 @@
       }
     }
   },
-  "updated_at": "2026-12-25T13:31:51.741934+08:00"
+  "updated_at": "2027-01-01T23:34:07.142463+08:00"
 }

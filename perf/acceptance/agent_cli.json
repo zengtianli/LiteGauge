@@ -5,17 +5,17 @@
   "command": "~/Dev/.venv/bin/python ~/Apps/chapter/engine/acceptors/agent_cli.py",
   "exit_code": 0,
   "status": "passed",
-  "started_at": "2026-12-25T13:16:32.167653+08:00",
-  "finished_at": "2026-12-25T13:16:32.391321+08:00",
-  "input_sha256": "2d92f389e9f0279a3f263ece09c0863063a4a57029aa41628c4ff83be50c2468",
-  "log": "perf/acceptance/run-g0vv0z8s/agent_cli.log",
-  "log_sha256": "3c8ff6617217373a0d421353835b956d0c3d0c55821fe006bf4791f9e94e7b42",
-  "summary": "界面功能对照 53 项：命令 48 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
+  "started_at": "2027-01-01T23:34:06.763295+08:00",
+  "finished_at": "2027-01-01T23:34:07.073768+08:00",
+  "input_sha256": "501951bade36eb0adbca040a7a6fad93a0cc34a42c6ea672a71ae7cf0132e91f",
+  "log": "perf/acceptance/run-q7x6pdyw/agent_cli.log",
+  "log_sha256": "512fa80f9cf9157fa31b2c8584689a9700a9f3e67cf6b7df844288fa4b1d3164",
+  "summary": "界面功能对照 59 项：命令 53 项，只能真人或只在窗口 6 项，暂缺 0 项；读回 litegauge care status",
   "detail": {
-    "summary": "界面功能对照 53 项：命令 48 项，只能真人或只在窗口 5 项，暂缺 0 项；读回 litegauge care status",
+    "summary": "界面功能对照 59 项：命令 53 项，只能真人或只在窗口 6 项，暂缺 0 项；读回 litegauge care status",
     "passed": true,
     "registered": true,
-    "digest": "8bea63e1116fb1505169b65044ccf59999dbe726d3729ae29ad988e05bb22c11",
+    "digest": "d4355454c6e7bb00d53d16e94619cd6af38cf71fb6dc41440f8b60486f95bbd1",
     "form": "mac",
     "readback": "litegauge care status",
     "readback_found": true,
@@ -23,9 +23,9 @@
       "exit_code": 0
     },
     "counts": {
-      "total": 53,
-      "command": 48,
-      "human": 5,
+      "total": 59,
+      "command": 53,
+      "human": 6,
       "device": 0,
       "missing": 0
     },
@@ -34,6 +34,10 @@
       {
         "name": "资源建议与自动处理…",
         "reason": "只是打开诊断窗口；窗口里的读数、建议与处理各有命令（diagnose、care plan、care run）"
+      },
+      {
+        "name": "精简…",
+        "reason": "只是打开精简窗口；窗口里的四页与各个动作都有命令（slim status、slim act、slim decide、slim restore）"
       },
       {
         "name": "打开活动监视器…",
@@ -129,6 +133,41 @@
         "name": "资源建议与自动处理…",
         "kind": "human",
         "value": "只是打开诊断窗口；窗口里的读数、建议与处理各有命令（diagnose、care plan、care run）"
+      },
+      {
+        "name": "精简…",
+        "kind": "human",
+        "value": "只是打开精简窗口；窗口里的四页与各个动作都有命令（slim status、slim act、slim decide、slim restore）"
+      },
+      {
+        "name": "精简窗口：重叠的 App、自家的、现在谁在吃、硬盘四页",
+        "kind": "command",
+        "value": "litegauge slim status --tab apps|own|now|disk",
+        "found": true
+      },
+      {
+        "name": "精简窗口：重新扫描",
+        "kind": "command",
+        "value": "litegauge slim scan",
+        "found": true
+      },
+      {
+        "name": "精简窗口：卸掉、退出、结束、清掉、移到废纸篓（行上、勾选、照办）",
+        "kind": "command",
+        "value": "litegauge slim act <id>... --yes",
+        "found": true
+      },
+      {
+        "name": "精简窗口：留着、明天再说、排进去做、不做、重新定",
+        "kind": "command",
+        "value": "litegauge slim decide keep|later|do|skip|reset <id>...",
+        "found": true
+      },
+      {
+        "name": "精简窗口：撤销卸掉 = 从废纸篓放回",
+        "kind": "command",
+        "value": "litegauge slim restore --yes",
+        "found": true
       },
       {
         "name": "菜单勾选「内存超预算时自动处理」",
@@ -381,9 +420,9 @@
     ]
   },
   "previous_observation": {
-    "path": "perf/acceptance/attempts/agent_cli/20261225T131632060973+0800-czi84lz_",
-    "manifest_sha256": "7e477d986641ea2a5d6ba1b4711196c7cd57b93573ff6709adb2f0fc73d53f52"
+    "path": "perf/acceptance/attempts/agent_cli/20270101T233406627763+0800-plnzrdyi",
+    "manifest_sha256": "c17a0168073e831365cf856a56b983e2d9952dbec7cfc26ef49b20a847d5b140"
   },
-  "run_id": "run-g0vv0z8s",
-  "evidence_file": "perf/acceptance/run-g0vv0z8s/agent_cli.json"
+  "run_id": "run-q7x6pdyw",
+  "evidence_file": "perf/acceptance/run-q7x6pdyw/agent_cli.json"
 }

@@ -17,116 +17,116 @@
     "short_name_prints_usage_only": true
   },
   "status": {
-    "cpuLevel": "critical",
-    "cpuPercent": 99.10204081632654,
+    "cpuLevel": "warning",
+    "cpuPercent": 72.09838585703305,
     "disk": {
-      "availableBytes": 793033891840,
+      "availableBytes": 614355165184,
       "criticalAtPercent": 97,
       "level": "normal",
       "mountPoint": "/System/Volumes/Data",
-      "sampledAt": "2026-12-25T02:14:54Z",
+      "sampledAt": "2027-01-01T15:26:21Z",
       "totalBytes": 1995165736960,
-      "usedPercent": 60.252229819847834,
+      "usedPercent": 69.20781297497207,
       "volume": "启动磁盘",
       "warnAbovePercent": 90
     },
     "errorCodes": [],
     "errors": [],
     "memory": {
-      "compressedBytes": 6152536064,
-      "displayLevel": "warning",
-      "level": "warning",
-      "percent": 80.29594421386719,
-      "pressure": "偏高",
-      "pressureLevel": "elevated",
-      "swapUsedBytes": 11214454784,
+      "compressedBytes": 4318396416,
+      "displayLevel": "normal",
+      "level": "normal",
+      "percent": 78.69758605957031,
+      "pressure": "正常",
+      "pressureLevel": "normal",
+      "swapUsedBytes": 8816951296,
       "totalBytes": 17179869184,
-      "usedBytes": 13794738176,
-      "wiredBytes": 4605853696
+      "usedBytes": 13520142336,
+      "wiredBytes": 5252481024
     },
     "ok": true,
     "power": {
-      "amps": 3.243051528930664,
+      "amps": 2.7553155422210693,
       "level": "normal",
-      "volts": 12.481228828430176,
-      "watts": 40.47726823497396
+      "volts": 12.484492301940918,
+      "watts": 34.39871567627711
     },
-    "sampledAt": "2026-12-25T02:14:55Z"
+    "sampledAt": "2027-01-01T15:26:22Z"
   },
   "watch": [
     {
-      "cpuLevel": "critical",
-      "cpuPercent": 99.58949096880131,
+      "cpuLevel": "warning",
+      "cpuPercent": 73.90636991557943,
       "disk": {
-        "availableBytes": 793009238016,
+        "availableBytes": 614353522688,
         "criticalAtPercent": 97,
         "level": "normal",
         "mountPoint": "/System/Volumes/Data",
-        "sampledAt": "2026-12-25T02:14:55Z",
+        "sampledAt": "2027-01-01T15:26:22Z",
         "totalBytes": 1995165736960,
-        "usedPercent": 60.253465497844076,
+        "usedPercent": 69.2078952987595,
         "volume": "启动磁盘",
         "warnAbovePercent": 90
       },
       "errorCodes": [],
       "errors": [],
       "memory": {
-        "compressedBytes": 5931220992,
-        "displayLevel": "warning",
-        "level": "warning",
-        "percent": 80.26809692382812,
-        "pressure": "偏高",
-        "pressureLevel": "elevated",
-        "swapUsedBytes": 11214454784,
+        "compressedBytes": 4514070528,
+        "displayLevel": "normal",
+        "level": "normal",
+        "percent": 77.84843444824219,
+        "pressure": "正常",
+        "pressureLevel": "normal",
+        "swapUsedBytes": 8808562688,
         "totalBytes": 17179869184,
-        "usedBytes": 13789954048,
-        "wiredBytes": 4575936512
+        "usedBytes": 13374259200,
+        "wiredBytes": 5178802176
       },
       "ok": true,
       "power": {
-        "amps": 3.1631522178649902,
+        "amps": 3.059882164001465,
         "level": "normal",
-        "volts": 12.48165225982666,
-        "watts": 39.48136602829027
+        "volts": 12.48314094543457,
+        "watts": 38.196940329651625
       },
-      "sampledAt": "2026-12-25T02:14:56Z"
+      "sampledAt": "2027-01-01T15:26:23Z"
     },
     {
-      "cpuLevel": "critical",
-      "cpuPercent": 95.90984974958265,
+      "cpuLevel": "warning",
+      "cpuPercent": 78.08105872622002,
       "disk": {
-        "availableBytes": 793009238016,
+        "availableBytes": 614353522688,
         "criticalAtPercent": 97,
         "level": "normal",
         "mountPoint": "/System/Volumes/Data",
-        "sampledAt": "2026-12-25T02:14:55Z",
+        "sampledAt": "2027-01-01T15:26:22Z",
         "totalBytes": 1995165736960,
-        "usedPercent": 60.253465497844076,
+        "usedPercent": 69.2078952987595,
         "volume": "启动磁盘",
         "warnAbovePercent": 90
       },
       "errorCodes": [],
       "errors": [],
       "memory": {
-        "compressedBytes": 5963431936,
-        "displayLevel": "warning",
-        "level": "warning",
-        "percent": 79.73928451538086,
-        "pressure": "偏高",
-        "pressureLevel": "elevated",
-        "swapUsedBytes": 11214454784,
+        "compressedBytes": 4588290048,
+        "displayLevel": "normal",
+        "level": "normal",
+        "percent": 78.41520309448242,
+        "pressure": "正常",
+        "pressureLevel": "normal",
+        "swapUsedBytes": 8791785472,
         "totalBytes": 17179869184,
-        "usedBytes": 13699104768,
-        "wiredBytes": 4672438272
+        "usedBytes": 13471629312,
+        "wiredBytes": 5357649920
       },
       "ok": true,
       "power": {
-        "amps": 3.1829986572265625,
+        "amps": 3.0096471309661865,
         "level": "normal",
-        "volts": 12.481706619262695,
-        "watts": 39.729255409009056
+        "volts": 12.482665061950684,
+        "watts": 37.56841709051173
       },
-      "sampledAt": "2026-12-25T02:14:57Z"
+      "sampledAt": "2027-01-01T15:26:24Z"
     }
   ],
   "app_status": {
@@ -137,15 +137,15 @@
     "df_k": [
       "/dev/disk3s5",
       "1948404040",
-      "1133186228",
-      "774423188",
-      "60%",
-      "10488827",
-      "7744231880",
+      "1310799256",
+      "599954616",
+      "69%",
+      "10944283",
+      "5999546160",
       "0%",
       "/System/Volumes/Data"
     ],
     "hw_memsize": 17179869184,
-    "pressure_level": 2
+    "pressure_level": 1
   }
 }

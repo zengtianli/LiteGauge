@@ -187,7 +187,7 @@ struct LiveSlimEngine: SlimEngine {
         case .now: text = SlimText.pick("Suggested: quit \(list.count).", "建议退出 \(list.count) 个。")
         case .disk: text = SlimText.pick("Suggested: clear \(list.count)\(amount). Cleared for good, can be downloaded again.", "建议清掉 \(list.count) 项\(amount)。清掉不能撤，能重新下载。")
         }
-        return BatchSuggestion(id: "act", text: text + SlimText.pick(" \(waiting) more for you to decide.", "另有 \(waiting) 个等你定。"), ids: list.map(\.id),
+        return BatchSuggestion(id: "act", text: waiting == 0 ? text : text + SlimText.pick(" \(waiting) more for you to decide.", "另有 \(waiting) 个等你定。"), ids: list.map(\.id),
                                actions: [BatchAction(id: "act", title: SlimText.pick("Do it", "照办"))])
     }
     func actions(_ ids: [String], copy: Bool = false) -> [BatchAction] {
