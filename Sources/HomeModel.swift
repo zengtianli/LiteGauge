@@ -508,6 +508,7 @@ final class LiveReadings: ObservableObject {
 /// Real icons: the app's own, a folder's own, a file type's, drawn once and kept.
 @MainActor enum HomeIcon {
     private static var cache: [String: NSImage] = [:]
+    static func forget() { cache = [:] }
     static func image(_ item: SlimItem) -> NSImage {
         let key = item.icon ?? item.paths.first ?? "public.unix-executable"
         if let hit = cache[key] { return hit }

@@ -99,12 +99,20 @@ struct ItemIcon: View {
     var body: some View { Image(nsImage: HomeIcon.image(item)).resizable().interpolation(.high).frame(width: size, height: size) }
 }
 
+/// The parts that show live numbers, drawn again on every sample; everything around them, above all the long list, is not.
+struct Live<Content: View>: View {
+    @ObservedObject var readings: LiveReadings
+    @ViewBuilder let content: () -> Content
+    init(_ readings: LiveReadings, @ViewBuilder content: @escaping () -> Content) { self.readings = readings; self.content = content }
+    var body: some View { content() }
+}
+
 // MARK: - Window
 
 struct HomeView: View {
     @ObservedObject var model: HomeModel
     @ObservedObject var selection: BatchSelection
-    @ObservedObject var live: LiveReadings
+    let live: LiveReadings
     var settings: () -> Void = {}
     @Namespace private var nav
     @State private var forward = true
@@ -139,7 +147,7 @@ struct HomeView: View {
             }.padding(.horizontal, 8).padding(.bottom, 14)
             VStack(spacing: 2) { ForEach(HomePage.allCases) { row($0) } }
             heading(SlimText.pick("This Mac", "这台 Mac"))
-            gauges
+            Live(live) { gauges }
             heading(SlimText.pick("AI sessions", "AI 会话"))
             SessionsButton(live: live, compact: true)
             Spacer(minLength: 8)
@@ -279,15 +287,15 @@ struct Pitch {
 struct PageView: View {
     @ObservedObject var model: HomeModel
     @ObservedObject var selection: BatchSelection
-    @ObservedObject var live: LiveReadings
+    let live: LiveReadings
     let page: HomePage
     @FocusState private var keyboard: Bool
     @State private var risen = false
 
     var body: some View {
         VStack(spacing: 10) {
-            head.padding(.horizontal, 16)
-            banner.padding(.horizontal, 16)
+            Live(live) { head }.padding(.horizontal, 16)
+            Live(live) { banner }.padding(.horizontal, 16)
             ZStack(alignment: .bottom) {
                 board
                 if !selection.isEmpty {

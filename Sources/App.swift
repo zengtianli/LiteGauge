@@ -156,12 +156,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         if popover.isShown { popover.performClose(nil) }
         if homeWindow == nil {
             let window = HomeWindowController(model: home, live: live) { [weak self] in self?.openSettings() }
-            window.closed = { DockPresence.shared.update() }
+            window.closed = { [weak self] in DockPresence.shared.update(); self?.releaseHome() }
             homeWindow = window
         }
         if let latest { live.snapshot = latest; live.sessions = latestSessions }
         homeWindow?.present(page)
         DockPresence.shared.update()
+    }
+    /// A closed window gives its memory back; the page and the last reading stay with the model.
+    private func releaseHome() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, let window = self.homeWindow?.window, !window.isVisible, !window.isMiniaturized else { return }
+            window.contentView = nil; self.homeWindow = nil
+            MainActor.assumeIsolated { HomeIcon.forget() }
+        }
     }
     /// 显示 › 首页 … 应用: the item's tag is the page's place.
     @objc func openPage(_ sender: NSMenuItem) { openHome(HomePage.allCases.indices.contains(sender.tag) ? HomePage.allCases[sender.tag] : nil) }
