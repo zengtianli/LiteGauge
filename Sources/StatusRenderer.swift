@@ -176,9 +176,13 @@ enum StatusRenderer {
             let parts = ratio.split(separator: "/").map(String.init), middle = x + aiWidth / 2
             guard parts.count == 2 else { return fill(plain.withAlphaComponent(0.67), x: middle - 3, top: 10, width: 6, height: 2) }
             let color = aiColor(dark: dark)
-            text(parts[0], x: middle, baseline: 9, font: aiFont, color: color)
+            // Two digits fit; a longer count is squeezed into the same column.
+            func count(_ string: String, _ baseline: CGFloat) {
+                string.count > 2 ? text(string, x: x, baseline: baseline, font: aiFont, color: color, width: aiWidth) : text(string, x: middle, baseline: baseline, font: aiFont, color: color)
+            }
+            count(parts[0], 9)
             fill(color.withAlphaComponent(0.5), x: middle - 5, top: 11, width: 10, height: 1)
-            text(parts[1], x: middle, baseline: 20, font: aiFont, color: color)
+            count(parts[1], 20)
         }
         var x: CGFloat = 0
         for value in [values.air, values.mini].compactMap({ $0 }) {

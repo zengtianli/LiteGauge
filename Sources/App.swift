@@ -290,7 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             home.confirm = { [weak self] title, text, go in self?.home.question = .init(title: title, text: text, go: go) }
             home.refreshIfStale()
         }
-        lastImageAt = 0
+        lastImageValues = nil
         requestSample(forceDisk: true)
     }
     func popoverDidClose(_ notification: Notification) { panelDidClose() }
@@ -450,7 +450,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         }
     }
 
-    @objc private func refreshNow() { lastImageAt = 0; requestSample(forceDisk: true) }
+    /// Asked for by hand: the picture is drawn again even when a number moved by only one.
+    @objc private func refreshNow() { lastImageValues = nil; requestSample(forceDisk: true) }
     @objc func openDiagnosis() {
         popover.performClose(nil)
         if diagnosticWindow == nil {

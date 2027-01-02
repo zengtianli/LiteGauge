@@ -3,7 +3,7 @@ import IOKit
 
 /// Main-board DC input from the SMC: VD0R volts, ID0R amps. Read-only, no root, no extra process or timer:
 /// MetricsSampler reads it on its own 2-second tick.
-/// 本人 2026-12-13：Mini 改 USB-C 移动电源供电后供电不稳，要在菜单栏看输入电压。
+/// 本人 2026-12-13：Mini 改 USB-C 移动电源供电后供电不稳，要看得到输入电压。2027-01-02 起只在面板、首页和 `litegauge status --json`，不上菜单栏。
 /// 实测 Mini 主板输入是 12 V 稳压轨：30 秒内电流 2.1–3.1 A，电压 12.483–12.489 V。
 struct PowerInputReading: Encodable, Equatable {
     let volts: Double

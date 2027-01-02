@@ -69,7 +69,7 @@ manifest['menubar'] = {
     'version': manifest['panel']['version'], 'recorded_at': manifest['panel']['recorded_at'],
     'method': 'Production StatusRenderer rendered offscreen with the same explicit example model as panel.',
     'width_points': __import__('struct').unpack('>I', (root/'docs/media/menubar.png').read_bytes()[16:20])[0] // 2,
-    'coverage': 'Menu bar since 2027-01-02: processor ring and percentage, memory and disk bars, AI sessions working / open, supply voltage on Macs that report it, and the UTC+8 clock. Plain while normal, coloured only when a reading is not. Each part has its own switch.',
+    'coverage': 'Menu bar since 2027-01-02: processor, memory and disk as three upright bars with the percentage written inside, green, yellow or red by level; AI sessions working over open in purple; and the UTC+8 clock.',
     'sources_sha256': {key: value for key, value in manifest['panel']['sources_sha256'].items() if key in ['Sources/StatusRenderer.swift', 'Sources/PairLink.swift', 'Sources/Metrics.swift', 'scripts/capture/main.swift']},
     'image_sha256': hashlib.sha256((root/'docs/media/menubar.png').read_bytes()).hexdigest()
 }

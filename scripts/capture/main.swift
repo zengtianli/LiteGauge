@@ -121,7 +121,7 @@ try diagnosticRep.representation(using: .png, properties: [:])!.write(to: out.ap
 if CommandLine.arguments.contains("--diagnosis-only") { exit(0) }
 
 let captions = [
-    ("01 / 菜单栏，一眼读懂", "Mini 的 CPU、内存、磁盘与 AI，接着是供电和东八区时间。"),
+    ("01 / 菜单栏，一眼读懂", "三根竖条是 Mini 的处理器、内存、硬盘，右边是 AI 会话和东八区时间。"),
     ("02 / 内存，看数值也看压力", "详情同时显示内存压力和交换空间；占用高不一定代表内存不足。"),
     ("03 / 磁盘，查看剩余容量", "磁盘详情显示剩余空间；日常点击菜单或按 ⌘R 可立即刷新。")
 ]

@@ -264,6 +264,25 @@ extension AppDelegate {
         // Corner rows are cut by the rounding, so the column next to the edge counts a little less than the bar's height.
         let heights = [0, 30, 50, 80].map { filled($0) }
         checks["status_bars_fill_from_the_bottom"] = heights[0] == 0 && zip(heights, heights.dropFirst()).allSatisfy { $0 < $1 } && filled(nil) == 0
+        // What is written: the picture on a 1× screen, all three bars at the same percentage.
+        func small(_ percent: UInt64, _ sessions: SessionSummary = threeOfSix) -> NSBitmapImageRep {
+            StatusRenderer.image(values(fixture(Double(percent), normalText, percent * 10, 1000 - percent * 10), sessions, dark: true)).representations.compactMap { $0 as? NSBitmapImageRep }.last!
+        }
+        func pixels(_ rep: NSBitmapImageRep, _ xs: Range<Int>, _ ys: ClosedRange<Int>, _ match: (NSColor) -> Bool) -> Int {
+            xs.reduce(0) { sum, x in sum + ys.filter { y in rep.colorAt(x: x, y: y).map(match) == true }.count }
+        }
+        let white: (NSColor) -> Bool = { min($0.redComponent, $0.greenComponent, $0.blueComponent) > 0.75 && $0.alphaComponent > 0.9 }
+        let purple: (NSColor) -> Bool = { $0.alphaComponent > 0.5 && $0.blueComponent > $0.greenComponent + 0.1 }
+        let half = small(50), most = small(58), nearly = small(99), whole = small(100), starts = [0, 21, 42]
+        // Processor 99 and 100 are red, memory and disk keep their own level; white digits all the same.
+        checks["status_writes_each_percentage"] = starts.allSatisfy { x in
+            pixels(half, x..<(x + 18), 4...11, white) > 12 && pixels(half, x..<(x + 18), 13...18, white) > 3
+                && (x..<(x + 18)).contains { column in (4...11).contains { half.colorAt(x: column, y: $0) != most.colorAt(x: column, y: $0) } } }
+        checks["status_text_stays_inside_its_bar"] = [half, most, nearly, whole].allSatisfy { rep in pixels(rep, 18..<21, 0...21) { $0.alphaComponent > 0 } + pixels(rep, 39..<42, 0...21) { $0.alphaComponent > 0 } + pixels(rep, 60..<65, 0...21) { $0.alphaComponent > 0 } == 0 }
+        checks["status_full_only_at_100"] = starts.allSatisfy { x in (nearly.colorAt(x: x + 9, y: 1)?.alphaComponent ?? 1) < 0.6 && (whole.colorAt(x: x + 9, y: 1)?.alphaComponent ?? 0) > 0.95 }
+        let counts = [threeOfSix, SessionSummary(state: "partial", working: 3), SessionSummary(ok: true, state: "fresh", mainSessions: 128, working: 112)].map { small(50, $0) }
+        checks["status_writes_ai_counts"] = counts.allSatisfy { pixels($0, 65..<79, 0...9, purple) > 5 && pixels($0, 65..<79, 13...21, purple) > 3 }
+            && pixels(small(50, SessionSummary()), 65..<79, 0...21, purple) == 0
         let base = values(fixture(18.001, normalText, 940, 260)), same = values(fixture(18.002, normalText, 940, 260)), pressed = values(fixture(18.001, tight, 940, 260))
         let fourOfSix = SessionSummary(ok: true, state: "fresh", mainSessions: 6, working: 4)
         checks["status_updates_on_pressure_without_value_change"] = base != pressed && pressed.change(from: base) == .state
