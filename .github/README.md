@@ -26,7 +26,7 @@ Open the DMG and drag LiteGauge to Applications. macOS 14 or later, Apple Silico
 - `litegauge status --json` and `litegauge watch` print the same readings for scripts.
 - With two Macs, the panel can show both side by side. That part reads data from another app of mine, Cadence, and stays empty without it.
 
-[Website](https://litegauge.tianli.cyou/) (Chinese) · [Releases](https://github.com/zengtianli/LiteGauge/releases) · [Report an issue](https://github.com/zengtianli/LiteGauge/issues)
+[Website](https://litegauge.tianli.cyou/en/) · [Releases](https://github.com/zengtianli/LiteGauge/releases) · [Report an issue](https://github.com/zengtianli/LiteGauge/issues)
 
 Made by [Tianli Zeng](https://tianli.cyou/en)
 

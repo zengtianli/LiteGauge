@@ -18,7 +18,7 @@ The panel compares Air and Mini side by side: CPU, used/total memory, pressure, 
 
 Agents can use `litegauge resources status --json`: `air` and `mini` contain each Mac's readings; `local` preserves native local readings. `litegauge sessions status --json` returns `hosts.air` and `hosts.mini`, each with its own AI counts and validity. Incomplete data returns exit 1 with explicit `null` values for the affected Mac. These queries never connect to the peer or refresh its sample.
 
-[Website and guide](https://litegauge.tianli.cyou) · [Download](https://github.com/zengtianli/LiteGauge/releases/latest) · [Report an issue](https://github.com/zengtianli/LiteGauge/issues)
+[Website and guide](https://litegauge.tianli.cyou/en/) · [Download](https://github.com/zengtianli/LiteGauge/releases/latest) · [Report an issue](https://github.com/zengtianli/LiteGauge/issues)
 
 <img src="docs/media/menubar.png" width="474" alt="Sample menu bar: the Mini group with CPU, memory, disk and AI, plus the UTC+8 clock">
 
