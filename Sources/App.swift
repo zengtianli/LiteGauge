@@ -382,6 +382,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
 
     private func apply(_ snapshot: MetricsSnapshot, sessions: SessionSummary) {
         latest = snapshot
+        let sessions = sessions.holding(latestSessions)
         latestSessions = sessions
         // A quit that waits for the handling in progress must not start another one.
         if !quitAfterCare && !terminationDeferred { automaticCare?.sample(snapshot) }

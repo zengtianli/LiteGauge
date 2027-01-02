@@ -9,7 +9,7 @@
 - 自检在 `UISelfTest.swift`；要用本机真实扫描结果出图，设 `LITEGAUGE_SLIM_REPORT=~/Library/Application Support/LiteGauge/slim-scan.json` 再跑 `--ui-self-test <目录>`。
 - 本仓公开：本人的评语只放 support 目录 `slim-notes.json`，仓里只有通用的 `Resources/slim-catalog.json`。能直接清空的路径写死在 `SlimFiles.clearable`，其它一律进废纸篓；不自动执行任何一项。全局快捷键 ⌃⌥L 开关面板，用共享 `MenuBarHotKey`（设置里可重录），下文“不添加全局快捷键”以此为准。
 
-供电电压：`Sources/PowerInput.swift` 经 AppleSMC 读主板直流输入 `VD0R`/`ID0R`（不要 root），随 MetricsSampler 原 2 秒采样，不另起定时器；12 V 轨低于 12.0 V 黄、低于 11.5 V 红，9–14 V 以外（笔记本适配器）不分级，低于 1 V 不显示。只在面板、首页和 `litegauge status --json`，菜单栏和它的开关 2027-01-02 去掉。
+供电电压：`Sources/PowerInput.swift` 经 AppleSMC 读主板直流输入 `VD0R`/`ID0R`（不要 root），随原 2 秒采样；12 V 轨低于 12.0 V 黄、低于 11.5 V 红，9–14 V 以外（笔记本适配器）不分级，低于 1 V 不显示。只在面板、首页和 `litegauge status --json`，菜单栏和它的开关 2027-01-02 去掉。
 
 2026-12-08 本人：菜单栏 Air、Mini 两组各自开关。新增 `CarePolicy.menuBarMiniEnabled`（默认开），菜单勾选、面板开关、设置窗口「菜单栏」组与 `litegauge menubar mini on|off` 同源；绘制按显示的组从左排（Air、Mini、时钟），三项都关时保留 Mini 一组。下一段「只留 Mini 一组」里 Mini 不可关的部分以本段为准。
 
@@ -32,7 +32,7 @@ macOS 原生极简 App，仅显示 CPU、内存、启动磁盘容量。用户于
 - 视频若由同源 AppKit 离屏渲染生成，明确标注覆盖范围，不能称为用户点击的实机屏幕录制。
 - GUI 用 AppKit，无第三方运行依赖、无 shell 采集，不向外网发送资源数据。CPU/内存合并每 2 秒采样，磁盘容量每 60 秒；锁屏/睡眠停采，唤醒重置 CPU 与连接速率基线。
 - 2026-10-08 用户新增 Air↔Mini 直连／VPS 中转速度：原两机资源块仍共116pt，右侧增加48pt双行速度块，总164pt。`PairLink.swift` 只读 Syncthing 已有本机回环 API（显式127.0.0.1/::1、拒绝重定向/代理），不连外网、不测速下载、不切路由；复用 MetricsSampler 原2秒节奏。primary/secondary按各连接字节差计算收发合计B/s，不再加device总计；回环SSH转发归中转，不按isLocal误认直连。未连／过期／重置／唤醒显示—，不沿用旧路径。开关存CarePolicy.linkSpeedsEnabled，菜单／详情NSSwitch／CareSettings与`link on|off`同源。
-- AI 一格出现 `?`、“总数未知”或 `—` 时先查数据源，不改轻仪（2026-10-09 复盘）：`litegauge sessions status --json` 看哪台是 partial / unavailable；partial 就 `cadence sessions --json` 读 `coverage.<local|mini>.errors`，错误码在共享采样器 `~/Dev/tools/cc-home/tools/harness/session_activity.py` 里搜；unavailable 看对端 `~/Library/Application Support/AutomationMonitor/sessions-cache.json` 的 `error` 与两机 SSH 是否解析得到。采样器改完跑 `tools/harness/tests/test_session_activity.py`，并重新生成两台的 `session-reader.pyz`（Cadence `scripts/deploy-sessions-reader.py`），否则对端看到的仍是旧判定。轻仪只读 `sessions-summary.json`，分母未知按规则显示 `?` 是正确行为。
+- AI 一格出现 `?`、“总数未知”或 `—` 时先查数据源，不改轻仪（2026-10-09 复盘）：`litegauge sessions status --json` 看哪台是 partial / unavailable；partial 就 `cadence sessions --json` 读 `coverage.<local|mini>.errors`，错误码在共享采样器 `~/Dev/tools/cc-home/tools/harness/session_activity.py` 里搜；unavailable 看对端 `~/Library/Application Support/AutomationMonitor/sessions-cache.json` 的 `error` 与两机 SSH 是否解析得到。采样器改完跑 `tools/harness/tests/test_session_activity.py`，并重新生成两台的 `session-reader.pyz`（Cadence `scripts/deploy-sessions-reader.py`），否则对端看到的仍是旧判定。轻仪只读 `sessions-summary.json`，一次没读全就沿用上次读全的数到过期（`holding`），之后才显示 `?`。
 - 保持 CPU 计数器溢出、内存缓存与 APFS 容量口径正确；读取失败显示不可用，不把旧数据装作新数据。
 - 不添加全局快捷键；标准菜单键盘操作、⌘R 刷新、⌘Q 退出。
 - 改完直接装机，不再询问（用户 2026-10-06：“以后不要问我了，直接安装 磨磨唧唧的快点”）：构建、核心测试和离屏自检通过后，`scripts/package-release.sh` 签名公证放后台跑，随即 `bash scripts/install.sh --restart` 装到 /Applications 并后台重启，回读版本、运行实例与可执行哈希后再汇报。装机不改用户现有策略与开关；要不要顺手改设置不单独提问，保持原状并在汇报里说明怎么改。发 GitHub Release、部署官网、推送公开仓不在此列，仍按发版流程；替换/退出 Stats、开机启动须当场授权。后台验证只启动本项目测试实例，不抢焦点。

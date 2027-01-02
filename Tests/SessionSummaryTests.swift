@@ -28,6 +28,16 @@ func runSessionSummaryTests(_ check: (Bool, String) -> Void) {
     check(partial.menuBarRatio == "2/?", "sessions: incomplete coverage never puts the observed lower bound in the denominator")
     check(SessionSummary.decode(cache(), now: Date(timeIntervalSince1970: 1121)).menuBarRatio == "—"
           && SessionSummary().menuBarRatio == "—", "sessions: stale or missing cache clears the menu-bar ratio")
+    // One incomplete sample keeps the last complete counts until those expire by their own time.
+    let blind = SessionSummary.decode(cache(["ok": false], counts: ["main_sessions": NSNull(), "subagents": NSNull(), "working": 0, "waiting": 0, "idle": 0, "unknown": 5]), now: now)
+    let whole = SessionSummary(hosts: ["mini": fresh, "air": blind]), broken = SessionSummary(hosts: ["mini": blind, "air": fresh])
+    check(blind.menuBarRatio == "—" && blind.holding(fresh, now: now).menuBarRatio == "2/5" && partial.holding(blind, now: now).menuBarRatio == "2/?"
+          && blind.holding(fresh, now: Date(timeIntervalSince1970: 1121)).menuBarRatio == "—",
+          "sessions: an incomplete sample keeps the last complete counts only until they expire")
+    check(broken.holding(whole, now: now).hosts.mapValues(\.menuBarRatio) == ["mini": "2/5", "air": "2/5"]
+          && broken.holding(broken.holding(whole, now: now), now: Date(timeIntervalSince1970: 1121)).forHost("mini").menuBarRatio == "—"
+          && SessionSummary(hosts: ["mini": SessionSummary(state: "stale")]).holding(whole, now: now).forHost("mini").menuBarRatio == "—",
+          "sessions: each machine is held on its own; a stale or missing source is never covered up")
     check(SessionSummary.decode(cache(["ok": false]), now: now).mainSessions == nil,
           "sessions: ok false never proves a total even if a producer supplied one")
     for (name, data) in [

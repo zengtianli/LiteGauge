@@ -20,9 +20,24 @@ struct SessionSummary: Encodable, Equatable {
 
     func forHost(_ role: String) -> SessionSummary { hosts[role] ?? SessionSummary(state: "missing") }
 
+    /// One sample that came back incomplete (a busy Mac, a session just starting) does not blank the counts: a machine keeps
+    /// its last complete reading for as long as that reading itself says it holds, and only then shows the incomplete one.
+    func holding(_ last: SessionSummary, now: Date = Date()) -> SessionSummary {
+        func keeps(_ old: SessionSummary, over new: SessionSummary) -> Bool {
+            new.state == "partial" && old.state == "fresh" && (old.expiresAt ?? 0) >= now.timeIntervalSince1970
+        }
+        var result = keeps(last, over: self) ? last : self
+        result.hosts = hosts.reduce(into: [:]) { held, entry in
+            held[entry.key] = last.hosts[entry.key].map { keeps($0, over: entry.value) ? $0 : entry.value } ?? entry.value
+        }
+        return result
+    }
+
     /// Working main sessions / open main sessions. A partial source never proves a denominator.
     var menuBarRatio: String {
         guard ["fresh", "partial"].contains(state), let working else { return "—" }
+        // Nothing could be told about any session: that is not "0 working".
+        if state == "partial", working == 0, (unknown ?? 0) > 0 { return "—" }
         return "\(working)/\(mainSessions.map(String.init) ?? "?")"
     }
 
