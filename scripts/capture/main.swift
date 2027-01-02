@@ -18,21 +18,16 @@ func save(_ image: NSImage, _ url: URL) throws {
     try rep.representation(using: .png, properties: [:])!.write(to: url)
 }
 
-let captureDelegate = AppDelegate(benchmark: nil)
-let productionPanel = captureDelegate.preparePanelForSnapshot()
-productionPanel.subviews.compactMap { $0 as? NSImageView }.first?.image = NSImage(contentsOfFile: "icon/AppIcon.icns")
-// Stable public sample values; neither local session paths nor the user's policy appear in media.
-productionPanel.setCare(text: example("超预算自动处理已关闭", "Auto-handling over budget is off"), enabled: false)
-productionPanel.subviews.compactMap { $0 as? NSTextField }
-    .first(where: { $0.stringValue == "Air ↔ Mini" })?.stringValue = example("Air ↔ Mini · 示例数据", "Air ↔ Mini · example data")
-// Sample outage history: this Mac's own does not appear in media.
-productionPanel.setPower(diagnosis: PowerDiagnosis(generatedAt: Date(timeIntervalSince1970: 0), since: nil, events: [], orderlyCount: 0,
-    last24h: 0, last7d: 0, last30d: 0, currentReason: nil, dominant: nil, knownCount: 0, dominantCount: 0, quickRepeatCount: 0,
-    peakSurvived: nil, maxBeforeCut: nil, verdict: String(localized: "近 30 天没有异常断电。"), evidence: [], advice: nil, loadNote: nil))
+// Made-up rows through the stub engine: nothing on this Mac is read into the picture.
+let publicModel = MainActor.assumeIsolated { () -> HomeModel in
+    let model = HomeModel(), stub = StubSlimEngine()
+    model.engine = stub; model.load(stub.report); return model
+}
+let publicLive = LiveReadings()
 let publicSessions = SessionSummary(hosts: [
     "air": SessionSummary(ok: true, state: "fresh", mainSessions: 5, subagents: 0, working: 1, waiting: 1, idle: 3, unknown: 0),
     "mini": SessionSummary(ok: true, state: "fresh", mainSessions: 7, subagents: 0, working: 3, waiting: 1, idle: 3, unknown: 0)])
-productionPanel.sessions.update(publicSessions)
+publicLive.sessions = publicSessions
 // Independent route examples illustrate the three quality levels; these are not live measurements
 // or a claim that the three transports carried these rates simultaneously.
 let publicRoutes = [
@@ -49,17 +44,18 @@ let publicRoutes = [
 let publicLinks = PairLinkReading(state: "fresh", currentRoute: "direct", direct: publicRoutes[0].lane,
     relay: LinkLane(state: "inactive"), routes: publicRoutes, routeState: "fresh",
     selectedRoute: "direct", syncRoute: "direct")
+let publicMini = MiniResources(state: "fresh", observedAt: 1791381600, expiresAt: 1791382500,
+    intervalSeconds: 300, cpuPercent: 24, cpuCount: 10, load1m: 2, memoryUsedBytes: 8 * 1_073_741_824,
+    memoryTotalBytes: 16 * 1_073_741_824, memoryPressure: "normal", swapUsedBytes: 0,
+    diskFreeBytes: 1_600_000_000_000, diskTotalBytes: 2_000_000_000_000, diskUsedPercent: 20)
 func panel(_ snapshot: MetricsSnapshot) -> NSImage {
-    let view = productionPanel
-    view.update(snapshot)
-    view.resources.updateMini(MiniResources(state: "fresh", observedAt: 1791381600, expiresAt: 1791382500,
-        intervalSeconds: 300, cpuPercent: 24, cpuCount: 10, load1m: 2, memoryUsedBytes: 8 * 1_073_741_824,
-        memoryTotalBytes: 16 * 1_073_741_824, memoryPressure: "normal", swapUsedBytes: 0,
-        diskFreeBytes: 1_600_000_000_000, diskTotalBytes: 2_000_000_000_000, diskUsedPercent: 20))
-    view.links.update(publicLinks)
-    let image = NSImage(size: view.bounds.size)
-    image.addRepresentation(PanelSnapshotRenderer.bitmap(view, appearance: .aqua))
-    return image
+    MainActor.assumeIsolated {
+        var shown = snapshot; shown.link = publicLinks
+        publicLive.snapshot = shown
+        let view = Offscreen.host(MenuPanel(model: publicModel, live: publicLive)), image = NSImage(size: view.bounds.size)
+        image.addRepresentation(Offscreen.bitmap(view, settle: 0.1))
+        return image
+    }
 }
 
 let fixture = MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 0), cpuPercent: 22,
@@ -69,7 +65,7 @@ let fixture = MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 0), cpuPerc
         availableBytes: 180_000_000_000, sampledAt: Date(timeIntervalSince1970: 0)), errors: [],
     power: PowerInputReading(volts: 12.49, amps: 2.48))
 try save(panel(fixture), out.appendingPathComponent("panel.png"))
-let fixturePair = PairResources(local: fixture, mini: productionPanel.resources.mini)
+let fixturePair = PairResources(local: fixture, mini: publicMini)
 let bar = StatusRenderer.image(StatusRenderer.Values(mini: fixturePair.mini, sessions: publicSessions, dark: false, power: fixture.power))
 try save(bar, out.appendingPathComponent("menubar.png"))
 if CommandLine.arguments.contains("--panel-only") { exit(0) }
@@ -152,9 +148,9 @@ for second in 0..<24 {
     }
     text("轻仪 LiteGauge · " + captions[second / 8].0, 822, 34)
     text("同源界面离屏演示 · 本机资源实时采样；对端、AI 与连接读数为示例", 777, 21, .secondaryLabelColor)
-    let pair = PairResources(local: current, mini: productionPanel.resources.mini)
+    let pair = PairResources(local: current, mini: publicMini)
     let status = StatusRenderer.image(StatusRenderer.Values(mini: pair.mini,
-        sessions: productionPanel.sessions.value, dark: false, power: current.power))
+        sessions: publicSessions, dark: false, power: current.power))
     let statusWidth = status.size.width * 2
     status.draw(in: NSRect(x: (1280 - statusWidth) / 2, y: 690, width: statusWidth, height: status.size.height * 2))
     text("菜单栏：Mini 资源、供电与东八区日期时间（放大展示）", 644, 18, .secondaryLabelColor)
@@ -171,4 +167,4 @@ let encoder = JSONEncoder()
 encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 encoder.dateEncodingStrategy = .iso8601
 try encoder.encode(samples).write(to: out.appendingPathComponent("samples.json"))
-print("Captured 24 seconds using production GaugePanelView, StatusRenderer, and MetricsSampler")
+print("Captured 24 seconds using production MenuPanel, StatusRenderer, and MetricsSampler")

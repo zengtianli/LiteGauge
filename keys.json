@@ -1,4 +1,9 @@
 [
-  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘R","description":"菜单打开时立即刷新"},
-  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘Q","description":"菜单打开时退出轻仪"}
+  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘R","description":"立即刷新"},
+  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘Q","description":"退出轻仪"},
+  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘1","description":"主窗口：首页"},
+  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘2","description":"主窗口：硬盘"},
+  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘3","description":"主窗口：内存"},
+  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘4","description":"主窗口：处理器"},
+  {"component":"LiteGauge","mode":"app:LiteGauge","key":"⌘5","description":"主窗口：应用"}
 ]

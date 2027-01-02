@@ -8,9 +8,9 @@
   "unreadable": "摘要暂不可读 · 状态未知",
   "invalid": "摘要格式有误 · 状态未知",
   "stale": "Cadence 摘要已过期 · 状态未知",
-  "cadenceMissing": "未安装 Cadence，无法打开 AI 会话页",
-  "routeMissing": "Cadence 尚未提供 AI 会话跳转入口",
-  "openFailed": "Cadence 未接受跳转请求",
-  "requested": "已请求 Cadence 打开 AI 会话页",
-  "preview": "将请求 Cadence 打开 AI 会话页"
+  "tallyMissing": "未安装 Tally，无法打开 AI 会话",
+  "routeMissing": "这版 Tally 尚未提供跳转入口",
+  "openFailed": "Tally 未接受跳转请求",
+  "requested": "已请求 Tally 打开主窗口",
+  "preview": "将请求 Tally 打开主窗口"
 }

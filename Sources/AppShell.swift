@@ -5,15 +5,13 @@ import AppKit
 /// the app menu after 关于; this builds everything around them. Actions with a nil target go down the responder chain,
 /// so 拷贝 / 全选 / 关闭 act on whatever window is in front.
 enum MainMenu {
-    static func install(quit: Selector, diagnose: Selector, slim: Selector, target: AnyObject) {
+    static func install(quit: Selector, diagnose: Selector, page: Selector, target: AnyObject) {
         let root = NSMenu()
         let appMenu = NSMenu(title: String(localized: "轻仪"))
         appMenu.addItem(withTitle: String(localized: "关于轻仪"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
         let diagnoseItem = NSMenuItem(title: String(localized: "资源建议与自动处理…"), action: diagnose, keyEquivalent: "")
         diagnoseItem.target = target; appMenu.addItem(diagnoseItem)
-        let slimItem = NSMenuItem(title: SlimText.pick("Slim Down…", "精简…"), action: slim, keyEquivalent: "")
-        slimItem.target = target; appMenu.addItem(slimItem)
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: String(localized: "隐藏轻仪"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let others = appMenu.addItem(withTitle: String(localized: "隐藏其他"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -34,6 +32,13 @@ enum MainMenu {
         edit.addItem(withTitle: String(localized: "粘贴"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: String(localized: "全选"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         root.addItem(submenu: edit)
+
+        let view = NSMenu(title: SlimText.pick("View", "显示"))
+        for (index, one) in HomePage.allCases.enumerated() {
+            let item = NSMenuItem(title: one.title, action: page, keyEquivalent: "\(index + 1)")
+            item.target = target; item.tag = index; view.addItem(item)
+        }
+        root.addItem(submenu: view)
 
         // 立即刷新 (⌘R) is added by the shared AppShortcuts as its own 操作 menu, with a switchable shortcut.
         let window = NSMenu(title: String(localized: "窗口"))

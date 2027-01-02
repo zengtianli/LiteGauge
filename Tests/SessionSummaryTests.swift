@@ -66,6 +66,23 @@ func runSessionSummaryTests(_ check: (Bool, String) -> Void) {
     check(changed.lines(fresh)[0] == "会话 5" && changed["stale"] == "稍后刷新", "sessions: a wording key changes without rebuilding")
     check(SessionSummaryWords(data: Data(#"{"title":"","stale":"替换"}"#.utf8))["stale"] == words["stale"],
           "sessions: invalid wording falls back as a whole")
+    // The entry opens Tally since 2027-01-02. A support or published file from before has cadenceMissing and no tallyMissing:
+    // it is still taken, its other wording counts, and what it says about opening Cadence does not.
+    let older = Data(#"{"title":"会话 {main}","cadenceMissing":"未安装 Cadence","routeMissing":"Cadence 没有入口","requested":"已请求 Cadence"}"#.utf8)
+    check(SessionSummaryWords.parse(older) == ["title": "会话 {main}"] && HotData.valid("session-summary-words.json", older)
+          && SessionSummaryWords.parse(Data(#"{"cadenceMissing":"未安装 Cadence"}"#.utf8)) != nil,
+          "sessions: a wording file from before Tally is accepted without its Cadence lines")
+    let bundledWords = Data(#"{"title":"AI {main}","tallyMissing":"No Tally","routeMissing":"No route"}"#.utf8)
+    let overOlder = SessionSummaryWords(layers: [bundledWords, older])
+    check(overOlder["tallyMissing"] == "No Tally" && overOlder["routeMissing"] == "No route" && overOlder["requested"] == words["requested"]
+          && overOlder.lines(fresh)[0] == "会话 5", "sessions: a key the older file lacks comes from the bundled wording")
+    check(SessionSummaryWords.parse(Data(#"{"tallyMissing":"装 Tally","requested":"已请求"}"#.utf8)) == ["tallyMissing": "装 Tally", "requested": "已请求"],
+          "sessions: a current wording file may change the navigation lines")
+    for name in ["session-summary-words.json", "session-summary-words.en.json"] {
+        let shipped = (try? Data(contentsOf: URL(fileURLWithPath: "Resources/" + name))).flatMap(SessionSummaryWords.parse) ?? [:]
+        check(["tallyMissing", "routeMissing", "openFailed", "requested", "preview"].allSatisfy { shipped[$0]?.contains("Tally") == true },
+              "sessions: \(name) names Tally in every navigation line")
+    }
     check((try? CLI.parse(["sessions", "status", "--json"], invokedAs: "litegauge").get()) == .sessions(json: true, open: false, dryRun: false)
           && (try? CLI.parse(["sessions", "open", "--dry-run"], invokedAs: "litegauge").get()) == .sessions(json: false, open: true, dryRun: true),
           "sessions: explicit query and navigation commands parse")

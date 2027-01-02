@@ -21,7 +21,6 @@ enum CLICommand: Equatable {
     case shortcuts(action: String, value: String?, json: Bool)   // status | on | off | bind <⌘R|⇧⌘R>   // status | refresh: the hot-updatable data files (HotData)
     case link(action: String, json: Bool)
     case menubar(item: String?, on: Bool, json: Bool)   // item nil = status
-    case power(json: Bool)                              // power-cut history and diagnosis (PowerEvents.swift)
     case sessions(json: Bool, open: Bool, dryRun: Bool)
     case slim(action: String, ids: [String], tab: String?, choice: String?, json: Bool, dryRun: Bool)   // scan | status | act | decide | restore
     case diagnose(json: Bool, sort: DiagnosticSort, limit: Int)
@@ -82,21 +81,17 @@ enum CLI {
           refresh 从 iCloud 私有渠道 data/ 取新发布的文件，用生产解析器校验后才换上，校验不过的保留上一份。App 启动、检查更新和每 30 分钟也做同一件事。
       litegauge menubar status | menubar clock on|off | menubar air on|off | menubar mini on|off | menubar power on|off | menubar dock on|off [--json]
           菜单栏显示开关：东八区时间（默认开）、Air 一组（默认关）；dock 是程序坞与 ⌘Tab（默认开，关掉后只在开着窗口时出现）。与菜单及设置窗口「菜单栏」同源。
-      litegauge power status [--json]
-          断电记录与诊断：从系统开关机记录（wtmp）数出每次没有正常关机就断电的时间，配上电源管理芯片的原因码
-          （kern.shutdownreason，轻仪每次启动记下；vddmain_uvlo 是主供电欠压）、PowerLog 的整机功耗和崩溃报告，
-          给出原因、依据和建议。与面板「供电与断电」和「断电诊断」窗口同源。只读，不要 root。
       litegauge sessions status [--json] | sessions open [--dry-run] [--json]
           status 分别输出 Air 与 Mini 各自 AI 计数，不显示合计。只读 Cadence 派生摘要。
           每台独立过期；缺失、损坏、过期时该机数量为未知（JSON null），退出 1。
-          open 请求已安装 Cadence 打开 AI 会话页；--dry-run 仅检查跳转入口，不打开窗口。
-      litegauge slim scan | slim status [--tab apps|own|now|disk] [--json]
-          精简：同一件事装了几个的 App、自家 App 的改写清单、开机以来谁最占处理器和内存、没人管的缓存。
-          scan 现扫一遍（含逐个量文件夹，约一两分钟）并存下结果；status 读上次的结果。与「精简」窗口同源。
+          open 请求已安装的 Tally 打开主窗口看 AI 会话（tally://open）；--dry-run 仅检查跳转入口，不打开窗口。
+      litegauge slim scan | slim status [--tab disk|memory|cpu|apps|own] [--json]
+          主窗口的内容：硬盘上能清的、谁占着内存、谁一直在用处理器、重复的 App；own 是自家 App 的改写清单。
+          scan 现扫一遍（含逐个量文件夹，约一两分钟）并存下结果；status 读上次的结果。与主窗口、菜单栏面板同源。
       litegauge slim act <id>... (--dry-run | --yes) [--json]
           照这一行办：卸掉和移到废纸篓的能用 slim restore 放回；退出只发正常退出；清缓存、结束程序不能撤。
       litegauge slim decide keep|later|do|skip|reset <id>... [--json]
-          只记决定，不动东西。later 第二天会再出现；do、skip 用在自家 App 那一页。
+          只记决定，不动东西。later 第二天会再出现；do、skip 用在 own 里。
       litegauge slim restore (--dry-run | --yes) [--json]
           把上一次 slim act 移进废纸篓的放回原处。
       litegauge guide status | guide reset | guide seen | guide picture --out <png> [--json]
@@ -173,7 +168,7 @@ enum CLI {
     读命令（只读，不写任何文件或状态）：
       litegauge status | guide status | resources status | data status | shortcuts status | link status | menubar status | watch | diagnose | care plan | care status | care budget status | care protect list | app status | sessions status | --version
       预览同样只读：care reclaim --dry-run、care run --dry-run、process quit|restart --dry-run、app quit --dry-run、sessions open --dry-run。
-      打开窗口：sessions open 请求 Cadence 打开 AI 会话页，只在用户主动调用时执行，不采集会话。
+      打开窗口：sessions open 请求 Tally 打开主窗口，只在用户主动调用时执行，不采集会话。
       配置与更新（litegauge 之后接下面的子命令）：
     \(lifecycle.read)
     写命令（与菜单、设置窗口改的是同一份设置；改完用 care status 读回）：
@@ -238,7 +233,7 @@ enum CLI {
     static let windowOnly: [(name: String, note: String)] = [
         ("资源建议与自动处理…", "打开诊断窗口；内容用 diagnose、care plan 读"),
         ("设置…", "打开设置窗口；各项用 care status、config status、update check 读，care budget、care protect、care enable|disable、config sync|import、update install 改"),
-        ("精简…", "打开精简窗口；内容用 slim status 读，slim act、slim decide、slim restore 办"),
+        ("打开轻仪", "打开主窗口（首页、硬盘、内存、处理器、应用，⌘1–⌘5）；内容用 slim status 读，slim act、slim decide、slim restore 办"),
         ("打开活动监视器…", "打开系统自带的活动监视器；进程占用用 diagnose 读"),
         ("资源建议窗口：空格预览、⌘C 拷贝、右键、⌘F 本页找", "只在窗口里有意义的键盘与预览；同样的数据由 care reclaim --dry-run、diagnose 读"),
         ("主菜单：关于、隐藏、窗口菜单", "系统标准菜单项，没有对应的数据或设置"),
@@ -256,7 +251,7 @@ enum CLI {
         return options(Array(args.dropFirst(ids.count)), switches: switches, valued: action == "status" || action == "scan" ? ["--tab"] : []).flatMap { found in
             if ["act", "decide"].contains(action) && ids.isEmpty { return fail("slim \(action) 需要至少一个 id（slim status 里有）") }
             if ["scan", "status", "restore"].contains(action) && !ids.isEmpty { return fail("slim \(action) 不接 id") }
-            if let tab = found["--tab"], SlimItem.Tab(rawValue: tab) == nil { return fail("--tab 须为 apps、own、now 或 disk") }
+            if let tab = found["--tab"], SlimItem.Tab(rawValue: tab) == nil { return fail("--tab 须为 disk、memory、cpu、apps 或 own") }
             if switches.contains("--yes") && (found["--yes"] != nil) == (found["--dry-run"] != nil) { return fail("slim \(action) 需要 --dry-run 或 --yes，任选一个") }
             return .success(.slim(action: action, ids: Array(ids), tab: found["--tab"], choice: choice, json: found["--json"] != nil, dryRun: found["--dry-run"] != nil))
         }
@@ -266,7 +261,7 @@ enum CLI {
     static func wantsJSON(_ args: [String]) -> Bool { args.contains("--json") }
 
     static let usageText = """
-    用法：litegauge status [--json] | power status [--json] | care plan|status [--json] | care reclaim (--dry-run | --yes) [--keep-apps] [--only <bundle id>]... [--keep-background] [--json] | care protect add|remove <bundle id> | care protect list|reset [--json] | care budget set <GiB>|idle <分钟>|on|off|close-apps|keep-apps|status [--json] | care run|enable|disable|browsers（已并入，见 --help） | diagnose [--sort memory|cpu] [--limit 1..50|all] [--json] | process quit|restart --pid <pid> --token <token> (--dry-run | --yes) | watch [--interval <秒>] [--count <次数>] [--json] | app status [--json] | app quit (--dry-run | --yes) [--pid <pid>] [--json] | config status | config export -o <文件> [--force] | config import <文件> --yes | config sync on|off --yes [--dry-run] | update check [--json] | update install --yes [--dry-run] | --version | --help
+    用法：litegauge status [--json] | care plan|status [--json] | care reclaim (--dry-run | --yes) [--keep-apps] [--only <bundle id>]... [--keep-background] [--json] | care protect add|remove <bundle id> | care protect list|reset [--json] | care budget set <GiB>|idle <分钟>|on|off|close-apps|keep-apps|status [--json] | care run|enable|disable|browsers（已并入，见 --help） | diagnose [--sort memory|cpu] [--limit 1..50|all] [--json] | process quit|restart --pid <pid> --token <token> (--dry-run | --yes) | watch [--interval <秒>] [--count <次数>] [--json] | app status [--json] | app quit (--dry-run | --yes) [--pid <pid>] [--json] | config status | config export -o <文件> [--force] | config import <文件> --yes | config sync on|off --yes [--dry-run] | update check [--json] | update install --yes [--dry-run] | --version | --help
     litegauge 不带参数不会启动菜单栏 App；从「应用程序」打开，或 open -g -j /Applications/LiteGauge.app。
     """
 
@@ -320,9 +315,6 @@ enum CLI {
             return options(Array(rest.dropFirst(2)), switches: ["--json"]).map {
                 .menubar(item: rest[0], on: rest[1] == "on", json: $0["--json"] != nil)
             }
-        case "power":
-            guard rest.first == "status" else { return fail("power 需要 status") }
-            return options(Array(rest.dropFirst()), switches: ["--json"]).map { .power(json: $0["--json"] != nil) }
         case "sessions":
             guard let action = rest.first, ["status", "open"].contains(action) else { return fail("sessions 需要 status 或 open") }
             return options(Array(rest.dropFirst()), switches: action == "open" ? ["--json", "--dry-run"] : ["--json"]).map {

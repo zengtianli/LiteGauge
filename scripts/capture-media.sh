@@ -7,14 +7,16 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != '--diagnosis-only' ] && [ "$1
 fi
 mkdir -p build/media docs/media
 JOBS="${SOP_BUILD_JOBS:-$(sysctl -n hw.ncpu)}"
-xcrun swiftc -j "$JOBS" -num-threads "$JOBS" -whole-module-optimization -swift-version 5 -O -sdk "$(xcrun --sdk macosx --show-sdk-path)" Sources/Metrics.swift Sources/PowerInput.swift Sources/PowerEvents.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/Slim.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/PowerEventsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/ProductBasics.swift Sources/ProductBasicsSelfTest.swift Sources/AppShortcuts.swift Sources/SettingsImport.swift Sources/LaneSignal.swift Sources/DiagnosisList.swift Sources/SlimUI.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift Sources/AppGuide.swift Sources/FirstRun.swift scripts/capture/main.swift -o build/media/capture
+xcrun swiftc -j "$JOBS" -num-threads "$JOBS" -whole-module-optimization -swift-version 5 -O -sdk "$(xcrun --sdk macosx --show-sdk-path)" Sources/Metrics.swift Sources/PowerInput.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/Slim.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/ProductBasics.swift Sources/ProductBasicsSelfTest.swift Sources/AppShortcuts.swift Sources/SettingsImport.swift Sources/LaneSignal.swift Sources/DiagnosisList.swift Sources/HomeModel.swift Sources/HomeView.swift Sources/MenuPanel.swift Sources/StatusRenderer.swift Sources/SlimCommand.swift Sources/UISelfTest.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift Sources/AppGuide.swift Sources/FirstRun.swift scripts/capture/main.swift -o build/media/capture
+# The panel looks for its pictures next to the executable.
+cp Resources/*.webp build/media/
 if [ "${1:-}" = '--english' ]; then
   # Same renderer and example values with the app's English strings; the Chinese media stay untouched.
   # A bare executable has no String Catalog, so it runs from a small bundle carrying the compiled one.
   BUNDLE=build/media-en/Capture.app/Contents
   rm -rf build/media-en
   mkdir -p "$BUNDLE/MacOS" "$BUNDLE/Resources"
-  cp build/media/capture "$BUNDLE/MacOS/capture"
+  cp build/media/capture "$BUNDLE/MacOS/capture"; cp Resources/*.webp "$BUNDLE/Resources/"
   for CATALOG in Resources/*.xcstrings; do xcrun xcstringstool compile "$CATALOG" --output-directory "$BUNDLE/Resources"; done
   plutil -create xml1 "$BUNDLE/Info.plist"
   plutil -insert CFBundleIdentifier -string cyou.tianli.litegauge.media-capture "$BUNDLE/Info.plist"
@@ -35,7 +37,7 @@ manifest['english_screenshots'] = {
     'recorded_at': datetime.datetime.now().astimezone().isoformat(),
     'method': 'The same production AppKit views and example values as the Chinese screenshots, rendered offscreen with the English String Catalog. The video is not re-recorded in English: it shows the Chinese interface with demo.en.vtt captions.',
     'images_sha256': {name: sha('docs/media/' + name) for name in ('panel-en.png', 'diagnosis-en.png')},
-    'sources_sha256': {name: sha(name) for name in ('Sources/PanelUI.swift', 'Sources/DiagnosticsUI.swift', 'Sources/DiagnosisList.swift', 'Resources/Localizable.xcstrings', 'scripts/capture/main.swift')},
+    'sources_sha256': {name: sha(name) for name in ('Sources/MenuPanel.swift', 'Sources/DiagnosticsUI.swift', 'Sources/DiagnosisList.swift', 'Resources/Localizable.xcstrings', 'scripts/capture/main.swift')},
 }
 path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')
 PY
@@ -55,20 +57,20 @@ manifest['metadata_scope'] = 'Top-level version/time and video coverage describe
 manifest['panel'] = {
     'version': plistlib.loads((root/'Info.plist').read_bytes())['CFBundleShortVersionString'],
     'recorded_at': datetime.datetime.now().astimezone().isoformat(),
-    'method': 'Complete production GaugePanelView rendered offscreen in a never-ordered AppKit window.',
-    'coverage': 'Production dual-Mac resource and AI panel, three direct/EasyTier/VPS routes with latency and independently coloured incoming/outgoing rates, budget switch and original actions; explicitly labelled example values.',
+    'method': 'Complete production MenuPanel rendered offscreen in a never-ordered AppKit window.',
+    'coverage': 'Production menu-bar panel: how this Mac is doing, what can be given back, who holds the memory, the three routes, AI sessions; made-up example values.',
     'route_examples': {'response_milliseconds': [83, 180, 1570], 'total_bytes_per_second': [4200000, 320000, 4200], 'scope': 'Independent illustrative quality levels, not live measurements or simultaneous three-route traffic.'},
     'not_covered': ['Physical clicks', 'System popover presentation', 'Actual app opening or quit'],
     'sources_sha256': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in
-        [root/'Sources/PanelUI.swift', root/'Sources/PairLink.swift', root/'Sources/Metrics.swift', root/'Sources/SessionSummaryUI.swift', root/'Sources/SessionSummary.swift', root/'Sources/MiniResources.swift', root/'Sources/App.swift', root/'scripts/capture/main.swift']},
+        [root/'Sources/MenuPanel.swift', root/'Sources/PairLink.swift', root/'Sources/Metrics.swift', root/'Sources/SessionSummaryUI.swift', root/'Sources/SessionSummary.swift', root/'Sources/MiniResources.swift', root/'Sources/StatusRenderer.swift', root/'scripts/capture/main.swift']},
     'image_sha256': hashlib.sha256((root/'docs/media/panel.png').read_bytes()).hexdigest()
 }
 manifest['menubar'] = {
     'version': manifest['panel']['version'], 'recorded_at': manifest['panel']['recorded_at'],
     'method': 'Production StatusRenderer rendered offscreen with the same explicit example model as panel.',
     'width_points': __import__('struct').unpack('>I', (root/'docs/media/menubar.png').read_bytes()[16:20])[0] // 2,
-    'coverage': 'Default menu bar since 2026-10-25: the Mini resource group (CPU, memory and disk bars, Mini AI) in load colours, DC input power and voltage (since 2026-12-13, on Macs that report them), and the UTC+8 second clock. The Air group and the clock are separate switches; the three connection routes live in the panel, not the menu bar.',
-    'sources_sha256': {key: value for key, value in manifest['panel']['sources_sha256'].items() if key in ['Sources/App.swift', 'Sources/PairLink.swift', 'Sources/Metrics.swift', 'scripts/capture/main.swift']},
+    'coverage': 'Menu bar since 2027-01-02: processor ring and percentage, memory and disk bars, AI sessions working / open, supply voltage on Macs that report it, and the UTC+8 clock. Plain while normal, coloured only when a reading is not. Each part has its own switch.',
+    'sources_sha256': {key: value for key, value in manifest['panel']['sources_sha256'].items() if key in ['Sources/StatusRenderer.swift', 'Sources/PairLink.swift', 'Sources/Metrics.swift', 'scripts/capture/main.swift']},
     'image_sha256': hashlib.sha256((root/'docs/media/menubar.png').read_bytes()).hexdigest()
 }
 path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')
@@ -116,7 +118,7 @@ media = root / 'docs/media'
 00:16.000 --> 00:24.000
 磁盘详情显示剩余空间；日常点击菜单或按 ⌘R 可立即刷新。
 ''')
-sources = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [root/'Sources/App.swift', root/'Sources/Metrics.swift', root/'Sources/PairLink.swift', root/'Sources/PanelUI.swift', root/'Sources/Diagnostics.swift', root/'Sources/DiagnosticsUI.swift', root/'Sources/ResourceActions.swift', root/'Sources/ResourceCare.swift', root/'Sources/ResourceCareRuntime.swift', root/'Sources/BrowserRecovery.swift', root/'scripts/capture/main.swift']}
+sources = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in [root/'Sources/App.swift', root/'Sources/Metrics.swift', root/'Sources/PairLink.swift', root/'Sources/MenuPanel.swift', root/'Sources/Diagnostics.swift', root/'Sources/DiagnosticsUI.swift', root/'Sources/ResourceActions.swift', root/'Sources/ResourceCare.swift', root/'Sources/ResourceCareRuntime.swift', root/'Sources/BrowserRecovery.swift', root/'scripts/capture/main.swift']}
 version = plistlib.loads((root / 'Info.plist').read_bytes())['CFBundleShortVersionString']
 manifest = {'version': version, 'recorded_at': datetime.datetime.now().astimezone().isoformat(),
     'method': 'Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.',

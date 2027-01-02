@@ -44,77 +44,6 @@ if let live = SMCPowerReader()?.read() {
     check(MetricsSampler().sample().power != nil, "sampler carries DC input")
 }
 
-// Power cuts (2026-12-13): a cut is a boot with no shutdown record before it; the cause comes from the power
-// controller's codes (kernel now, the App's journal for earlier boots, PowerLog for a few more).
-check(PowerCutCause.classify(reason: "por rst rst_in,reset_in_fall crash,crash0_in uv,por_warn uv,vddmain_uvlo por r") == .undervoltage
-      && PowerCutCause.keyCode("por rst crash,crash0_in uv,vddmain_uvlo") == "vddmain_uvlo", "under-voltage codes")
-check(PowerCutCause.classify(reason: "crash,crash0_in,rst") == .reset && PowerCutCause.classify(reason: nil) == .unknown
-      && PowerCutCause.classify(reason: nil, panicReport: true) == .panic && PowerCutCause.classify(reason: "thermtrip") == .thermal,
-      "other power-cut causes")
-do {
-    let t0 = Date(timeIntervalSince1970: 1_797_000_000)
-    func at(_ minutes: Double) -> Date { t0.addingTimeInterval(minutes * 60) }
-    func key(_ date: Date, _ shift: Int = 0) -> String { String(Int(date.timeIntervalSince1970) + shift) }
-    let log = [BootLogEntry(at: at(205), shutdown: false), BootLogEntry(at: at(0), shutdown: false),
-               BootLogEntry(at: at(100), shutdown: false), BootLogEntry(at: at(100), shutdown: true),   // orderly restart
-               BootLogEntry(at: at(200), shutdown: false)]                                            // cuts at 200 and 205
-    var journal = PowerJournal()
-    journal.reasons[key(at(200), -3)] = "crash,crash0_in,por,rst,uv,por_warn,uv,vddmain_uvlo"
-    journal.tails[key(at(200))] = PowerTail(sessionBoot: Int(at(200).timeIntervalSince1970), lastSeenAt: at(204), lastVolts: 12.48,
-                                            lastWatts: 25, minVolts: 12.47, peakWatts: 30, samples: 30)
-    let diagnosis = PowerDiagnostics.build(now: at(210), log: log, journal: journal, currentBoot: Int(at(205).timeIntervalSince1970),
-                                           currentReason: "por uv,vddmain_uvlo", powerLogReasons: [],
-                                           loads: [LoadPoint(at: at(150), watts: 48), LoadPoint(at: at(199), watts: 8)], panics: [])
-    check(diagnosis.events.map(\.bootAt) == [at(205), at(200)] && diagnosis.orderlyCount == 1 && diagnosis.last24h == 2,
-          "power cuts are boots without a shutdown record")
-    check(diagnosis.events.map { $0.reasonSource ?? "" } == ["kernel", "journal"] && diagnosis.dominant == .undervoltage
-          && diagnosis.dominantCount == 2, "power-cut reason sources")
-    check(diagnosis.events[0].tail?.lastVolts == 12.48 && diagnosis.events[0].shortlyAfterBoot && !diagnosis.events[1].shortlyAfterBoot
-          && diagnosis.quickRepeatCount == 1, "black box of the ended session, quick repeat")
-    check(diagnosis.events[1].loadBefore?.watts == 8 && diagnosis.peakSurvived?.watts == 48
-          && diagnosis.loadNote?.hasPrefix("不是负载过重") == true, "load before the cut against the load that did not cut")
-    let calm = PowerDiagnostics.build(now: at(60 * 24 * 40), log: log, journal: journal, currentBoot: nil, currentReason: nil,
-                                      powerLogReasons: [], loads: [], panics: [])
-    check(calm.last30d == 0 && calm.level == .normal && calm.events.count == 2 && calm.advice == nil, "no recent cuts")
-    // One cut at minute 600; the black box of that session as given.
-    func cut(_ tail: PowerTail) -> PowerDiagnosis {
-        var journal = PowerJournal(); journal.tails[key(at(0))] = tail
-        return PowerDiagnostics.build(now: at(610), log: [BootLogEntry(at: at(0), shutdown: false), BootLogEntry(at: at(600), shutdown: false)],
-                                      journal: journal, currentBoot: nil, currentReason: nil, powerLogReasons: [],
-                                      loads: [LoadPoint(at: at(300), watts: 48), LoadPoint(at: at(590), watts: 8)], panics: [])
-    }
-    func tail(_ minutes: Double, last: Double, low: Double, high: Double? = nil) -> PowerTail {
-        PowerTail(sessionBoot: Int(t0.timeIntervalSince1970), lastSeenAt: at(minutes), lastVolts: last, lastWatts: 45, minVolts: low,
-                  peakWatts: 45, samples: 30, maxVolts: high)
-    }
-    // Locked ten minutes after boot, cut hours later: the old reading is neither the run time, the load nor the last minute.
-    let stale = cut(tail(10, last: 12.48, low: 12.47))
-    check(stale.events[0].upSeconds == 600 * 60 && stale.quickRepeatCount == 0 && stale.maxBeforeCut?.watts == 8,
-          "a black box paused hours before the cut gives neither run time nor load")
-    check(!stale.evidence.contains { $0.contains("最后一分钟") || $0.contains("开机后 15 分钟内") } && stale.evidence.contains { $0.contains("之后没有采样") },
-          "a black box paused hours before the cut draws no conclusion about the voltage")
-    let steady = cut(tail(599, last: 12.48, low: 12.47))
-    check(steady.maxBeforeCut?.watts == 45 && steady.evidence.contains { $0.contains("没有先往下掉") }, "a fresh black box still shows a sudden cut")
-    for low in [tail(599, last: 12.4, low: 8.5), tail(599, last: 8.5, low: 8.5, high: 12.49), tail(599, last: 11.6, low: 9.0)] {
-        check(cut(low).evidence.contains { $0.contains("供电在往下掉") }, "a 12 V rail at \(low.minVolts) V had sagged")
-    }
-    check(!cut(tail(599, last: 20.0, low: 19.9)).evidence.contains { $0.contains("往下掉") }, "a rail that is not 12 V is not graded")
-    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("litegauge-power-\(UUID().uuidString)")
-    let store = PowerJournalStore(directory: directory)
-    let box = PowerBlackBox(store: store, sessionBoot: 1000)!
-    box.record(PowerInputReading(volts: 12.48, amps: 2.0)); box.record(PowerInputReading(volts: 12.30, amps: 3.0))
-    check(store.lastBlackBox()?.lastVolts == 12.48 && store.lastBlackBox()?.sessionBoot == 1000, "black box written on the first sample")
-    box.flush()
-    check(store.lastBlackBox()?.minVolts == 12.30 && store.lastBlackBox()?.maxVolts == 12.48 && abs((store.lastBlackBox()?.peakWatts ?? 0) - 36.9) < 0.001, "black box keeps the minute's low and peak")
-    let launched = store.recordLaunch(boot: 2000, reason: "uv,vddmain_uvlo")
-    check(launched.reasons["2000"] == "uv,vddmain_uvlo" && launched.tails["1000"]?.lastVolts == 12.30 && store.load() == launched,
-          "launch keeps the shutdown reason and files the previous black box")
-    try? FileManager.default.removeItem(at: directory)
-}
-check(!PowerSources.wtmp().isEmpty && KernelBoot.bootTime() != nil, "live boot records readable without root")
-check(CLI.parse(["power", "status", "--json"], invokedAs: "litegauge") == .success(.power(json: true))
-      && CLI.parse(["power"], invokedAs: "litegauge") != .success(.power(json: false)), "power status command")
-
 // Shared classification: the panel colours and the CLI JSON read the same enums and thresholds.
 check([Int32(1), 2, 4, 0, 3].map { PressureLevel(kernelLevel: $0) } == [.normal, .elevated, .critical, .unknown, .unknown], "kernel pressure levels")
 check(PressureLevel(kernelLevel: nil) == .unknown, "unreadable pressure is unknown")
@@ -1240,7 +1169,7 @@ do {
 check(ConnectionWords.parse(Data(#"{"direct": "Direct"}"#.utf8)) == ["direct": "Direct"] && ConnectionWords.parse(Data("[]".utf8)) == nil
       && SessionSummaryWords.parse(Data(#"{"title": "x"}"#.utf8)) != nil && SessionSummaryWords.parse(Data(#"{"nope": "x"}"#.utf8)) == nil,
       "wording files use the production parsers")
-// 精简 (2027-01-01): which apps overlap, what may be deleted, what is only recorded.
+// The main window's engine (2027-01-01): which apps overlap, what may be deleted, what is only recorded.
 do {
     do {   // the command runs through a link in ~/.local/bin; the bundled files are still found
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("litegauge-link-\(UUID().uuidString)").resolvingSymlinksInPath()
@@ -1310,6 +1239,29 @@ do {
     check(SlimScanner.canEnd(python, parents: parents, user: 501) && !SlimScanner.canEnd(sync, parents: parents, user: 501) && !SlimScanner.canEnd(child, parents: parents, user: 501)
           && !SlimScanner.canEnd(process(70, 40, "/Users/x/.local/share/claude/versions/2.1.9"), parents: [:], user: 501) && !SlimScanner.canEnd(process(71, 40, "/bin/zsh"), parents: [:], user: 501)
           && !SlimScanner.canEnd(process(72, 40, "/opt/homebrew/bin/python3", user: 0), parents: [:], user: 501), "only a stray program of the user's own can be ended")
+    // Memory and processor rows: one per app with its helpers, and an idle app is suggested only when everything says it is idle.
+    func part(_ pid: Int32, _ path: String, _ mib: UInt64, _ seconds: Double = 100) -> SlimProcess { SlimProcess(pid: pid, parent: 1, path: path, token: "\(pid):1:1", user: 501, memory: mib << 20, cpuSeconds: seconds, started: today) }
+    let busy = part(83, "/Applications/Busy.app/Contents/MacOS/Busy", 300)
+    let all = [part(80, "/Applications/Idle.app/Contents/MacOS/Idle", 300), part(81, "/Applications/Idle.app/Contents/Frameworks/Helper.app/Contents/MacOS/Helper", 100), busy,
+               part(84, "/Applications/Front.app/Contents/MacOS/Front", 300), part(85, "/Applications/Kept.app/Contents/MacOS/Kept", 300), part(86, "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer", 900), part(87, "/opt/homebrew/bin/python3", 200)]
+    let programs = SlimScanner.programs(all, percent: [busy.token: 12])
+    let grouped = programs.first { $0.path == "/Applications/Idle.app" }
+    check(programs.count == 6 && grouped?.memory == 400 << 20 && grouped?.count == 2 && grouped?.app == true, "an app and its helpers are one row")
+    func opened(_ n: String, front: Bool = false) -> SlimOpenApp { SlimOpenApp(path: "/Applications/\(n).app", bundleID: "com.example.\(n.lowercased())", name: n, regular: true, front: front, launched: today.addingTimeInterval(-90_000)) }
+    var running = SlimNotes(); running.apps = ["now:com.example.kept": .init(verdict: "keep", note: "x")]
+    func memoryRows(_ usage: [String: SlimUsage]?) -> [String: SlimItem] {
+        let rows = SlimScanner.memory(programs, installed: [], open: [opened("Idle"), opened("Busy"), opened("Front", front: true), opened("Kept")], notes: running, usage: usage, now: today)
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0.name, $0) })
+    }
+    let rows = memoryRows([:])
+    check(rows["Idle"]?.verdict == .act && rows["Idle"]?.action == .quit && rows["Busy"]?.verdict == .ask && rows["Front"]?.verdict == .ask && rows["Kept"]?.action == SlimItem.Action.none
+          && rows["Kept"]?.verdict == .keep && rows.values.filter { $0.bundleID == nil }.allSatisfy { $0.action == .none }, "only an app nobody looks at and that does nothing is suggested to quit")
+    check(memoryRows(nil)["Idle"]?.verdict == .ask && memoryRows(["com.example.idle": SlimUsage(last: "2027-01-01", minutes: 1, at: today.timeIntervalSince1970 - 600)])["Idle"]?.verdict == .ask,
+          "without use records, or used ten minutes ago, it is not suggested")
+    let twins = SlimScanner.distinct(["/Applications/Chat.app", "/Users/x/Applications/Chat2.app", "/Applications/Other.app"].map { SlimItem(id: $0, tab: .memory, group: "", name: $0.contains("Chat") ? "Chat" : "Other", note: "", verdict: .ask, action: .quit, paths: [$0]) })
+    check(twins.map(\.name) == ["Chat", "Chat2", "Other"], "two copies of one app are told apart")
+    running.apps["now:com.example.*"] = .init(verdict: "keep")
+    check(running.running("com.example.anything")?.verdict == "keep" && running.running("org.example.x") == nil, "a note may cover a family of apps")
     check(SlimFiles.user(of: ["/c/a"], processes: [python], directory: { _ in "/c/a/b" }) != nil && SlimFiles.user(of: ["/c/a"], processes: [python], directory: { _ in "/c/ab" }) == nil,
           "a folder a program works in counts as in use")
     check(parsed(["slim", "status", "--tab", "disk", "--json"]) == .slim(action: "status", ids: [], tab: "disk", choice: nil, json: true, dryRun: false)

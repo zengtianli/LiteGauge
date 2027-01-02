@@ -103,11 +103,11 @@ sop:
     - Resources/session-summary-words.en.json
     - scripts/accept/hot_update.py
   interaction:
-    sample: /Users/tianli/Apps/handoffs/litegauge-诊断列表样板-20261207.html
+    sample: /Users/tianli/Apps/handoffs/litegauge-新界面样板.html
     kit: Sources/BatchList.swift
     space: {use: preview, decided: '2026-11-27'}
-    decided: '2026-12-08'
-    note: 资源建议窗口的「可以关 / 你加的保护」两组。样板含本机应用名，放私有 Apps 仓（本仓公开）；本人 2026-12-08 看过样板认可。
+    decided: '2027-01-02'
+    note: 主窗口五页的分组清单与菜单栏面板。样板含本机应用名，放私有 Apps 仓（本仓公开）；2027-01-02 定 A 版。资源建议窗口的两组沿 2026-12-08 定的样板。
   promo: true
   promo_url: https://litegauge.tianli.cyou/
   media:
@@ -147,7 +147,7 @@ sop:
       command: litegauge resources status
     - name: Air 与 Mini 各自 AI 摘要（主会话、子 agent、状态与独立过期未知，不显示合计）
       command: litegauge sessions status
-    - name: 点击 AI 会话进入 Cadence 会话页
+    - name: 点击 AI 会话打开 Tally 主窗口
       command: litegauge sessions open
     - name: Air 与 Mini 直连 / EasyTier / VPS 响应延迟、收发速率、自动选路与同步实际路线
       command: litegauge link status
@@ -161,17 +161,17 @@ sop:
       command: litegauge status
     - name: 资源建议与自动处理…
       human: 只是打开诊断窗口；窗口里的读数、建议与处理各有命令（diagnose、care plan、care run）
-    - name: 精简…
-      human: 只是打开精简窗口；窗口里的四页与各个动作都有命令（slim status、slim act、slim decide、slim restore）
-    - name: 精简窗口：重叠的 App、自家的、现在谁在吃、硬盘四页
-      command: litegauge slim status --tab apps|own|now|disk
-    - name: 精简窗口：重新扫描
+    - name: 打开轻仪
+      human: 只是打开主窗口；五页的内容与各个动作都有命令（slim status、slim act、slim decide、slim restore）
+    - name: 主窗口与菜单栏面板：硬盘、内存、处理器、应用（首页是四页里建议办的合在一起）
+      command: litegauge slim status --tab disk|memory|cpu|apps|own
+    - name: 主窗口与菜单栏面板：重新读一遍
       command: litegauge slim scan
-    - name: 精简窗口：卸掉、退出、结束、清掉、移到废纸篓（行上、勾选、照办）
+    - name: 主窗口与菜单栏面板：照建议办，卸掉、退出、结束、清掉、移到废纸篓（行上、整组、勾选）
       command: litegauge slim act <id>... --yes
-    - name: 精简窗口：留着、明天再说、排进去做、不做、重新定
+    - name: 主窗口：留着、明天再说、重新定
       command: litegauge slim decide keep|later|do|skip|reset <id>...
-    - name: 精简窗口：撤销卸掉 = 从废纸篓放回
+    - name: 主窗口与菜单栏面板：撤销卸掉 = 从废纸篓放回
       command: litegauge slim restore --yes
     - name: 菜单勾选「内存超预算时自动处理」
       command: litegauge care budget
@@ -265,7 +265,10 @@ sop:
   ui:
   - Sources/App.swift
   - Sources/DiagnosisList.swift
-  - Sources/SlimUI.swift
+  - Sources/HomeModel.swift
+  - Sources/HomeView.swift
+  - Sources/MenuPanel.swift
+  - Sources/StatusRenderer.swift
   - Sources/AppShell.swift
   - Sources/ProductBasics.swift
   - Sources/DiagnosticsUI.swift
@@ -281,7 +284,7 @@ sop:
   test_inputs:
   - Tests/**
   measure:
-    # Resident menu-bar app without a main window. The script samples the running instance passively and times five
+    # Resident menu-bar app; its main window opens on request. The script samples the running instance passively and times five
     # hidden cold starts of a renamed copy to its os_log lane-ready. The copy adds no menu-bar item, window or Dock
     # tile and the running instance is never quit, so it may run while the owner works.
     command: ~/Dev/.venv/bin/python scripts/measure-sop.py

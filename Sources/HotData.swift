@@ -12,7 +12,7 @@ import Foundation
 ///
 /// Files: connection-words(.en).json and session-summary-words(.en).json (text; the plain name is the Chinese copy, the
 /// format 0.7.1 already reads), thresholds.json (resource and link colour thresholds), slim-catalog.json (which apps do the
-/// same job and which caches can be rebuilt, for 精简).
+/// same job and which caches can be rebuilt, for the main window).
 enum HotData {
     static let files = ["thresholds.json", "connection-words.json", "connection-words.en.json",
                         "session-summary-words.json", "session-summary-words.en.json", "slim-catalog.json"]

@@ -180,22 +180,6 @@
         }
       }
     },
-    " · 本机": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " · 本机"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " · this Mac"
-          }
-        }
-      }
-    },
     " · 磁盘已用 ": {
       "localizations": {
         "zh-Hans": {
@@ -309,23 +293,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Was frontmost or started within %@ min"
-          }
-        }
-      }
-    },
-    "%@ 刷新": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 刷新"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ Refresh"
           }
         }
       }
@@ -687,23 +654,6 @@
         }
       }
     },
-    "%lld 天": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 天"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld d"
-          }
-        }
-      }
-    },
     "%lld 小时": {
       "extractionState": "manual",
       "localizations": {
@@ -717,40 +667,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld hr"
-          }
-        }
-      }
-    },
-    "%lld 小时 %lld 分": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 小时 %lld 分"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld hr %lld min"
-          }
-        }
-      }
-    },
-    "%lld 次是开机后 15 分钟内又断：开机阶段负载高，更容易触发": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 次是开机后 15 分钟内又断：开机阶段负载高，更容易触发"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld cut out again within 15 minutes of booting: load is high during startup, which makes a cut more likely"
           }
         }
       }
@@ -805,39 +721,6 @@
         }
       }
     },
-    "24 小时 %lld 次 · 7 天 %lld 次 · 30 天 %lld 次": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "24 小时 %lld 次 · 7 天 %lld 次 · 30 天 %lld 次"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "24 h: %lld · 7 days: %lld · 30 days: %lld"
-          }
-        }
-      }
-    },
-    "AI 会话": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI 会话"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI sessions"
-          }
-        }
-      }
-    },
     "AI 会话 · 主会话 {main}  ›": {
       "localizations": {
         "zh-Hans": {
@@ -870,22 +753,6 @@
         }
       }
     },
-    "CPU / 内存 2秒 · 磁盘 60秒": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CPU / 内存 2秒 · 磁盘 60秒"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CPU / memory 2 s · disk 60 s"
-          }
-        }
-      }
-    },
     "CPU · 单核 100%": {
       "localizations": {
         "zh-Hans": {
@@ -902,22 +769,6 @@
         }
       }
     },
-    "Cadence 尚未提供 AI 会话跳转入口": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cadence 尚未提供 AI 会话跳转入口"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cadence doesn't offer the AI sessions page yet"
-          }
-        }
-      }
-    },
     "Cadence 摘要已过期 · 状态未知": {
       "localizations": {
         "zh-Hans": {
@@ -930,38 +781,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cadence summary is stale · status unknown"
-          }
-        }
-      }
-    },
-    "Cadence 未接受跳转请求": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cadence 未接受跳转请求"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cadence didn't accept the request"
-          }
-        }
-      }
-    },
-    "Cadence 跳转请求未在 5 秒内返回；目标页面状态未知": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cadence 跳转请求未在 5 秒内返回；目标页面状态未知"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cadence didn't answer the request within 5 s; the page's state is unknown"
           }
         }
       }
@@ -1078,22 +897,6 @@
         }
       }
     },
-    "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区时间\n": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mini：CPU、内存条、磁盘条、AI 工作主会话/全部主会话；右侧为东八区时间\n"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mini: CPU, memory bar, disk bar, AI working main sessions / all main sessions; on the right, UTC+8 time\n"
-          }
-        }
-      }
-    },
     "Shadowrocket、OrbStack 后台持续异常占用时，在你空闲时重连或重启。": {
       "localizations": {
         "zh-Hans": {
@@ -1187,54 +990,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "pid %d is not a running menu bar instance; nothing to quit.\n"
-          }
-        }
-      }
-    },
-    "↑ 发送": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "↑ 发送"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "↑ Sent"
-          }
-        }
-      }
-    },
-    "↓ 接收": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "↓ 接收"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "↓ Received"
-          }
-        }
-      }
-    },
-    "、没有崩溃报告": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "、没有崩溃报告"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", and no crash report"
           }
         }
       }
@@ -1387,23 +1142,6 @@
         }
       }
     },
-    "不是负载过重：有读数的 %lld 次，断前整机 %@，%lld 次不到 %@；%@ 跑到 %@ 反而没断": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "不是负载过重：有读数的 %lld 次，断前整机 %@，%lld 次不到 %@；%@ 跑到 %@ 反而没断"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not overload: in the %lld with readings the whole Mac drew %@ before the cut, %lld of them under %@; at %@ it ran at %@ without cutting out"
-          }
-        }
-      }
-    },
     "东八区 ": {
       "localizations": {
         "zh-Hans": {
@@ -1500,22 +1238,6 @@
         }
       }
     },
-    "主供电欠压": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主供电欠压"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Main supply under-voltage"
-          }
-        }
-      }
-    },
     "交换使用 %@；它反映当前换出数据，不能仅凭这个数字断定应用泄漏。": {
       "extractionState": "manual",
       "localizations": {
@@ -1594,54 +1316,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protected by you: never closed; after “Remove Protection” it can be closed."
-          }
-        }
-      }
-    },
-    "供电与断电": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "供电与断电"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Power & Outages"
-          }
-        }
-      }
-    },
-    "供电输入 ": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "供电输入 "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Power input "
-          }
-        }
-      }
-    },
-    "供电问题：主板直流输入突然掉没了（电源管理芯片记为主供电欠压 vddmain_uvlo），不是系统崩溃。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "供电问题：主板直流输入突然掉没了（电源管理芯片记为主供电欠压 vddmain_uvlo），不是系统崩溃。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Power supply problem: the logic board's DC input dropped out suddenly (the power controller logged main supply under-voltage, vddmain_uvlo). Not a system crash."
           }
         }
       }
@@ -2002,23 +1676,6 @@
         }
       }
     },
-    "内存  %@ / %@ GiB": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "内存  %@ / %@ GiB"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Memory  %@ / %@ GiB"
-          }
-        }
-      }
-    },
     "内存 %@ / %@ · 压力%@ · 压缩 %@ · 交换 %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2350,22 +2007,6 @@
         }
       }
     },
-    "刷新": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "刷新"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Refresh"
-          }
-        }
-      }
-    },
     "刷新诊断": {
       "localizations": {
         "zh-Hans": {
@@ -2446,22 +2087,6 @@
         }
       }
     },
-    "占用": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "占用"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usage"
-          }
-        }
-      }
-    },
     "占用构成": {
       "localizations": {
         "zh-Hans": {
@@ -2523,23 +2148,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Earlier run %@: "
-          }
-        }
-      }
-    },
-    "压力%@ · 交换 %@ GiB": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "压力%@ · 交换 %@ GiB"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pressure %@ · swap %@ GiB"
           }
         }
       }
@@ -2692,40 +2300,6 @@
         }
       }
     },
-    "原因码存下来的 %lld 次全是%@": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原因码存下来的 %lld 次全是%@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All %lld with reason codes kept: %@"
-          }
-        }
-      }
-    },
-    "原因码存下来的 %lld 次里 %lld 次是%@": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原因码存下来的 %lld 次里 %lld 次是%@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Of %lld with reason codes kept, %lld: %@"
-          }
-        }
-      }
-    },
     "取消": {
       "localizations": {
         "zh-Hans": {
@@ -2836,23 +2410,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protected:"
-          }
-        }
-      }
-    },
-    "另 %lld 次原因码没存下来，同样没有关机记录": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "另 %lld 次原因码没存下来，同样没有关机记录"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The other %lld kept no reason codes, and likewise have no shutdown record"
           }
         }
       }
@@ -3261,22 +2818,6 @@
         }
       }
     },
-    "复制全文": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "复制全文"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy All"
-          }
-        }
-      }
-    },
     "始终保留": {
       "localizations": {
         "zh-Hans": {
@@ -3289,39 +2830,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Always Keep"
-          }
-        }
-      }
-    },
-    "子 agent %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "子 agent %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Subagents %@"
-          }
-        }
-      }
-    },
-    "子 agent 7": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "子 agent 7"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Subagents 7"
           }
         }
       }
@@ -3387,22 +2895,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "The official command failed (%d); check OrbStack's status."
-          }
-        }
-      }
-    },
-    "对照供电和外接设备排查。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "对照供电和外接设备排查。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check the power supply and attached devices."
           }
         }
       }
@@ -3537,22 +3029,6 @@
         }
       }
     },
-    "将请求 Cadence 打开 AI 会话页": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将请求 Cadence 打开 AI 会话页"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Will ask Cadence to open the AI sessions page"
-          }
-        }
-      }
-    },
     "尚无 Cadence 摘要 · 状态未知": {
       "localizations": {
         "zh-Hans": {
@@ -3613,22 +3089,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Working {working} · Waiting {waiting} · Idle {idle} · Unknown {unknown}"
-          }
-        }
-      }
-    },
-    "工作主会话 / 该机主会话": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "工作主会话 / 该机主会话"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "working main sessions / this Mac's main sessions"
           }
         }
       }
@@ -3927,22 +3387,6 @@
         }
       }
     },
-    "已核 5": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已核 5"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5 checked"
-          }
-        }
-      }
-    },
     "已正常关闭 %lld 个应用（关闭前合计约 %@）：%@。": {
       "extractionState": "manual",
       "localizations": {
@@ -4189,22 +3633,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noted. Since 0.5.1 browsers are handled like any app (care reclaim / memory budget); this switch no longer changes anything.\n"
-          }
-        }
-      }
-    },
-    "已请求 Cadence 打开 AI 会话页": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已请求 Cadence 打开 AI 会话页"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Asked Cadence to open the AI sessions page"
           }
         }
       }
@@ -4537,22 +3965,6 @@
         }
       }
     },
-    "建议：": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "建议："
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Advice: "
-          }
-        }
-      }
-    },
     "开启": {
       "localizations": {
         "zh-Hans": {
@@ -4565,22 +3977,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "on"
-          }
-        }
-      }
-    },
-    "开机后 ": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开机后 "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "after boot "
           }
         }
       }
@@ -4743,39 +4139,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quick Look"
-          }
-        }
-      }
-    },
-    "总容量 ": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "总容量 "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total "
-          }
-        }
-      }
-    },
-    "总数未知 · 已核 %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "总数未知 · 已核 %lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total unknown · %lld checked"
           }
         }
       }
@@ -5070,155 +4433,6 @@
         }
       }
     },
-    "整机跑到 %@（%@）时没断": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "整机跑到 %@（%@）时没断"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It ran at %@ (%@) without cutting out"
-          }
-        }
-      }
-    },
-    "断前整机 ": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "断前整机 "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Whole Mac before the cut "
-          }
-        }
-      }
-    },
-    "断前整机 %@，跟负载高低关系不明显；%@ 跑到 %@ 时没断": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "断前整机 %@，跟负载高低关系不明显；%@ 跑到 %@ 时没断"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Whole Mac drew %@ before the cuts, no clear link to load; at %@ it ran at %@ without cutting out"
-          }
-        }
-      }
-    },
-    "断电 ": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "断电 "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outages "
-          }
-        }
-      }
-    },
-    "断电前最后一分钟输入电压 %@–%@，没有先往下掉：是一下子断的": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "断电前最后一分钟输入电压 %@–%@，没有先往下掉：是一下子断的"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Input voltage in the last minute before the cut: %@–%@, no sag first: it dropped out at once"
-          }
-        }
-      }
-    },
-    "断电前输入电压已降到 %@：供电在往下掉": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "断电前输入电压已降到 %@：供电在往下掉"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Input voltage had fallen to %@ before the cut: the supply was sagging"
-          }
-        }
-      }
-    },
-    "断电诊断": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "断电诊断"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Power Outage Diagnosis"
-          }
-        }
-      }
-    },
-    "断电诊断…": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "断电诊断…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Power Outage Diagnosis…"
-          }
-        }
-      }
-    },
-    "断电都发生在高负载时（断前整机 %@），接近没出事时的最高 %@：供电可能带不动高负载": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "断电都发生在高负载时（断前整机 %@），接近没出事时的最高 %@：供电可能带不动高负载"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every cut came under high load (%@ before the cut), close to the %@ peak it otherwise survived: the supply may not carry high loads"
-          }
-        }
-      }
-    },
     "无法列出进程": {
       "localizations": {
         "zh-Hans": {
@@ -5411,22 +4625,6 @@
         }
       }
     },
-    "暂不可用": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暂不可用"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unavailable for now"
-          }
-        }
-      }
-    },
     "暂未发现可自动处理的异常后台应用。": {
       "localizations": {
         "zh-Hans": {
@@ -5443,40 +4641,6 @@
         }
       }
     },
-    "最后一次电压读数 %@ 在重新开机前约 %@，之后没有采样：断电时电压怎么变的没有记录": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最后一次电压读数 %@ 在重新开机前约 %@，之后没有采样：断电时电压怎么变的没有记录"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last voltage reading %@ was about %@ before the restart, with no samples after it: how the voltage behaved at the cut was not recorded"
-          }
-        }
-      }
-    },
-    "最后读数 %@ ": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最后读数 %@ "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last reading %@ "
-          }
-        }
-      }
-    },
     "最小化": {
       "localizations": {
         "zh-Hans": {
@@ -5489,23 +4653,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Minimize"
-          }
-        }
-      }
-    },
-    "最近 %lld 次（重新开机时间 · 原因 · 开机后多久断 · 断前读数）：": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最近 %lld 次（重新开机时间 · 原因 · 开机后多久断 · 断前读数）："
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latest %lld (restart time · cause · time since boot · reading before the cut):"
           }
         }
       }
@@ -5555,22 +4702,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not handled %lld (quit request not accepted or the app changed): %@."
-          }
-        }
-      }
-    },
-    "未安装 Cadence，无法打开 AI 会话页": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未安装 Cadence，无法打开 AI 会话页"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cadence is not installed, so the AI sessions page can't open"
           }
         }
       }
@@ -5836,22 +4967,6 @@
         }
       }
     },
-    "本次开机前的原因码（内核）：": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本次开机前的原因码（内核）："
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reason codes before this boot (kernel): "
-          }
-        }
-      }
-    },
     "本次暂缓：": {
       "localizations": {
         "zh-Hans": {
@@ -5900,86 +5015,6 @@
         }
       }
     },
-    "查充电宝、USB-C 线、诱骗/降压板这条供电链；接原装电源跑一天对照，不断就是供电链的问题。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "查充电宝、USB-C 线、诱骗/降压板这条供电链；接原装电源跑一天对照，不断就是供电链的问题。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check the supply chain: power bank, USB-C cable, and PD trigger/step-down board. Run a day on the original power supply as a control: if it never cuts out, the supply chain is the cause."
-          }
-        }
-      }
-    },
-    "查散热和长时间满载的程序。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "查散热和长时间满载的程序。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check cooling and programs running at full load for long periods."
-          }
-        }
-      }
-    },
-    "查看全部会话": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "查看全部会话"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All Sessions"
-          }
-        }
-      }
-    },
-    "查看全部会话  →": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "查看全部会话  →"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All Sessions  →"
-          }
-        }
-      }
-    },
-    "查看全部会话，": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "查看全部会话，"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All sessions, "
-          }
-        }
-      }
-    },
     "校验不过，保留上一份": {
       "localizations": {
         "zh-Hans": {
@@ -6024,22 +5059,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monitoring paused"
-          }
-        }
-      }
-    },
-    "次数：": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次数："
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Counts: "
           }
         }
       }
@@ -6221,22 +5240,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Asking %lld apps to quit normally; ones with save prompts will wait at the prompt…"
-          }
-        }
-      }
-    },
-    "正在读取断电记录…": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在读取断电记录…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reading outage records…"
           }
         }
       }
@@ -6580,38 +5583,6 @@
         }
       }
     },
-    "测试预算已关闭": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测试预算已关闭"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test budget off"
-          }
-        }
-      }
-    },
-    "测试预算已开启": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测试预算已开启"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test budget on"
-          }
-        }
-      }
-    },
     "浏览器已关闭，不重新打开。": {
       "localizations": {
         "zh-Hans": {
@@ -6720,118 +5691,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Direct"
-          }
-        }
-      }
-    },
-    "直连 12.5MB/s · 24ms · 同步当前": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直连 12.5MB/s · 24ms · 同步当前"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Direct 12.5MB/s · 24ms · syncing now"
-          }
-        }
-      }
-    },
-    "看 /Library/Logs/DiagnosticReports 里的 panic 报告，找出崩溃的驱动或扩展。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "看 /Library/Logs/DiagnosticReports 里的 panic 报告，找出崩溃的驱动或扩展。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read the panic reports in /Library/Logs/DiagnosticReports to find the crashing driver or extension."
-          }
-        }
-      }
-    },
-    "看重启前的系统日志，找卡住的进程或驱动。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "看重启前的系统日志，找卡住的进程或驱动。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read the system log before the restart to find the hung process or driver."
-          }
-        }
-      }
-    },
-    "看门狗重启": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "看门狗重启"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Watchdog restart"
-          }
-        }
-      }
-    },
-    "硬件复位": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "硬件复位"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hardware reset"
-          }
-        }
-      }
-    },
-    "硬件复位，原因码里没有欠压。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "硬件复位，原因码里没有欠压。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hardware reset; the reason codes show no under-voltage."
-          }
-        }
-      }
-    },
-    "磁盘剩余": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "磁盘剩余"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disk free"
           }
         }
       }
@@ -7062,22 +5921,6 @@
         }
       }
     },
-    "突然断电": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "突然断电"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sudden power loss"
-          }
-        }
-      }
-    },
     "窗口": {
       "localizations": {
         "zh-Hans": {
@@ -7110,23 +5953,6 @@
         }
       }
     },
-    "立即刷新（%@）": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "立即刷新（%@）"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Refresh Now (%@)"
-          }
-        }
-      }
-    },
     "立即刷新：": {
       "localizations": {
         "zh-Hans": {
@@ -7139,23 +5965,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Refresh now: "
-          }
-        }
-      }
-    },
-    "等待 %lld · 空闲 %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "等待 %lld · 空闲 %lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting %lld · Idle %lld"
           }
         }
       }
@@ -7273,22 +6082,6 @@
         }
       }
     },
-    "系统卡死后被看门狗重启。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "系统卡死后被看门狗重启。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The system hung and the watchdog restarted it."
-          }
-        }
-      }
-    },
     "系统层（内核与驱动）%@": {
       "extractionState": "manual",
       "localizations": {
@@ -7302,38 +6095,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "System layer (kernel and drivers) %@"
-          }
-        }
-      }
-    },
-    "系统崩溃": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "系统崩溃"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "System crash"
-          }
-        }
-      }
-    },
-    "系统崩溃（kernel panic），不是断电。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "系统崩溃（kernel panic），不是断电。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "System crash (kernel panic), not a power outage."
           }
         }
       }
@@ -7644,22 +6405,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auto-handling off"
-          }
-        }
-      }
-    },
-    "自动：EasyTier  ·  同步：直连": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自动：EasyTier  ·  同步：直连"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto: EasyTier  ·  Sync: Direct"
           }
         }
       }
@@ -8037,22 +6782,6 @@
         }
       }
     },
-    "轻仪每次开机都会记下原因码，下次断电就能分清是供电还是别的。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻仪每次开机都会记下原因码，下次断电就能分清是供电还是别的。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiteGauge now records the reason codes at every boot, so the next outage will show whether it is the power supply or something else."
-          }
-        }
-      }
-    },
     "轻仪自身": {
       "localizations": {
         "zh-Hans": {
@@ -8081,22 +6810,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "LiteGauge resource and session summary"
-          }
-        }
-      }
-    },
-    "轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻仪：Mini 的 CPU、内存、磁盘、AI 会话与东八区时间"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiteGauge: Mini's CPU, memory, disk, AI sessions and UTC+8 time"
           }
         }
       }
@@ -8198,38 +6911,6 @@
         }
       }
     },
-    "过热保护": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "过热保护"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thermal shutdown"
-          }
-        }
-      }
-    },
-    "过热保护关机。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "过热保护关机。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thermal protection shut the Mac down."
-          }
-        }
-      }
-    },
     "运行虚拟机本身需要内存，反复重启收益有限。": {
       "localizations": {
         "zh-Hans": {
@@ -8242,56 +6923,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Running the VM itself needs memory; restarting repeatedly helps little."
-          }
-        }
-      }
-    },
-    "近 %lld 天突然断电 %lld 次：没有关机记录，也没有崩溃报告，原因码没存下来。": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "近 %lld 天突然断电 %lld 次：没有关机记录，也没有崩溃报告，原因码没存下来。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lld sudden power losses in the last %1$lld days: no shutdown record, no crash report, and the reason codes were not kept."
-          }
-        }
-      }
-    },
-    "近 24 小时断了 %lld 次，7 天平均每天 %@ 次：越来越频繁": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "近 24 小时断了 %lld 次，7 天平均每天 %@ 次：越来越频繁"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld outages in the last 24 hours against a 7-day average of %@ a day: getting more frequent"
-          }
-        }
-      }
-    },
-    "近 30 天没有异常断电。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "近 30 天没有异常断电。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No abnormal power loss in the last 30 days."
           }
         }
       }
@@ -8762,22 +7393,6 @@
         }
       }
     },
-    "（1 分钟内最低 ": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "（1 分钟内最低 "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (1-minute low "
-          }
-        }
-      }
-    },
     "（上次预算 %@，care budget on 恢复）": {
       "extractionState": "manual",
       "localizations": {
@@ -8791,22 +7406,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "(last budget %@; care budget on restores it)"
-          }
-        }
-      }
-    },
-    "（原因码未存）": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "（原因码未存）"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (reason codes not kept)"
           }
         }
       }
@@ -9054,19 +7653,82 @@
         }
       }
     },
-    "；记录从 %@ 起共 %lld 次，正常关机 %lld 次": {
-      "extractionState": "manual",
+    "未安装 Tally，无法打开 AI 会话": {
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "；记录从 %@ 起共 %lld 次，正常关机 %lld 次"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "; since %@: %lld in total, %lld orderly shutdowns"
+            "value": "Tally is not installed, so AI sessions can't open"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安装 Tally，无法打开 AI 会话"
+          }
+        }
+      }
+    },
+    "这版 Tally 尚未提供跳转入口": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version of Tally can't be opened from here yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这版 Tally 尚未提供跳转入口"
+          }
+        }
+      }
+    },
+    "Tally 未接受跳转请求": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tally didn't accept the request"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tally 未接受跳转请求"
+          }
+        }
+      }
+    },
+    "已请求 Tally 打开主窗口": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asked Tally to open its main window"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求 Tally 打开主窗口"
+          }
+        }
+      }
+    },
+    "将请求 Tally 打开主窗口": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will ask Tally to open its main window"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将请求 Tally 打开主窗口"
           }
         }
       }

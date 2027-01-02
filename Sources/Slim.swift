@@ -3,9 +3,9 @@ import CoreServices
 import Darwin
 import SQLite3
 
-// 精简 (2027-01-01; sample ~/Apps/handoffs/litegauge-精简App样板-20270101.html): which installed apps do the same job,
-// what is using the processor and memory since boot, and which caches nobody looks after. Foundation only: the core tests
-// compile it, the window (SlimUI.swift) and `litegauge slim` read the same report.
+// What the main window lists: which installed apps do the same job, which programs hold memory or have kept the processor
+// busy since they started, and which caches nobody looks after. Foundation only: the core tests compile it, the window
+// (HomeModel.swift) and `litegauge slim` read the same report.
 //
 // Which apps belong together and which caches exist is data: Resources/slim-catalog.json (HotData). What its owner says
 // about their own apps and folders is never shipped: ~/Library/Application Support/LiteGauge/slim-notes.json.
@@ -15,7 +15,7 @@ enum SlimText {
 }
 
 struct SlimItem: Codable, Equatable, Identifiable {
-    enum Tab: String, Codable, CaseIterable { case apps, own, now, disk }
+    enum Tab: String, Codable, CaseIterable { case disk, memory, cpu, apps, own }
     enum Verdict: String, Codable { case act, later, ask, keep }
     enum Action: String, Codable { case uninstall, quit, end, clear, versions, simulators, trash, reveal, record, none }
     var id: String
@@ -39,11 +39,14 @@ struct SlimItem: Codable, Equatable, Identifiable {
     var goal: String?
     var keep: Int?
     var tool: [String]?
+    var percent: Double?        // of one core, over the second before the reading
+    var count: Int?             // processes added up in this row
+    var icon: String?           // a file type, `app:<bundle id>` or `trash`; without one the row shows its own path's icon
     /// Undone by putting it back (the Trash) or opening it again; everything else asks first.
     var reversible: Bool { [.uninstall, .trash, .quit, .record, .reveal].contains(action) }
 }
 
-struct SlimUsage: Codable, Equatable { var last: String; var minutes: Int }
+struct SlimUsage: Codable, Equatable { var last: String; var minutes: Int; var at: Double? = nil }
 
 struct SlimReport: Codable, Equatable {
     var scannedAt: Date
@@ -53,6 +56,8 @@ struct SlimReport: Codable, Equatable {
     var items: [SlimItem] = []
     var diskFreeBytes: Int64?
     var uptimeSeconds: Double = 0
+    /// Every installed app together, from the sizes Spotlight already knows.
+    var appsBytes: UInt64?
 }
 
 // MARK: - Data files
@@ -67,6 +72,7 @@ struct SlimCatalog: Codable {
         var quit: String?           // an app that must not be running
         var tool: [String]?         // the cache owner's own command; it knows what is in use
         var children: Bool?         // one row per folder inside
+        var icon: String?           // see SlimItem.icon
     }
     var groups: [Group]
     var disk: [Disk]
@@ -83,9 +89,16 @@ struct SlimCatalog: Codable {
 
 struct SlimNotes: Codable {
     struct App: Codable { var group: String?; var name: String?; var verdict: String?; var note: String? }
+    /// The note for a running app: its own id, or the longest `now:com.example.*` that covers it.
+    func running(_ bundleID: String) -> App? {
+        if let own = apps["now:" + bundleID] { return own }
+        let id = bundleID.lowercased()
+        return apps.filter { $0.key.hasPrefix("now:") && $0.key.hasSuffix(".*") && id.hasPrefix($0.key.dropFirst(4).dropLast(1).lowercased()) }
+            .max { $0.key.count < $1.key.count }?.value
+    }
     struct Project: Codable { var id: String; var group: String; var name: String; var now: String; var goal: String; var verdict: String; var note: String }
     var writtenAt: String?
-    /// By bundle id, or by path for a second copy of the same app; "now:<bundle id>" is the note on the processor and memory page.
+    /// By bundle id, or by path for a second copy of the same app; "now:<bundle id>" (or "now:com.example.*") is the note on the memory and processor pages.
     var apps: [String: App] = [:]
     var groups: [SlimCatalog.Group] = []
     var projects: [Project] = []
@@ -142,12 +155,16 @@ enum SlimStore {
 // MARK: - Reading the Mac
 
 struct SlimInstalled: Equatable { var bundleID: String; var name: String; var path: String }
+/// What only AppKit knows about a running app; the core tests and a run without AppKit leave it empty.
+struct SlimOpenApp: Equatable { var path: String; var bundleID: String; var name: String; var regular: Bool; var front: Bool; var launched: Date? }
 struct SlimProcess: Equatable {
     var pid: Int32; var parent: Int32; var path: String; var token: String; var user: UInt32
     var memory: UInt64; var cpuSeconds: Double; var started: Date
 }
 
 enum SlimReader {
+    /// Set by the app and the command line: NSWorkspace's running apps.
+    static var openApps: () -> [SlimOpenApp] = { [] }
     static var home: String { NSHomeDirectory() }
     static func expand(_ path: String) -> String { path.hasPrefix("~/") ? home + path.dropFirst(1) : path }
 
@@ -169,6 +186,9 @@ enum SlimReader {
            let size = MDItemCopyAttribute(item, "kMDItemPhysicalSize" as CFString) as? NSNumber { return size.uint64Value }
         return measure(path, until: Date().addingTimeInterval(20))
     }
+    static func knownBytes(_ path: String) -> UInt64? {
+        MDItemCreate(kCFAllocatorDefault, path as CFString).flatMap { MDItemCopyAttribute($0, "kMDItemPhysicalSize" as CFString) as? NSNumber }?.uint64Value
+    }
 
     /// Foreground use per app from the system's own record. nil = not readable (an app without Full Disk Access).
     static func usage(_ path: String = NSHomeDirectory() + "/Library/Application Support/Knowledge/knowledgeC.db") -> [String: SlimUsage]? {
@@ -178,7 +198,7 @@ enum SlimReader {
         defer { sqlite3_close(db) }
         sqlite3_busy_timeout(db, 2000)
         let sql = """
-        select ZVALUESTRING, date(max(ZENDDATE) + 978307200, 'unixepoch', 'localtime'), sum(ZENDDATE - ZSTARTDATE) / 60
+        select ZVALUESTRING, date(max(ZENDDATE) + 978307200, 'unixepoch', 'localtime'), sum(ZENDDATE - ZSTARTDATE) / 60, max(ZENDDATE) + 978307200
         from ZOBJECT where ZSTREAMNAME = '/app/usage' and ZVALUESTRING is not null group by 1
         """
         var statement: OpaquePointer?
@@ -187,7 +207,7 @@ enum SlimReader {
         var out: [String: SlimUsage] = [:]
         while sqlite3_step(statement) == SQLITE_ROW {
             guard let id = sqlite3_column_text(statement, 0), let last = sqlite3_column_text(statement, 1) else { continue }
-            out[String(cString: id)] = SlimUsage(last: String(cString: last), minutes: Int(sqlite3_column_double(statement, 2).rounded()))
+            out[String(cString: id)] = SlimUsage(last: String(cString: last), minutes: Int(sqlite3_column_double(statement, 2).rounded()), at: sqlite3_column_double(statement, 3))
         }
         return out.isEmpty ? nil : out
     }
@@ -320,48 +340,147 @@ enum SlimScanner {
         return parents[p.parent]?.path != p.path
     }
 
-    static func now(_ processes: [SlimProcess], installed: [SlimInstalled], notes: SlimNotes, arguments: (Int32) -> [String] = { AgentProcesses.arguments($0, limit: 4) },
-                    directory: (Int32) -> String? = { SlimReader.workingDirectory($0) }) -> [SlimItem] {
-        struct Sum { var memory: UInt64 = 0; var cpu = 0.0; var count = 0 }
-        let parents = Dictionary(processes.map { ($0.pid, $0) }, uniquingKeysWith: { a, _ in a })
-        let apps = Dictionary(installed.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a })
-        var bundles: [String: Sum] = [:], loose: [SlimProcess] = []
+    /// An app with everything inside its bundle added up, or one program outside any app.
+    struct Program: Equatable {
+        var key: String, path: String, app: Bool, name: String
+        var memory: UInt64 = 0, cpu = 0.0, percent = 0.0, count = 0
+        var one: SlimProcess?
+    }
+    static func looseName(_ path: String) -> String {
+        if path.contains("/claude/versions/") { return "Claude Code" }
+        let name = (path as NSString).lastPathComponent
+        return systemNames[name].map { SlimText.pick($0.0, $0.1) } ?? name
+    }
+    static let systemNames: [String: (String, String)] = [
+        "VTDecoderXPCService": ("Video decoding", "视频解码"), "VTEncoderXPCService": ("Video encoding", "视频编码"), "com.apple.WebKit.WebContent": ("Web content", "网页内容"),
+        "WindowServer": ("WindowServer (the screen)", "屏幕绘制"), "mds_stores": ("Spotlight index", "聚焦索引"), "mds": ("Spotlight", "聚焦"), "kernel_task": ("Kernel", "系统内核"),
+        "duetexpertd": ("Siri suggestions", "系统智能建议"), "com.apple.appkit.xpc.openAndSavePanelService": ("Open and save panels", "打开与存储面板"),
+        "coreaudiod": ("Sound", "声音"), "bluetoothd": ("Bluetooth", "蓝牙"), "launchd": ("launchd", "系统启动进程"), "fseventsd": ("File changes", "文件变动记录")]
+
+    /// `split`: programs outside apps one by one (each can be ended on its own) instead of added up by name.
+    static func programs(_ processes: [SlimProcess], percent: [String: Double] = [:], split: Bool = false) -> [Program] {
+        var out: [String: Program] = [:]
         for p in processes {
-            if let bundle = appBundle(p.path) {
-                var sum = bundles[bundle] ?? Sum(); sum.memory += p.memory; sum.cpu += p.cpuSeconds; sum.count += 1; bundles[bundle] = sum
-            } else { loose.append(p) }
+            let bundle = ResourceDiagnostics.outerBundle(p.path), name = looseName(p.path)
+            let key = bundle ?? (split ? p.token : name)
+            var row = out[key] ?? Program(key: key, path: bundle ?? p.path, app: bundle != nil, name: bundle.map { ((($0 as NSString).lastPathComponent) as NSString).deletingPathExtension } ?? name)
+            row.memory += p.memory; row.cpu += p.cpuSeconds; row.percent += percent[p.token] ?? 0; row.count += 1
+            row.one = row.count == 1 ? p : nil
+            out[key] = row
         }
-        let cpuGroup = SlimText.pick("Processor", "处理器"), memoryGroup = SlimText.pick("Memory", "内存")
-        func app(_ path: String, _ sum: Sum, _ group: String) -> SlimItem {
-            let info = apps[path], note = info.flatMap { notes.apps["now:" + $0.bundleID] }
-            let locked = info.map { AppProtection.locked(bundleID: $0.bundleID) } ?? true
-            let text = note?.note ?? SlimText.pick("\(sum.count) processes.", "\(sum.count) 个进程。")
-            return SlimItem(id: "now:" + group + ":" + path, tab: .now, group: group, name: note?.name ?? info?.name ?? (path as NSString).lastPathComponent, note: text,
-                            verdict: locked ? .keep : verdict(note?.verdict) ?? .ask, action: locked ? .none : .quit, memory: sum.memory, cpuSeconds: sum.cpu,
-                            running: true, bundleID: info?.bundleID, paths: [path])
-        }
-        func process(_ p: SlimProcess, _ group: String) -> SlimItem {
-            let name = (p.path as NSString).lastPathComponent, system = isSystem(p.path), end = canEnd(p, parents: parents)
-            var text = SlimText.pick("Part of macOS.", "系统进程。")
-            if !system {
-                let hours = Date().timeIntervalSince(p.started) / 3600
-                let age = hours < 1 ? SlimText.pick("\(Int(hours * 60)) min", "\(Int(hours * 60)) 分钟") : String(format: SlimText.pick("%.1f h", "%.1f 小时"), hours)
-                text = "PID \(p.pid) · " + SlimText.pick("running for \(age)", "跑了 \(age)")
-                let command = arguments(p.pid).dropFirst().joined(separator: " ")
-                if !command.isEmpty { text += " · " + String(command.prefix(90)) }
-                if let folder = directory(p.pid), folder != "/" { text += SlimText.pick(" · in ", " · 目录 ") + (folder as NSString).abbreviatingWithTildeInPath }
-                if !end { text += SlimText.pick(" · kept alive by something else", " · 由别的程序看管，结束了会再起来") }
+        return Array(out.values)
+    }
+    static func hours(_ seconds: Double) -> String {
+        seconds < 3600 ? SlimText.pick("\(max(1, Int(seconds / 60))) min", "\(max(1, Int(seconds / 60))) 分钟")
+            : seconds < 48 * 3600 ? String(format: SlimText.pick("%.0f h", "%.0f 小时"), seconds / 3600) : String(format: SlimText.pick("%.0f days", "%.0f 天"), seconds / 86400)
+    }
+
+    private struct Who { var id: String?; var name: String; var system: Bool; var locked: Bool; var note: SlimNotes.App?; var open: SlimOpenApp? }
+    private static func who(_ p: Program, installed: [String: SlimInstalled], open: [String: SlimOpenApp], notes: SlimNotes) -> Who {
+        let live = open[p.path], id = live?.bundleID ?? installed[p.path]?.bundleID
+        let system = p.app ? AppClosurePlanner.isSystemInterface(bundleID: id ?? "", path: p.path) : isSystem(p.path)
+        let locked = id.map { AppProtection.locked(bundleID: $0) || AppClosurePlanner.isInputMethod(bundleID: $0, path: p.path) } ?? true
+        let note = id.flatMap { notes.running($0) }
+        let friendly = systemNames[p.name].map { SlimText.pick($0.0, $0.1) }
+        return Who(id: id, name: note?.name ?? live?.name ?? installed[p.path]?.name ?? friendly ?? p.name, system: system, locked: locked, note: note, open: live)
+    }
+
+    static let idleHours = 1.0
+    static let memoryRowMinimum: UInt64 = 80 << 20, memoryAskMinimum: UInt64 = 250 << 20
+
+    /// Who holds memory. Suggested: an ordinary app not in front, doing nothing now, last looked at over an hour ago.
+    static func memory(_ programs: [Program], installed: [SlimInstalled], open: [SlimOpenApp], notes: SlimNotes, usage: [String: SlimUsage]?, now: Date = Date()) -> [SlimItem] {
+        let apps = Dictionary(installed.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a }), live = Dictionary(open.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a })
+        let idle = SlimText.pick("Open but not in use", "开着但没在用"), big = SlimText.pick("Large, you decide", "占得多，你来定")
+        let keep = SlimText.pick("Leave running", "不能关"), system = SlimText.pick("Part of macOS", "系统的")
+        var rows: [SlimItem] = []
+        for p in programs where p.memory >= memoryRowMinimum {
+            let who = self.who(p, installed: apps, open: live, notes: notes)
+            func row(_ group: String, _ verdict: SlimItem.Verdict, _ action: SlimItem.Action, _ note: String) {
+                rows.append(SlimItem(id: "mem:" + p.key, tab: .memory, group: group, name: who.name, note: note, verdict: verdict, action: action, memory: p.memory, cpuSeconds: p.cpu,
+                                     running: true, bundleID: who.id, paths: p.app ? [p.path] : [], percent: p.percent, count: p.count, icon: p.app ? nil : looseIcon(p.path)))
             }
-            return SlimItem(id: "now:\(group):\(p.token)", tab: .now, group: group, name: name, note: text,
-                            verdict: end ? .ask : .keep, action: end ? .end : .none, memory: p.memory, cpuSeconds: p.cpuSeconds, running: true, pid: p.pid, token: p.token)
+            if who.system { if p.memory >= 100 << 20 { row(system, .keep, .none, SlimText.pick("macOS looks after it.", "系统进程，自己会收放。")) }; continue }
+            if who.locked || who.id == nil {
+                guard p.memory >= 100 << 20 else { continue }
+                row(keep, .keep, .none, who.note?.note ?? (who.id == nil ? SlimText.pick("A program some session started.", "终端、脚本或后台服务，关了会断掉正在干的活。") : SlimText.pick("Kept running: work depends on it.", "终端、Claude、Codex、输入法这些，关了会断掉正在干的活。")))
+                continue
+            }
+            let used = who.id.flatMap { usage?[$0]?.at }.map { Date(timeIntervalSince1970: $0) }
+            let since = [used, who.open?.launched].compactMap { $0 }.max().map { now.timeIntervalSince($0) }
+            let resting = usage != nil && who.open?.regular == true && who.open?.front == false && p.percent < 1 && (since ?? 0) >= idleHours * 3600
+            let asleep = since.map { used == nil || (who.open?.launched ?? .distantPast) > used! ? SlimText.pick("Opened \(hours($0)) ago and not looked at since; doing nothing now.", "打开 \(hours($0))了没切过去，现在也没在动。")
+                : SlimText.pick("Last looked at \(hours($0)) ago; doing nothing now.", "\(hours($0))没看过它，现在也没在动。") } ?? ""
+            switch verdict(who.note?.verdict) {
+            case .keep?: row(keep, .keep, .none, who.note?.note ?? "")
+            case .act? where who.open?.front != true: row(idle, .act, .quit, who.note?.note ?? "")
+            case .ask?, .later?: row(big, .ask, .quit, who.note?.note ?? "")
+            default:
+                if resting { row(idle, .act, .quit, asleep) }
+                else if p.memory >= memoryAskMinimum {
+                    row(big, .ask, .quit, who.note?.note ?? (p.count > 1 ? SlimText.pick("\(p.count) processes.", "\(p.count) 个进程。") : "") + (since.map { $0 < 3600 ? SlimText.pick(" Used within the hour.", "一小时内用过。") : SlimText.pick(" Last looked at \(hours($0)) ago.", "\(hours($0))前看过。") } ?? ""))
+                }
+            }
         }
-        // A program appears once: under memory when it holds much of it, otherwise under processor.
-        let big: UInt64 = 500 << 20
-        let byCPU = bundles.filter { $0.value.cpu >= 600 && $0.value.memory < big }.map { (app($0.key, $0.value, cpuGroup), $0.value.cpu) }
-            + loose.filter { $0.cpuSeconds >= 600 && $0.memory < big }.map { (process($0, cpuGroup), $0.cpuSeconds) }
-        let byMemory = bundles.filter { $0.value.memory >= big }.map { (app($0.key, $0.value, memoryGroup), Double($0.value.memory)) }
-            + loose.filter { $0.memory >= big }.map { (process($0, memoryGroup), Double($0.memory)) }
-        return byCPU.sorted { $0.1 > $1.1 }.prefix(8).map(\.0) + byMemory.sorted { $0.1 > $1.1 }.prefix(8).map(\.0)
+        let order = [idle, big, keep, system]
+        return distinct(rows).sorted { a, b in
+            let x = order.firstIndex(of: a.group)!, y = order.firstIndex(of: b.group)!
+            return x != y ? x < y : (a.memory ?? 0) > (b.memory ?? 0)
+        }
+    }
+
+    /// Two apps that call themselves the same (a second copy of one) are told apart by their file names.
+    static func distinct(_ items: [SlimItem]) -> [SlimItem] {
+        let twice = Dictionary(grouping: items, by: \.name).filter { $0.value.count > 1 }
+        return items.map { item in
+            guard twice[item.name] != nil, let path = item.paths.first, path.hasSuffix(".app") else { return item }
+            var item = item; item.name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+            return item
+        }
+    }
+    static func looseIcon(_ path: String) -> String {
+        if path.contains("/claude/") { return "app:com.anthropic.claudefordesktop" }
+        let name = (path as NSString).lastPathComponent.lowercased()
+        if name.hasPrefix("python") { return "public.python-script" }
+        return isSystem(path) ? "app:com.apple.systempreferences" : "public.unix-executable"
+    }
+
+    /// Who has kept the processor busy since it started: over ten minutes of it, the longest first.
+    static func cpu(_ programs: [Program], all processes: [SlimProcess], installed: [SlimInstalled], open: [SlimOpenApp], notes: SlimNotes,
+                    arguments: (Int32) -> [String] = { AgentProcesses.arguments($0, limit: 4) }, directory: (Int32) -> String? = { SlimReader.workingDirectory($0) }, now: Date = Date()) -> [SlimItem] {
+        let parents = Dictionary(processes.map { ($0.pid, $0) }, uniquingKeysWith: { a, _ in a })
+        let apps = Dictionary(installed.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a }), live = Dictionary(open.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a })
+        let stop = SlimText.pick("Can stop", "可以停"), ask = SlimText.pick("You decide", "你来定"), keep = SlimText.pick("macOS and what you are using", "系统和你在用的，别动")
+        var rows: [SlimItem] = []
+        for p in programs.filter({ $0.cpu >= 600 }).sorted(by: { $0.cpu > $1.cpu }).prefix(16) {
+            let who = self.who(p, installed: apps, open: live, notes: notes)
+            var verdict = SlimItem.Verdict.keep, action = SlimItem.Action.none, note = ""
+            if p.app {
+                if who.system { note = SlimText.pick("Part of macOS.", "系统进程，关不掉，也不用管。") }
+                else if who.locked { note = who.note?.note ?? SlimText.pick("Kept running: work depends on it.", "终端、Claude、Codex、输入法这些，一直要用。") }
+                else {
+                    verdict = self.verdict(who.note?.verdict) ?? .ask
+                    if verdict == .act && who.open?.front == true { verdict = .ask }
+                    action = verdict == .keep ? .none : .quit
+                    note = who.note?.note ?? SlimText.pick("\(p.count) processes.", "\(p.count) 个进程。")
+                }
+            } else if let one = p.one {
+                if who.system { note = SlimText.pick("Part of macOS.", "系统进程，关不掉，也不用管。") }
+                else {
+                    let end = canEnd(one, parents: parents)
+                    note = SlimText.pick("Running for \(hours(now.timeIntervalSince(one.started)))", "跑了 \(hours(now.timeIntervalSince(one.started)))")
+                    let command = arguments(one.pid).dropFirst().joined(separator: " ")
+                    if !command.isEmpty { note += " · " + String(command.prefix(90)) }
+                    if let folder = directory(one.pid), folder != "/" { note += SlimText.pick(" · in ", " · 目录 ") + (folder as NSString).abbreviatingWithTildeInPath }
+                    if end { verdict = .ask; action = .end } else { note += SlimText.pick(" · kept alive by something else", " · 由别的程序看管，结束了会再起来") }
+                }
+            }
+            rows.append(SlimItem(id: "cpu:" + p.key, tab: .cpu, group: verdict == .act ? stop : verdict == .keep ? keep : ask, name: who.name, note: note, verdict: verdict, action: action, memory: p.memory,
+                                 cpuSeconds: p.cpu, running: true, bundleID: p.app ? who.id : nil, paths: p.app ? [p.path] : [], pid: p.app ? nil : p.one?.pid, token: p.app ? nil : p.one?.token,
+                                 percent: p.percent, count: p.count, icon: p.app ? nil : looseIcon(p.path)))
+        }
+        let order: [SlimItem.Verdict: Int] = [.act: 0, .ask: 1, .later: 1, .keep: 2]
+        return distinct(rows).sorted { order[$0.verdict]! != order[$1.verdict]! ? order[$0.verdict]! < order[$1.verdict]! : ($0.cpuSeconds ?? 0) > ($1.cpuSeconds ?? 0) }
     }
 
     static func disk(_ catalog: SlimCatalog, notes: SlimNotes, previous: [SlimItem], mode: Disk) -> [SlimItem] {
@@ -400,7 +519,7 @@ enum SlimScanner {
                     text = SlimText.pick("Last changed ", "最后改动 ") + day(date) + SlimText.pick(". ", "。") + note
                 }
                 items.append(SlimItem(id: entry.id, tab: .disk, group: spot.children == true ? SlimText.pick(spot.en, spot.zh) : groups[verdict]!, name: entry.name, note: text, verdict: verdict, action: action,
-                                      bytes: size, bundleID: spot.quit, paths: entry.paths, keep: spot.keep, tool: spot.tool))
+                                      bytes: size, bundleID: spot.quit, paths: entry.paths, keep: spot.keep, tool: spot.tool, icon: spot.icon))
             }
         }
         let order: [SlimItem.Verdict: Int] = [.act: 0, .ask: 1, .later: 1, .keep: 2]
@@ -421,7 +540,13 @@ enum SlimScanner {
         guard let catalog else { return nil }
         let fresh = SlimReader.usage()
         let usage = fresh ?? previous?.usage.nilIfEmpty
-        let installed = SlimReader.installed(), processes = SlimReader.processes()
+        let before = SlimReader.processes(), started = Date()
+        let installed = SlimReader.installed(), open = SlimReader.openApps()
+        let wait = 1 - Date().timeIntervalSince(started)
+        if wait > 0 { Thread.sleep(forTimeInterval: wait) }
+        let processes = SlimReader.processes(), span = Date().timeIntervalSince(started)
+        let earlier = Dictionary(before.map { ($0.token, $0.cpuSeconds) }, uniquingKeysWith: { a, _ in a })
+        let percent = Dictionary(processes.compactMap { p in earlier[p.token].map { (p.token, max(0, p.cpuSeconds - $0) / span * 100) } }, uniquingKeysWith: { a, _ in a })
         var running: [String: (memory: UInt64, cpu: Double)] = [:]
         for p in processes {
             guard let bundle = appBundle(p.path) else { continue }
@@ -431,11 +556,13 @@ enum SlimScanner {
         var report = SlimReport(scannedAt: Date(), diskAt: mode == .all ? Date() : previous?.diskAt, usageAt: fresh != nil ? Date() : previous?.usageAt, usage: usage ?? [:])
         report.items = apps(installed, catalog: catalog, notes: notes, usage: usage, running: running, bytes: SlimReader.bundleBytes)
         report.items += projects(notes)
-        report.items += now(processes, installed: installed, notes: notes)
+        report.items += memory(programs(processes, percent: percent), installed: installed, open: open, notes: notes, usage: usage)
+        report.items += cpu(programs(processes, percent: percent, split: true), all: processes, installed: installed, open: open, notes: notes)
         report.items += self.disk(catalog, notes: notes, previous: previous?.items ?? [], mode: mode)
         let values = try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityKey])
         report.diskFreeBytes = values?.volumeAvailableCapacity.map(Int64.init)   // what the panel's disk reading uses
         report.uptimeSeconds = ProcessInfo.processInfo.systemUptime
+        report.appsBytes = installed.reduce(UInt64(0)) { $0 + (SlimReader.knownBytes($1.path) ?? 0) }
         return report
     }
 }

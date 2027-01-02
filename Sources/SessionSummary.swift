@@ -159,28 +159,32 @@ struct SessionSummaryWords {
         "missing": String(localized: "尚无 Cadence 摘要 · 状态未知"), "unreadable": String(localized: "摘要暂不可读 · 状态未知"),
         "invalid": String(localized: "摘要格式有误 · 状态未知"), "stale": String(localized: "Cadence 摘要已过期 · 状态未知"),
         "unavailable": String(localized: "连接或采样不可用 · 状态未知"),
-        "cadenceMissing": String(localized: "未安装 Cadence，无法打开 AI 会话页"), "routeMissing": String(localized: "Cadence 尚未提供 AI 会话跳转入口"),
-        "openFailed": String(localized: "Cadence 未接受跳转请求"), "requested": String(localized: "已请求 Cadence 打开 AI 会话页"),
-        "preview": String(localized: "将请求 Cadence 打开 AI 会话页"),
+        "tallyMissing": String(localized: "未安装 Tally，无法打开 AI 会话"), "routeMissing": String(localized: "这版 Tally 尚未提供跳转入口"),
+        "openFailed": String(localized: "Tally 未接受跳转请求"), "requested": String(localized: "已请求 Tally 打开主窗口"),
+        "preview": String(localized: "将请求 Tally 打开主窗口"),
         "mini.fresh": String(localized: "已采样"), "mini.sample": String(localized: "Cadence 采样"), "mini.partial": String(localized: "部分读数"),
         "mini.missing": String(localized: "等待 Cadence 采样"), "mini.invalid": String(localized: "摘要无效 · 未知"),
         "mini.unavailable": String(localized: "连接不可用 · 未知"), "mini.stale": String(localized: "采样已过期 · 未知"),
         "mini.paused": String(localized: "检测已暂停"), "mini.unreadable": String(localized: "摘要不可读 · 未知"),
         "resources.local": String(localized: "本机"), "resources.mini": "Mini"
     ]
-    init(data: Data? = nil) {
+    /// Files read one over another: a later one wins, and a key it does not have stays with the one before it.
+    init(layers: [Data]) {
         values = Self.defaults
-        if let data, data.count <= SessionSummary.maximumBytes,
-           let words = try? JSONDecoder().decode([String: String].self, from: data),
-           !words.isEmpty, words.allSatisfy({ Self.defaults[$0.key] != nil && !$0.value.isEmpty && $0.value.count <= 160 && !$0.value.contains("\n") }) {
-            values.merge(words) { _, updated in updated }
-        }
+        for words in layers.compactMap(Self.parse) { values.merge(words) { _, updated in updated } }
     }
+    init(data: Data? = nil) { self.init(layers: data.map { [$0] } ?? []) }
+    /// The entry opened Cadence until 2027-01-02. A file written before that carries this key, is still taken, and leaves
+    /// every line about opening the other app to the bundled copy, since its own name the wrong app.
+    private static let retiredKey = "cadenceMissing"
+    private static let navigationKeys = ["routeMissing", "openFailed", "requested", "preview"]
     /// The production parser, also HotData's check before a published file is taken.
     static func parse(_ data: Data) -> [String: String]? {
-        guard data.count <= SessionSummary.maximumBytes, let words = try? JSONDecoder().decode([String: String].self, from: data),
-              !words.isEmpty, words.allSatisfy({ defaults[$0.key] != nil && !$0.value.isEmpty && $0.value.count <= 160 && !$0.value.contains("\n") })
+        guard data.count <= SessionSummary.maximumBytes, var words = try? JSONDecoder().decode([String: String].self, from: data),
+              !words.isEmpty, words.allSatisfy({ (defaults[$0.key] != nil || $0.key == retiredKey)
+                  && !$0.value.isEmpty && $0.value.count <= 160 && !$0.value.contains("\n") })
         else { return nil }
+        if words.removeValue(forKey: retiredKey) != nil, words["tallyMissing"] == nil { navigationKeys.forEach { words[$0] = nil } }
         return words
     }
     /// Support folder first, then the bundled copy (HotData); the English UI reads session-summary-words.en.json.
@@ -188,10 +192,13 @@ struct SessionSummaryWords {
     static func load() -> SessionSummaryWords {
         lock.lock(); defer { lock.unlock() }
         if let cached { return cached }
-        var words = SessionSummaryWords()
+        var layers: [Data] = []
         for name in Set(["session-summary-words.json", HotData.localized("session-summary-words.json")]).sorted(by: { $0.count < $1.count }) {
-            if let found = HotData.data(name), let values = parse(found.data) { words.values.merge(values) { _, new in new } }
+            // The bundled copy goes under the support one, so a key an older local file lacks reads in the right language.
+            if let bundled = HotData.resourceDirectory().flatMap({ HotData.read($0.appendingPathComponent(name)) }) { layers.append(bundled) }
+            if let found = HotData.data(name), found.source == "support" { layers.append(found.data) }
         }
+        let words = SessionSummaryWords(layers: layers)
         cached = words
         return words
     }

@@ -104,7 +104,7 @@ if let mode = cliArguments.first, ["--ui-self-test", "--snapshot", "--lifecycle-
     let argv = ([exe] + Array(CommandLine.arguments.dropFirst()) + ["-AppleLanguages", "(zh-Hans)"]).map { strdup($0) } + [nil]
     execv(Bundle.main.executablePath ?? exe, argv)
 }
-/// 精简 keeps its last scan for the window, in the app's own language; the guide's "seen" is the app's own preference. Through the ~/.local/bin link the system does not know
+/// `slim` keeps its last scan for the main window, in the app's own language; the guide's "seen" is the app's own preference. Through the ~/.local/bin link the system does not know
 /// which app this is, nor its language setting, so the command starts again from the real path.
 if ["slim", "guide"].contains(cliArguments.first), let linked = Bundle.main.executablePath, let real = resolved(Bundle.main.executableURL), real != linked, hostBundleURL != nil {
     execv(real, ([real] + Array(CommandLine.arguments.dropFirst())).map { strdup($0) } + [nil])
@@ -197,11 +197,6 @@ case .menubar(let item, let on, let json):
                                + String(localized: "；程序坞") + (policy.showsDockIcon ? String(localized: "显示") : String(localized: "隐藏")) + "\n") }
         exit(0)
     } catch { fail(String(localized: "菜单栏设置读写失败"), code: 1) }
-case .power(let json):
-    let diagnosis = PowerDiagnostics.read()
-    if json { try writeResult(diagnosis, ok: true, code: "power", message: diagnosis.verdict) }
-    else { CLIOutput.write(diagnosis.lines(limit: 30).joined(separator: "\n") + "\n") }
-    exit(0)
 case .sessions(let json, let open, let dryRun):
     if open {
         var finished = false, succeeded = false
@@ -214,7 +209,7 @@ case .sessions(let json, let open, let dryRun):
         let deadline = Date().addingTimeInterval(5)
         while !finished && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
         if !finished {
-            let message = String(localized: "Cadence 跳转请求未在 5 秒内返回；目标页面状态未知")
+            let message = LifecycleText.pick("Tally didn't answer within 5 s; whether its window opened is unknown", "Tally 跳转请求未在 5 秒内返回；窗口是否打开未知")
             if json { writeJSONObject(CLIFailure.object(code: "open_timeout", message: message)) }
             else { CLIOutput.write(message + "\n", to: .standardError) }
         }
@@ -468,7 +463,7 @@ case .guide(let arguments):
     exit(AppGuide.run(arguments, command: "litegauge"))
 case .snapshot(let path):
     NSApplication.shared.setActivationPolicy(.prohibited)
-    try renderSnapshot(to: path)
+    try MainActor.assumeIsolated { try renderSnapshot(to: path) }
 case .productBasicsSelfTest(let dir):
     _ = NSApplication.shared
     exit(ProductBasicsSelfTest.run(outDir: URL(fileURLWithPath: dir ?? NSTemporaryDirectory(), isDirectory: true)))
@@ -481,7 +476,7 @@ case .uiSelfTest(let dir):
     NSApplication.shared.setActivationPolicy(.prohibited)
     let out = URL(fileURLWithPath: dir ?? NSTemporaryDirectory(), isDirectory: true)
     try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-    exit(AppDelegate(benchmark: nil).runUISelfTest(outDir: out) ? 0 : 1)
+    exit(MainActor.assumeIsolated { AppDelegate(benchmark: nil).runUISelfTest(outDir: out) } ? 0 : 1)
 case .gui(let benchmark):
     let app = NSApplication.shared
     // The hidden cold-start measurement draws its first screen in memory: no status item, no window, never the resident instance.
