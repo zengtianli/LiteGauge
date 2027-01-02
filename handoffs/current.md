@@ -1,6 +1,6 @@
 # 轻仪 LiteGauge · 当前交付
 
-更新：2027-01-02 15:55（新加坡时间）
+更新：2027-01-02 17:17（新加坡时间）
 
 ## 现状：新界面做进正式 App，本机 /Applications 已装
 
@@ -22,6 +22,9 @@
 - 只待菜单栏时不喂数据给界面；`HomeWindowController.onScreen` 判断窗口看不看得见。
 - 新源码文件要加进 `build.sh` 和 `scripts/capture-media.sh` 两份清单。
 - 装机：`chapter install --app litegauge`（带正式证书；不带证书直接 `build.sh` 装，系统会弹后台活动提示）。
+
+- 改菜单栏图标：先用共享的 `~/Dev/tools/dev/lib/tools/macapp/menubar_sample.py` 出样板，过了它的检查、本人点头再改 `StatusRenderer.swift`。
+- AI 个数来自 Cadence 的采样；机器满载时采样读内核进程表，轻仪沿用上次读全的数到过期（`SessionSummary.holding`）。
 
 ## 老的记录
 
