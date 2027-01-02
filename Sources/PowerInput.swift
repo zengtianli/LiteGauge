@@ -33,13 +33,6 @@ enum PowerInputThresholds {
     static let presentVolts = 1.0
 }
 
-enum PowerInputFormat {
-    static func volts(_ reading: PowerInputReading) -> String { String(format: "%.2fV", reading.volts) }
-    static func watts(_ reading: PowerInputReading) -> String {
-        reading.watts.map { String(format: "%.0fW", $0) } ?? "—W"
-    }
-}
-
 /// AppleSMC user client (selector 2, 80-byte SMCParamStruct). Offsets follow the C struct the SMC expects:
 /// key 0, keyInfo.dataSize 28, keyInfo.dataType 32, result 40, data8 42, data32 44, bytes 48.
 final class SMCPowerReader {
