@@ -194,7 +194,7 @@ GUI-only: clicking to open the menu, arrow-key menu navigation, "Open Activity M
 
 | Download | Idle memory | Idle CPU | Cold start to the first full reading |
 |---|---|---|---|
-| **3.1 MB** (installed 7.5 MB) | **25.2 MB** | **0.31%** | **1.3 s** |
+| **3.1 MB** (installed 9.2 MB) | **22.0 MB** | **0.35%** | **1.3 s** |
 
 Native AppKit; no third-party runtime or network requests; shared 2-second CPU/memory sampling, 60-second disk-capacity cache, redraw only on visible-value changes.
 
