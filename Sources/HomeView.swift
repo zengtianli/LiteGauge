@@ -243,6 +243,7 @@ struct Pitch {
     var head: String, number: String, line: String, button: String?, done = false
     @MainActor static func of(_ page: HomePage, _ model: HomeModel, _ live: LiveReadings) -> Pitch {
         let list = model.suggested(page), n = list.count
+        if n == 0, model.reading(page) { return unread(page, model, live) }
         switch page {
         case .home:
             if n == 0 { return Pitch(head: model.freed > 0 ? SlimText.pick("All done. Freed", "都办完了，腾出") : SlimText.pick("Nothing to suggest. Free", "没有要你办的，还剩"), number: Amount.disk(model.freed > 0 ? model.freed : live.diskFree), line: SlimText.pick("What is left needs a look from you first.", "剩下的都要你看一眼才能动。"), button: nil, done: true) }
@@ -266,6 +267,16 @@ struct Pitch {
             return Pitch(head: SlimText.pick("Duplicates take", "重复的 App 占着"), number: Amount.total(list), line: SlimText.pick("The one you really use stays in each group. They go to the Trash and can come back.", "每一类都留了你真在用的那个；卸了进废纸篓，能撤。"), button: SlimText.pick("Uninstall these \(n)", "卸掉这 \(n) 个"))
         }
     }
+    /// Nothing read yet: this Mac's own numbers, what is being read, no button and not the "all done" picture.
+    @MainActor private static func unread(_ page: HomePage, _ model: HomeModel, _ live: LiveReadings) -> Pitch {
+        let wait = SlimText.pick("Reading this Mac…", "正在看这台 Mac…")
+        switch page {
+        case .home, .disk: return Pitch(head: SlimText.pick("Free on disk", "硬盘还剩"), number: Amount.disk(live.diskFree), line: SlimText.pick("Measuring folders; what can be cleared shows up when this is done.", "正在量硬盘，量完就告诉你能清掉多少。"), button: nil)
+        case .memory: return Pitch(head: SlimText.pick("In use now", "现在用着"), number: Amount.memory(live.memoryUsed), line: wait, button: nil)
+        case .cpu: return Pitch(head: SlimText.pick("Running at", "现在跑到"), number: String(format: "%.0f %%", live.cpu), line: wait, button: nil)
+        case .apps: return Pitch(head: wait, number: "—", line: SlimText.pick("Duplicates show up when this is done.", "看完就告诉你哪些是重复的。"), button: nil)
+        }
+    }
     @MainActor static func fact(_ page: HomePage, _ model: HomeModel, _ live: LiveReadings) -> String {
         let swap = live.swap > 1 << 30 ? Amount.memory(live.swap) : nil, trouble = live.trouble
         switch page {
@@ -279,6 +290,7 @@ struct Pitch {
         case .cpu: return SlimText.pick("Up \(SlimScanner.hours(ProcessInfo.processInfo.systemUptime)). These have kept running.", "开机 \(SlimScanner.hours(ProcessInfo.processInfo.systemUptime))，下面是谁一直在跑。")
         case .apps:
             let all = model.items(.apps)
+            if model.reading(.apps) { return SlimText.pick("Reading which apps are installed…", "正在看装了哪些 App…") }
             return SlimText.pick("\(all.count) apps in \(Set(all.map(\.group)).count) groups; one per job is enough.", "\(all.count) 个 App 分成 \(Set(all.map(\.group)).count) 类，同一件事留一个就够。")
         }
     }
@@ -420,8 +432,8 @@ struct PageView: View {
     }
     private var empty: some View {
         VStack(spacing: 10) {
-            if model.report == nil { ProgressView() }
-            Text(model.report == nil ? (model.scanning.isEmpty ? "" : model.scanning) : SlimText.pick("Nothing here.", "这里没有要办的。")).font(.system(size: 14)).foregroundStyle(Paper.soft)
+            if model.reading(page) { ProgressView() }
+            Text(model.reading(page) ? (model.scanning.isEmpty ? SlimText.pick("Reading this Mac…", "正在看这台 Mac…") : model.scanning) : SlimText.pick("Nothing here.", "这里没有要办的。")).font(.system(size: 14)).foregroundStyle(Paper.soft)
         }.frame(maxWidth: .infinity).padding(.top, 80)
     }
 
@@ -571,7 +583,7 @@ struct Figure: View {
     private var home: some View {
         let total = Double(live.diskTotal), free = Double(live.diskFree), space = Double(model.space)
         return VStack(alignment: .leading, spacing: 8) {
-            caption(Text(SlimText.pick("Free on disk now ", "硬盘现在剩 ")) + strong(Amount.disk(live.diskFree)), space > 1e8 ? Text(SlimText.pick("after ", "办完剩 ")) + strong(Amount.disk(live.diskFree + model.space)) : Text(SlimText.pick("all done", "已经办完")))
+            caption(Text(SlimText.pick("Free on disk now ", "硬盘现在剩 ")) + strong(Amount.disk(live.diskFree)), space > 1e8 ? Text(SlimText.pick("after ", "办完剩 ")) + strong(Amount.disk(live.diskFree + model.space)) : Text(model.reading(.home) ? SlimText.pick("still reading…", "还在看…") : SlimText.pick("all done", "已经办完")))
             bar([Slice(id: "used", name: SlimText.pick("In use", "用着"), value: max(0, total - free - space), color: tone.deep), Slice(id: "back", name: SlimText.pick("Comes back", "这次能腾的"), value: space, color: tone.solid), Slice(id: "free", name: SlimText.pick("Free", "空的"), value: free, color: .white)], height: 26)
             legend([(SlimText.pick("In use", "用着"), tone.deep, nil)] + (space > 1e8 ? [(SlimText.pick("Comes back this time", "这次能腾的"), tone.solid, nil)] : []) + [(SlimText.pick("Free", "空的"), .white, nil)])
         }

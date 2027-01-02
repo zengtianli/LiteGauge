@@ -213,6 +213,9 @@ final class LiveReadings: ObservableObject {
 
     // MARK: What is on a page
 
+    /// True while an empty list means "not read yet", never "nothing left to do": before the first scan on every page, and
+    /// until the folders are measured where the answer depends on them. Apps and processes are complete after the quick scan.
+    func reading(_ page: HomePage) -> Bool { report == nil || report?.diskAt == nil && (page == .home || page == .disk) }
     func item(_ id: String) -> SlimItem? { report?.items.first { $0.id == id }.map(settled) }
     /// The row as it stands after what was answered: kept and postponed rows are no longer suggested.
     private func settled(_ item: SlimItem) -> SlimItem {
@@ -424,10 +427,12 @@ final class LiveReadings: ObservableObject {
         offer(text, undo: back ? { [weak self] in guard let self else { return }; self.putBack(self.done.filter { $0.batch == number }) } : nil)
         rescan(good.filter { $0.0.tab == .disk }.map(\.0.id))
     }
+    /// Folders measured while something was being done are not loaded, so measure them again after it.
+    private func depth(_ folders: [String]) -> SlimScanner.Disk { report?.diskAt == nil ? .all : folders.isEmpty ? .none : .only(Set(folders)) }
     private func rescan(_ folders: [String]) {
-        let engine = self.engine, previous = report
+        let engine = self.engine, previous = report, depth = depth(folders)
         work.async {
-            let report = engine.scan(folders.isEmpty ? .none : .only(Set(folders)), previous: previous)
+            let report = engine.scan(depth, previous: previous)
             DispatchQueue.main.async { [weak self] in if let report, self?.busy == false { self?.load(report) } }
         }
     }
@@ -438,11 +443,11 @@ final class LiveReadings: ObservableObject {
         guard !back.isEmpty, !busy else { return }
         busy = true
         let trashed = back.reduce(into: [String: String]()) { $0.merge($1.outcome.trashed) { a, _ in a } }, closed = back.compactMap(\.outcome.reopen)
-        let engine = self.engine, previous = report
+        let engine = self.engine, previous = report, depth = depth(back.filter { $0.item.tab == .disk }.map(\.item.id))
         work.async {
             let failed = engine.restore(trashed)
             let opened = closed.isEmpty ? nil : engine.reopen(closed)
-            let report = engine.scan(back.contains { $0.item.tab == .disk } ? .only(Set(back.map(\.item.id))) : .none, previous: previous)
+            let report = engine.scan(depth, previous: previous)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.busy = false

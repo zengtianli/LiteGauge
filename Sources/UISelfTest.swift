@@ -18,7 +18,7 @@ import SwiftUI
 
 /// Offscreen self-test engine: the real engine's shapes, nothing on this Mac is read or changed.
 final class StubSlimEngine: SlimEngine {
-    var calls: [String] = []
+    var calls: [String] = [], measured = 0
     var fail = false
     var report: SlimReport
     var saved = SlimChoices()
@@ -41,7 +41,7 @@ final class StubSlimEngine: SlimEngine {
             SlimItem(id: "disk:a", tab: .disk, group: SlimText.pick("Can be rebuilt", "能重建"), name: SlimText.pick("Package cache", "包缓存"), note: SlimText.pick("Downloads again.", "随时能重下。"), verdict: .act, action: .clear, bytes: 48 << 30, paths: ["/c"]),
             SlimItem(id: "disk:b", tab: .disk, group: SlimText.pick("Take a look", "要你看一眼"), name: SlimText.pick("Work files", "中间件"), note: SlimText.pick("Sample note.", "示例说明。"), verdict: .ask, action: .trash, bytes: 17 << 30, paths: ["/d"])]
     }
-    func scan(_ mode: SlimScanner.Disk, previous: SlimReport?) -> SlimReport? { report }
+    func scan(_ mode: SlimScanner.Disk, previous: SlimReport?) -> SlimReport? { if case .all = mode { measured += 1 }; return report }
     func perform(_ item: SlimItem) -> SlimOutcome {
         calls.append("\(item.action.rawValue) \(item.name)")
         if fail { return SlimOutcome(id: item.id, ok: false, message: SlimText.pick("Sample: not allowed", "示例：没有权限")) }
@@ -64,6 +64,24 @@ extension HomeModel {
         let beta = "app:/Applications/Beta.app", gamma = "app:/Applications/Gamma.app", delta = "app:/Applications/Delta.app"
         checks["home.suggestions_cover_every_page"] = Set(model.suggested(.home).map(\.id)) == ["disk:a", beta, gamma, "mem:test.reader"] && model.suggested(.apps).map(\.id) == [beta, gamma] && model.suggested(.cpu).isEmpty
         checks["home.space_counts_disk_only"] = model.space == 48 << 30 + 100 << 20
+        // An empty list before the scan is "not read yet", on no page "all done" (2027-01-02).
+        let live = LiveReadings(), empty = HomeModel(), claims = ["完", "没有", "都退了", "done", "clear.", "Nothing", "No dup"]
+        func claimed(_ page: HomePage) -> Bool {
+            let pitch = Pitch.of(page, empty, live), said = pitch.head + pitch.line.replacingOccurrences(of: "量完", with: "").replacingOccurrences(of: "看完", with: "").replacingOccurrences(of: "is done", with: "")
+            return pitch.done || pitch.button != nil || claims.contains { said.contains($0) }
+        }
+        empty.engine = stub; empty.load(nil)
+        checks["home.nothing_read_yet_claims_nothing"] = HomePage.allCases.allSatisfy { !claimed($0) } && !Pitch.fact(.apps, empty, live).contains("0 ")
+        empty.load(SlimReport(scannedAt: Date(), diskAt: nil, usageAt: Date()))
+        checks["home.folders_not_measured_claims_nothing"] = !claimed(.home) && !claimed(.disk) && Pitch.of(.apps, empty, live).done
+        empty.load(SlimReport(scannedAt: Date(), diskAt: Date(), usageAt: Date()))
+        checks["home.read_and_empty_says_done"] = HomePage.allCases.allSatisfy { Pitch.of($0, empty, live).done }
+        // Something done while the folders are still being measured: they are measured after it, not left at "measuring".
+        let early = HomeModel(), second = StubSlimEngine(); var half = second.report; half.diskAt = nil
+        early.engine = second; early.window = window; early.load(half); early.act([beta])
+        let end = Date().addingTimeInterval(3)
+        while early.reading(.home), Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        checks["home.done_while_measuring_measures_again"] = second.measured == 1 && !early.reading(.home) && stub.measured == 0
         model.go(.apps)
         model.act([beta, gamma]); settle()
         checks["home.uninstall_says_trash_and_counts"] = stub.calls == ["uninstall Beta", "uninstall Gamma"] && model.canUndo && model.suggested(.apps).isEmpty && model.toast?.contains("2") == true && model.done.count == 2
@@ -104,6 +122,11 @@ extension HomeModel {
         let ticked = model(); let view = HomeWindowController.picture(.apps, model: ticked, live: live)
         ticked.selection.set(ticked.suggested(.apps).map(\.id)); out.append(("native-ui-home-ticked.png", view))
         out.append(("native-ui-panel.png", Offscreen.host(MenuPanel(model: model(), live: live))))
+        for (name, report) in [("unread", nil), ("measuring", SlimReport(scannedAt: Date(), diskAt: nil, usageAt: Date()))] as [(String, SlimReport?)] {
+            let early = HomeModel(); early.engine = stub; early.load(report)
+            out.append(("native-ui-home-\(name).png", HomeWindowController.picture(.home, model: early, live: live)))
+            out.append(("native-ui-panel-\(name).png", Offscreen.host(MenuPanel(model: early, live: live))))
+        }
         let asking = model(); asking.question = .init(title: SlimText.pick("Clear 1 item(s)?", "清掉这 1 项？"), text: SlimText.pick("Package cache (52 GB)\n\nThis cannot be undone.", "包缓存（52 GB）\n\n这一步不能撤销。"), go: {})
         out.append(("native-ui-panel-question.png", Offscreen.host(MenuPanel(model: asking, live: live))))
         return out
@@ -204,7 +227,7 @@ extension AppDelegate {
         }
         RunLoop.main.run(until: Date().addingTimeInterval(1.2))
         for (name, view, _) in pictures { view.layoutSubtreeIfNeeded(); checks["picture.\(name)"] = png(view, name) > 1000 }
-        checks["panel_width"] = pictures.filter { $0.0.contains("panel") }.allSatisfy { $0.1.frame.width == MenuPanel.width && $0.1.frame.height > 420 && $0.1.frame.height < 900 }
+        checks["panel_width"] = pictures.filter { $0.0.contains("panel") }.allSatisfy { $0.1.frame.width == MenuPanel.width && $0.1.frame.height > ($0.0.contains("unread") || $0.0.contains("measuring") ? 320 : 420) && $0.1.frame.height < 900 }
         checks["offscreen_windows_never_visible"] = pictures.allSatisfy { !$0.2.isVisible } && !popover.isShown
 
         // MARK: The menu-bar item

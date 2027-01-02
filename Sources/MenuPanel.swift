@@ -109,6 +109,7 @@ struct MenuPanel: View {
         return card(.blue) {
             if n > 0 { title(Text(SlimText.pick("Can give back ", "能腾出 ") + Amount.disk(model.space)), SlimText.pick("\(n) picked for you", "\(n) 项，先替你挑好了"), Tone.blue.title) }
             else if model.report == nil { title(Text(SlimText.pick("Reading this Mac…", "正在看这台 Mac…")), "", Tone.blue.title) }
+            else if model.reading(.home) { title(Text(SlimText.pick("Measuring folders…", "正在量硬盘…")), SlimText.pick("then it says what can go", "量完告诉你能清多少"), Tone.blue.title) }
             else { title(Text(model.freed > 0 ? SlimText.pick("All done, ", "都办完了，腾出 ") + Amount.disk(model.freed) : SlimText.pick("Nothing to suggest", "没有要你办的")), SlimText.pick("the rest needs a look first", "剩下的要你看一眼才能动"), Tone.blue.title) }
             if let question = model.question { asking(question) }
             else if n > 0 {
