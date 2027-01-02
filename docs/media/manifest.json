@@ -1,10 +1,10 @@
 {
   "version": "0.8.2",
-  "recorded_at": "2027-01-02T03:08:30.046034+08:00",
+  "recorded_at": "2027-01-03T02:57:53.874961+08:00",
   "method": "Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.",
   "screenshots": "Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.",
   "coverage": [
-    "Default menu bar: the Mini resource group, DC input power and voltage, and the UTC+8 second clock",
+    "Default menu bar: processor, memory and disk bars with their percentages, AI sessions, and the UTC+8 second clock",
     "Panel: three routes with latency and independent throughput in green/yellow/red levels",
     "CPU updates at 2-second cadence",
     "Memory pressure and swap",
@@ -18,17 +18,17 @@
     "Actual automated restarts and their outcomes"
   ],
   "sources_sha256": {
-    "Sources/App.swift": "03f5c59a7f38ea20d16ccc25164b51cfaba67fd109fc2e3262aa226bc71322f2",
+    "Sources/App.swift": "4dbb1620a21d8a4ce378e2e606850c77fee1e8cebde0682ee78e9c988d55e0a6",
     "Sources/Metrics.swift": "54dc93b553a57c08f76572f2646aabff423b7c10e32351f5265f3ba1dd4a6b42",
     "Sources/PairLink.swift": "ff9d52a6f3532f2047567b8d48ca82fa5ba4aaf1fe44134bb54147caa70a1300",
-    "Sources/PanelUI.swift": "48ab6fd816ef8cbc0d43905de0ba5f646b9903f70f46d51fb9d674b316cf8f24",
+    "Sources/MenuPanel.swift": "4847096f8a4cc5e3fe218f7ac4ee3456148626a9ebf2f0e508d29987b8c471d6",
     "Sources/Diagnostics.swift": "f3419b9e2738737bc5deac91905ef1c374b6fa2d4b2b2e2e349f5203b45816d2",
     "Sources/DiagnosticsUI.swift": "6849fc2df32d253f9ca5b39baa76a057c7bd79417f6e45c52adc5d0a194b3433",
     "Sources/ResourceActions.swift": "6da3b891f8f7dd0adec7faa987c2391b974572677a33453ad8d9e504bd1c1cd9",
-    "Sources/ResourceCare.swift": "f8ab13b57eda430a642503f66be39a1ace2a5704e97eafccbdd3be681f8b37b4",
+    "Sources/ResourceCare.swift": "fead5ae39637dc279559248b111a0c03ac2f9a22f5be5feecea21947e761bffb",
     "Sources/ResourceCareRuntime.swift": "0f13806416acd590cd7cd36a0033f9c4b01b95f845259a3daea4d372a9ff06be",
     "Sources/BrowserRecovery.swift": "e44f95a6c7e837743e5b4ad2b8d613011f4802538b97e4cdf8a155b508eccec5",
-    "scripts/capture/main.swift": "a9db9ba3b39a69aa99e97e326d5d900035ec16d95169ddc8d67ea9f02dc4d432"
+    "scripts/capture/main.swift": "52b251b01916ee3d7f0a0b5e85be0aa4df3d17b98404d83a300a1fef8fedf795"
   },
   "raw": "build/media/frames/",
   "samples": "build/media/samples.json",
@@ -48,21 +48,5 @@
       "end": 24,
       "topic": "Disk remaining capacity"
     }
-  ],
-  "english_screenshots": {
-    "version": "0.8.2",
-    "recorded_at": "2027-01-02T09:36:11.161860+08:00",
-    "method": "The same production AppKit views and example values as the Chinese screenshots, rendered offscreen with the English String Catalog. The video is not re-recorded in English: it shows the Chinese interface with demo.en.vtt captions.",
-    "images_sha256": {
-      "panel-en.png": "399f35817fd060a64b0b59fb2c698b8d653daab6ea1db7d49081861bb76d9403",
-      "diagnosis-en.png": "7c4685b554a7174922fb23c40e7dd2c006cbb27d5238ec4556bd69ebcb3335b5"
-    },
-    "sources_sha256": {
-      "Sources/PanelUI.swift": "48ab6fd816ef8cbc0d43905de0ba5f646b9903f70f46d51fb9d674b316cf8f24",
-      "Sources/DiagnosticsUI.swift": "6849fc2df32d253f9ca5b39baa76a057c7bd79417f6e45c52adc5d0a194b3433",
-      "Sources/DiagnosisList.swift": "6033d1cd3042c267c39cb22bd1f56dba6ad55c667b3feece4bcac1f45b76cdf7",
-      "Resources/Localizable.xcstrings": "1d2085fc00ac0bf1029a733d8a9308248b890a14d056e56a953e57adcb02029c",
-      "scripts/capture/main.swift": "b36ab5997bcb342122ff9b898859bd47b111a653d6efb2cc4accbb3a5f1f560d"
-    }
-  }
+  ]
 }
