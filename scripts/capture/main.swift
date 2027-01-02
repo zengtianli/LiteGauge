@@ -66,7 +66,7 @@ let fixture = MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 0), cpuPerc
     power: PowerInputReading(volts: 12.49, amps: 2.48))
 try save(panel(fixture), out.appendingPathComponent("panel.png"))
 let fixturePair = PairResources(local: fixture, mini: publicMini)
-let bar = StatusRenderer.image(StatusRenderer.Values(mini: fixturePair.mini, sessions: publicSessions, dark: false, power: fixture.power))
+let bar = StatusRenderer.image(StatusRenderer.Values(mini: fixturePair.mini, sessions: publicSessions, dark: false))
 try save(bar, out.appendingPathComponent("menubar.png"))
 if CommandLine.arguments.contains("--panel-only") { exit(0) }
 
@@ -150,10 +150,10 @@ for second in 0..<24 {
     text("同源界面离屏演示 · 本机资源实时采样；对端、AI 与连接读数为示例", 777, 21, .secondaryLabelColor)
     let pair = PairResources(local: current, mini: publicMini)
     let status = StatusRenderer.image(StatusRenderer.Values(mini: pair.mini,
-        sessions: publicSessions, dark: false, power: current.power))
+        sessions: publicSessions, dark: false))
     let statusWidth = status.size.width * 2
     status.draw(in: NSRect(x: (1280 - statusWidth) / 2, y: 690, width: statusWidth, height: status.size.height * 2))
-    text("菜单栏：Mini 资源、供电与东八区日期时间（放大展示）", 644, 18, .secondaryLabelColor)
+    text("菜单栏：处理器、内存、硬盘、AI 会话与东八区日期时间（放大展示）", 644, 18, .secondaryLabelColor)
     let detail = panel(current)
     let detailScale = min(486 / detail.size.width, 442 / detail.size.height)
     let detailWidth = detail.size.width * detailScale

@@ -41,9 +41,6 @@ struct CarePolicy: Codable, Equatable {
     var showsMenuBarClock: Bool { menuBarClockEnabled ?? true }
     var showsMenuBarAir: Bool { menuBarAirEnabled ?? false }
     var showsMenuBarMini: Bool { menuBarMiniEnabled ?? true }
-    /// 本人 2026-12-13：菜单栏显示主板直流输入电压，默认开；没有直流输入读数的 Mac 不显示。
-    var menuBarPowerEnabled: Bool? = nil
-    var showsMenuBarPower: Bool { menuBarPowerEnabled ?? true }
     /// 程序坞与 ⌘Tab (本人 2026-12-07 定：常驻 App 要看得见、退得掉，默认开；关掉就只在菜单栏，开着窗口时临时出现).
     var dockIconEnabled: Bool? = nil
     var showsDockIcon: Bool { dockIconEnabled ?? true }
@@ -51,7 +48,7 @@ struct CarePolicy: Codable, Equatable {
     var withoutDisplaySwitches: CarePolicy {
         var policy = self
         policy.linkSpeedsEnabled = nil; policy.dockIconEnabled = nil
-        policy.menuBarClockEnabled = nil; policy.menuBarAirEnabled = nil; policy.menuBarMiniEnabled = nil; policy.menuBarPowerEnabled = nil
+        policy.menuBarClockEnabled = nil; policy.menuBarAirEnabled = nil; policy.menuBarMiniEnabled = nil
         return policy
     }
     var idleMinutes: Double { budgetIdleMinutes ?? AppClosurePlanner.defaultIdleMinutes }
@@ -432,10 +429,6 @@ struct CareStore {
     }
     func setMenuBarMini(_ shown: Bool) throws {
         var policy = try self.policy(); policy.menuBarMiniEnabled = shown
-        try commit(policy)
-    }
-    func setMenuBarPower(_ shown: Bool) throws {
-        var policy = try self.policy(); policy.menuBarPowerEnabled = shown
         try commit(policy)
     }
     func setDockIcon(_ shown: Bool) throws {

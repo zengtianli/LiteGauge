@@ -806,7 +806,7 @@ check(MemoryBudget.suggested(totalBytes: 16 * gibibyte) == 8 * gibibyte && Memor
 var displayOnly = CarePolicy(); displayOnly.memoryBudgetBytes = 5 * gibibyte
 let beforeDisplay = displayOnly
 displayOnly.linkSpeedsEnabled = false; displayOnly.menuBarClockEnabled = false; displayOnly.menuBarAirEnabled = true
-displayOnly.menuBarMiniEnabled = false; displayOnly.menuBarPowerEnabled = false; displayOnly.dockIconEnabled = false
+displayOnly.menuBarMiniEnabled = false; displayOnly.dockIconEnabled = false
 var protectedMore = beforeDisplay; protectedMore.protectedApps = ["com.example.App"]
 var idleChanged = beforeDisplay; idleChanged.budgetIdleMinutes = 30
 check(displayOnly != beforeDisplay && displayOnly.withoutDisplaySwitches == beforeDisplay.withoutDisplaySwitches

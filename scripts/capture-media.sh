@@ -110,7 +110,7 @@ media = root / 'docs/media'
 (media / 'demo.zh.vtt').write_text('''WEBVTT
 
 00:00.000 --> 00:08.000
-菜单栏显示 Mini 的 CPU、内存、磁盘与 AI，接着是供电功率、电压和东八区时间。
+菜单栏三根竖条是 Mini 的处理器、内存、硬盘，百分比写在条里；右边是 AI 会话和东八区时间。
 
 00:08.000 --> 00:16.000
 详情同时显示内存压力和交换空间，占用高不一定代表内存不足。
@@ -123,7 +123,7 @@ version = plistlib.loads((root / 'Info.plist').read_bytes())['CFBundleShortVersi
 manifest = {'version': version, 'recorded_at': datetime.datetime.now().astimezone().isoformat(),
     'method': 'Production AppKit views rendered offscreen; 24 seconds of real MetricsSampler readings. No synthetic clicks or desktop screen recording.',
     'screenshots': 'Deterministic fixture: CPU 22%, memory 10/16 GiB, disk 180/500 GB free; direct/EasyTier/VPS route examples 83/180/1570ms and 4.2MB/s, 320KB/s, 4.2KB/s. Same production renderer. Video local resources are live samples; peer, AI and connection readings are explicitly labelled examples, not measured simultaneous three-route traffic.',
-    'coverage': ['Default menu bar: the Mini resource group, DC input power and voltage, and the UTC+8 second clock', 'Panel: three routes with latency and independent throughput in green/yellow/red levels', 'CPU updates at 2-second cadence', 'Memory pressure and swap', 'Disk remaining capacity', 'Operation advice and enabled automatic-care screenshot with deterministic example values'],
+    'coverage': ['Default menu bar: processor, memory and disk bars with their percentages, AI sessions, and the UTC+8 second clock', 'Panel: three routes with latency and independent throughput in green/yellow/red levels', 'CPU updates at 2-second cadence', 'Memory pressure and swap', 'Disk remaining capacity', 'Operation advice and enabled automatic-care screenshot with deterministic example values'],
     'not_covered': ['Finder installation', 'Actual menu clicks and keyboard actions', 'Actual sleep/wake cycle', 'Actual automated restarts and their outcomes'],
     'sources_sha256': sources, 'raw': 'build/media/frames/', 'samples': 'build/media/samples.json',
     'clips': [{'start':0,'end':8,'topic':'CPU and status item'}, {'start':8,'end':16,'topic':'Memory pressure'}, {'start':16,'end':24,'topic':'Disk remaining capacity'}]}

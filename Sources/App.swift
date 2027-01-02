@@ -69,9 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     var showsClock = true
     var showsAir = false
     var showsMini = true
-    private var showsPower = true
     var miniItem: NSMenuItem?
-    var powerItem: NSMenuItem?
     private var careSettings: CareSettings?
     var quitAfterCare = false
     /// The waiting quit came from the settings window's 立即重新打开, so the app has to be open again afterwards.
@@ -108,7 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         if let button = statusItem?.button {
             button.imagePosition = .imageOnly
             button.imageScaling = .scaleNone
-            button.setAccessibilityLabel(SlimText.pick("LiteGauge: processor, memory, disk, AI sessions and supply voltage", "轻仪：处理器、内存、硬盘、AI 会话和供电"))
+            button.setAccessibilityLabel(SlimText.pick("LiteGauge: processor, memory, disk and AI sessions", "轻仪：处理器、内存、硬盘和 AI 会话"))
             let observer = StatusAppearanceObserver(frame: button.bounds)
             observer.autoresizingMask = [.width, .height]
             observer.changed = { [weak self] in self?.renderStatus() }
@@ -196,8 +194,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         air.target = self; airItem = air; menu.addItem(air)
         let miniToggle = NSMenuItem(title: String(localized: "菜单栏显示 Mini"), action: #selector(toggleMenuBarMini), keyEquivalent: "")
         miniToggle.target = self; miniItem = miniToggle; menu.addItem(miniToggle)
-        let powerToggle = NSMenuItem(title: String(localized: "菜单栏显示供电电压"), action: #selector(toggleMenuBarPower), keyEquivalent: "")
-        powerToggle.target = self; powerItem = powerToggle; menu.addItem(powerToggle)
         let dock = NSMenuItem(title: String(localized: "在程序坞显示"), action: #selector(toggleDockIcon), keyEquivalent: "")
         dock.target = self; dockItem = dock; menu.addItem(dock)
         let careStatus = NSMenuItem(title: String(localized: "超预算自动处理已关闭"), action: nil, keyEquivalent: "")
@@ -247,7 +243,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         linkItem?.state = linkOn ? .on : .off
         showsClock = policy?.showsMenuBarClock ?? true; showsAir = policy?.showsMenuBarAir ?? false
         showsMini = policy?.showsMenuBarMini ?? true
-        showsPower = policy?.showsMenuBarPower ?? true; powerItem?.state = showsPower ? .on : .off
         clockItem?.state = showsClock ? .on : .off; airItem?.state = showsAir ? .on : .off; miniItem?.state = showsMini ? .on : .off
         dockItem?.state = (policy?.showsDockIcon ?? true) ? .on : .off
         renderStatus()
@@ -338,7 +333,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let policy = currentPolicy()
         let linkOn = !measuring && (policy?.monitorsLinkSpeeds ?? false)
         let clockOn = policy?.showsMenuBarClock ?? true, airOn = policy?.showsMenuBarAir ?? false
-        let miniOn = policy?.showsMenuBarMini ?? true, powerOn = policy?.showsMenuBarPower ?? true
+        let miniOn = policy?.showsMenuBarMini ?? true
         var snapshot = sampler.sample(forceDisk: forceDisk, includeLink: linkOn, linkPanelOpen: linkPanelOpen)
         if !linkOn { snapshot.link = PairLinkReading(state: "paused") }
         let sessions = measuring ? SessionSummary() : SessionSummary.read()
@@ -347,7 +342,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             ? MiniResources.read(host: localRole == "air" ? "mini" : "air") : MiniResources()
         DispatchQueue.main.async { [weak self] in
             self?.latestPeer = peer
-            self?.showsClock = clockOn; self?.showsAir = airOn; self?.showsMini = miniOn; self?.showsPower = powerOn
+            self?.showsClock = clockOn; self?.showsAir = airOn; self?.showsMini = miniOn
             self?.apply(snapshot, sessions: sessions)
         }
     }
@@ -360,7 +355,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
         let now = Date()
         let values = StatusRenderer.Values(air: air, mini: mini, showsMini: showsMini, sessions: latestSessions,
                                           dark: StatusRenderer.isDark(button?.effectiveAppearance ?? NSApp.effectiveAppearance),
-                                          showsClock: showsClock, power: showsPower ? latest?.power : nil, now: now)
+                                          showsClock: showsClock, now: now)
         let uptime = ProcessInfo.processInfo.systemUptime
         if StatusJitter.draws(lastImageValues.map { values.change(from: $0) } ?? .state, elapsed: uptime - lastImageAt) {
             lastImageValues = values; lastImageAt = uptime
@@ -377,11 +372,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
             parts.append("\(name)：CPU \(cpu)" + String(localized: " · 内存 ") + memory + String(localized: " · 磁盘已用 ") + "\(disk) · AI \(ratio)")
         }
         var title = parts.joined(separator: "；")
-        if showsPower, let power = latest?.power { title += String(localized: "；供电 ") + "\(PowerInputFormat.volts(power)) \(PowerInputFormat.watts(power))" }
         if showsClock { title += String(localized: "；东八区 ") + StatusRenderer.clockText(now) }
         if title != lastTitle {
             lastTitle = title
-            button?.toolTip = SlimText.pick("Ring: processor. Bars: memory, disk. ✦ AI sessions working / open. Right-click for the switches.\n", "圆环是处理器，两条是内存和硬盘，✦ 是 AI 会话（在跑/共）；右键是开关\n") + title
+            button?.toolTip = SlimText.pick("Left to right: processor, memory, disk, then AI sessions (working over open). Green is fine, yellow is high, red is too much. Right-click for the switches.\n", "从左到右：处理器、内存、硬盘，再右边是 AI 会话（上面在跑、下面一共）。绿是正常，黄是偏高，红是太满。右键是开关\n") + title
             button?.setAccessibilityValue(title)
         }
     }
@@ -428,10 +422,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopo
     }
     @objc private func toggleMenuBarAir() {
         try? CareStore().setMenuBarAir(!showsAir)
-        refreshCarePresentation(); requestSample(forceDisk: false)
-    }
-    @objc private func toggleMenuBarPower() {
-        try? CareStore().setMenuBarPower(!showsPower)
         refreshCarePresentation(); requestSample(forceDisk: false)
     }
     @objc private func toggleMenuBarMini() {

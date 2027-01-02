@@ -151,7 +151,7 @@ extension AppDelegate {
             && [refresh, activity, diagnose, auto].allSatisfy { $0 != nil }
         checks["shortcuts_cmd_r_q"] = refresh?.keyEquivalent == "r" && quit?.keyEquivalent == "q"
             && refresh?.keyEquivalentModifierMask == .command && quit?.keyEquivalentModifierMask == .command
-        checks["actions_wired"] = [open, refresh, quit, activity, diagnose, auto, linkItem, clockItem, airItem, miniItem, powerItem].allSatisfy { item in
+        checks["actions_wired"] = [open, refresh, quit, activity, diagnose, auto, linkItem, clockItem, airItem, miniItem].allSatisfy { item in
             guard let item, let action = item.action, let target = item.target as? NSObject else { return false }
             return target === self && target.responds(to: action) }
         checks["menubar_switches_follow_policy"] = clockItem?.state == (showsClock ? .on : .off) && airItem?.state == (showsAir ? .on : .off) && miniItem?.state == (showsMini ? .on : .off)
@@ -208,15 +208,14 @@ extension AppDelegate {
         checks["offscreen_windows_never_visible"] = pictures.allSatisfy { !$0.2.isVisible } && !popover.isShown
 
         // MARK: The menu-bar item
-        func fixture(_ cpu: Double?, _ pressure: String, _ used: UInt64, _ available: UInt64, volts: Double? = nil) -> MetricsSnapshot {
+        func fixture(_ cpu: Double?, _ pressure: String, _ used: UInt64, _ available: UInt64) -> MetricsSnapshot {
             MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 1000), cpuPercent: cpu,
                 memory: MemoryReading(totalBytes: 1000, usedBytes: used, compressedBytes: 0, swapUsedBytes: 0, pressure: pressure),
-                disk: DiskReading(volume: String(localized: "启动磁盘"), totalBytes: 1000, availableBytes: available, sampledAt: Date(timeIntervalSince1970: 1000)), errors: [],
-                power: volts.map { PowerInputReading(volts: $0, amps: 2.5) })
+                disk: DiskReading(volume: String(localized: "启动磁盘"), totalBytes: 1000, availableBytes: available, sampledAt: Date(timeIntervalSince1970: 1000)), errors: [])
         }
         let normalText = String(localized: "正常"), tight = String(localized: "紧张"), raised = String(localized: "偏高")
         let threeOfSix = SessionSummary(ok: true, state: "fresh", mainSessions: 6, subagents: 2, working: 3, waiting: 0, idle: 3, unknown: 0)
-        let normal = fixture(18, normalText, 620, 260, volts: 12.49), mixed = fixture(18, tight, 940, 80, volts: 11.8)
+        let normal = fixture(18, normalText, 620, 260), mixed = fixture(18, tight, 940, 80)
         /// Pixels that carry a colour instead of the menu bar's ink.
         func tinted(_ rep: NSBitmapImageRep) -> Int {
             var count = 0
@@ -227,22 +226,44 @@ extension AppDelegate {
             return count
         }
         func draw(_ values: StatusRenderer.Values, _ name: String) -> NSBitmapImageRep {
-            let rep = StatusRenderer.image(values).representations.compactMap { $0 as? NSBitmapImageRep }.first!
-            checks["status_\(name)_renders"] = inked(rep, "native-ui-menubar-\(name).png") > 60 && rep.pixelsWide == Int(StatusRenderer.size(for: values).width * 2) && rep.pixelsHigh == Int(StatusRenderer.height * 2)
+            let reps = StatusRenderer.image(values).representations.compactMap { $0 as? NSBitmapImageRep }, rep = reps[0], width = Int(StatusRenderer.size(for: values).width)
+            _ = inked(reps[1], "native-ui-menubar-\(name)-1x.png")
+            checks["status_\(name)_renders"] = inked(rep, "native-ui-menubar-\(name).png") > 60 && reps.map(\.pixelsWide) == [width * 2, width] && reps.map(\.pixelsHigh) == [Int(StatusRenderer.height) * 2, Int(StatusRenderer.height)]
             return rep
         }
         func values(_ snapshot: MetricsSnapshot?, _ sessions: SessionSummary = threeOfSix, dark: Bool = false, clock: Bool = false, now: Date = Date()) -> StatusRenderer.Values {
-            .init(mini: .local(snapshot), sessions: SessionSummary(hosts: ["mini": sessions]), dark: dark, showsClock: clock, power: snapshot?.power, now: now)
+            .init(mini: .local(snapshot), sessions: SessionSummary(hosts: ["mini": sessions]), dark: dark, showsClock: clock, now: now)
+        }
+        /// The level a bar shows, read from the picture on a 1× screen two points above its foot; nil when that is no level's colour.
+        func levels(_ values: StatusRenderer.Values) -> [MetricLevel?] {
+            let rep = StatusRenderer.image(values).representations.compactMap { $0 as? NSBitmapImageRep }.last!
+            return (0..<3).map { index in
+                // The bytes are sRGB, but colorAt labels them as calibrated RGB, so they are compared without a conversion.
+                guard let c = rep.colorAt(x: index * 21 + 3, y: 18) else { return nil }
+                return [MetricLevel.normal, .warning, .critical].first { level in
+                    let want = StatusRenderer.color(level, dark: values.dark)
+                    return abs(want.redComponent - c.redComponent) + abs(want.greenComponent - c.greenComponent) + abs(want.blueComponent - c.blueComponent) < 0.03
+                }
+            }
+        }
+        /// Rows of full colour in the first bar: how far it is filled, 0 to 20.
+        func filled(_ percent: Double?) -> Int {
+            let rep = StatusRenderer.image(values(fixture(percent, normalText, 620, 260), dark: true)).representations.compactMap { $0 as? NSBitmapImageRep }.last!
+            return (0..<rep.pixelsHigh).filter { y in rep.colorAt(x: 1, y: y).map { $0.alphaComponent > 0.95 } == true }.count
         }
         for dark in [false, true] {
             let mode = dark ? "dark" : "light"
-            checks["status_plain_when_normal_\(mode)"] = tinted(draw(values(normal, dark: dark), "normal-\(mode)")) == 0
-            checks["status_coloured_when_not_\(mode)"] = tinted(draw(values(mixed, dark: dark), "mixed-\(mode)")) > 40
-            _ = draw(values(fixture(96, raised, 940, 10, volts: 11.2), dark: dark), "critical-\(mode)")
+            _ = draw(values(normal, dark: dark), "normal-\(mode)"); _ = draw(values(mixed, dark: dark), "mixed-\(mode)")
+            _ = draw(values(fixture(96, raised, 940, 10), dark: dark), "critical-\(mode)")
+            checks["status_green_when_normal_\(mode)"] = levels(values(normal, dark: dark)) == [.normal, .normal, .normal]
+            checks["status_colour_follows_each_level_\(mode)"] = levels(values(mixed, dark: dark)) == [.normal, .critical, .warning]
+                && levels(values(fixture(96, raised, 940, 10), dark: dark)) == [.critical, .warning, .critical]
             checks["status_plain_when_missing_\(mode)"] = tinted(draw(values(nil, SessionSummary(), dark: dark), "missing-\(mode)")) == 0
         }
-        let empty = inked(draw(values(fixture(0, normalText, 0, 1000)), "bars-0"), "native-ui-indicator-0.png"), full = tinted(draw(values(fixture(100, tight, 1000, 0)), "bars-100"))
-        checks["indicator_bars_scale"] = empty > 0 && full > 200
+        _ = draw(values(fixture(0, normalText, 0, 1000)), "bars-0"); _ = draw(values(fixture(100, tight, 1000, 0)), "bars-100")
+        // Corner rows are cut by the rounding, so the column next to the edge counts a little less than the bar's height.
+        let heights = [0, 30, 50, 80].map { filled($0) }
+        checks["status_bars_fill_from_the_bottom"] = heights[0] == 0 && zip(heights, heights.dropFirst()).allSatisfy { $0 < $1 } && filled(nil) == 0
         let base = values(fixture(18.001, normalText, 940, 260)), same = values(fixture(18.002, normalText, 940, 260)), pressed = values(fixture(18.001, tight, 940, 260))
         let fourOfSix = SessionSummary(ok: true, state: "fresh", mainSessions: 6, working: 4)
         checks["status_updates_on_pressure_without_value_change"] = base != pressed && pressed.change(from: base) == .state
@@ -250,8 +271,10 @@ extension AppDelegate {
         // One in the last shown digit keeps the picture; two waits for the second sample; a level or the AI ratio is drawn at once.
         checks["status_keeps_picture_on_last_digit_wobble"] = values(fixture(19.001, normalText, 940, 260)).change(from: base) == .same
         checks["status_number_waits_and_state_does_not"] = values(fixture(20.001, normalText, 940, 260)).change(from: base) == .numbers && values(fixture(18.001, normalText, 940, 260), fourOfSix).change(from: base) == .state
-        checks["status_width_holds_while_numbers_move"] = StatusRenderer.size(for: values(fixture(8, normalText, 940, 260))) == StatusRenderer.size(for: values(fixture(88, normalText, 940, 260)))
-            && StatusRenderer.size(for: values(fixture(100, normalText, 940, 260))).width > StatusRenderer.size(for: values(fixture(88, normalText, 940, 260))).width
+        checks["status_width_never_moves"] = Set([values(fixture(8, normalText, 940, 260)), values(fixture(100, tight, 1000, 0)), values(nil, SessionSummary()), values(normal, SessionSummary(ok: true, state: "fresh", mainSessions: 15, working: 12))]
+            .map { StatusRenderer.size(for: $0).width }) == [79]
+        // The disk is read once a minute: its number follows every step, the other two wait for a second point.
+        checks["status_disk_number_is_exact"] = values(fixture(18.001, normalText, 940, 250)).change(from: base) == .numbers && values(fixture(18.001, normalText, 950, 260)).change(from: base) == .same
         checks["status_partial_and_missing_are_distinct"] = values(nil, SessionSummary(state: "partial", working: 3)).ratio == "3/?" && values(nil, SessionSummary()).ratio == "—"
         // Two machines, the clock and the switches.
         let pair = SessionSummary(hosts: ["air": threeOfSix, "mini": SessionSummary(ok: true, state: "fresh", mainSessions: 7, working: 1)]), clockAt = Date(timeIntervalSince1970: 0)
@@ -267,7 +290,7 @@ extension AppDelegate {
         checks["switches_change_the_width"] = StatusRenderer.size(for: two).width > StatusRenderer.size(for: miniOnly).width && StatusRenderer.size(for: miniClock).width == StatusRenderer.size(for: miniOnly).width + StatusRenderer.gap + StatusRenderer.clockWidth
         checks["mini_switch_drops_mini"] = airOnly.mini == nil && airOnly.air != nil && both(air: false, mini: false, clock: false).mini != nil
         let offline = StatusRenderer.Values(mini: MiniResources(state: "stale"), sessions: SessionSummary(hosts: ["air": threeOfSix]), dark: false, now: clockAt)
-        checks["mini_offline_clears_slot_keeps_clock"] = offline.ratio == "—" && offline.mini?.cpuText == "—" && offline.clock == miniClock.clock
+        checks["mini_offline_clears_slot_keeps_clock"] = offline.ratio == "—" && offline.mini?.cpu.points == nil && offline.clock == miniClock.clock
         for (name, values) in [("mini-clock", miniClock), ("two", two), ("air-only", airOnly), ("offline", offline)] { _ = draw(values, name) }
         let appearanceWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 160, height: 24), styleMask: [.borderless], backing: .buffered, defer: false)
         appearanceWindow.isReleasedWhenClosed = false

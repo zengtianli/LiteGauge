@@ -3,13 +3,13 @@
 2027-01-02 新界面（下文与本段冲突的以本段为准）：
 
 - 主窗口 `HomeView.swift`（五页：首页、硬盘、内存、处理器、应用，⌘1–⌘5），数据和动作在 `HomeModel.swift`，引擎 `Slim.swift`，命令 `litegauge slim …` 同源。程序坞图标、菜单「打开轻仪」、面板都进它。每列的行高由 `PageView.plan` 算到窗口底，别改成固定行高。
-- 菜单栏图标 `StatusRenderer.swift`：圆环＋百分比是处理器，两条是内存、硬盘，✦ 是 AI 会话在跑/共，⚡ 是电压；正常时只用黑或白，哪一项偏离才给哪一项上色。只有 Air、Mini 两组都开时才写机器名。宽度给两位数留好，不随数字跳。
+- 菜单栏图标 `StatusRenderer.swift`（本人选定）：三根竖条是处理器、内存、硬盘，百分比写在条里，从下往上填；右边紫色是 AI 会话，上在跑、下一共。绿正常、黄偏高、红太满，用苹果系统色；没读到是灰条短横。一组宽 79 点，不随数字变；条边落整点，1 倍、2 倍各画一张。只有 Air、Mini 两组都开时才写机器名。四项都要，电压不上菜单栏。
 - 点图标开 `MenuPanel.swift`（第一次点才建），右键或 ⌃ 点是带开关的菜单（`buildMenu`）。面板和主窗口共用一个 `HomeModel`；不能撤的在面板里问，不弹对话框。窗口被盖住或关着时不喂数据。
 - 原面板、「精简」窗口、断电诊断（`power status`、断电记录）都已删。AI 会话跳 `tally://open`。
 - 自检在 `UISelfTest.swift`；要用本机真实扫描结果出图，设 `LITEGAUGE_SLIM_REPORT=~/Library/Application Support/LiteGauge/slim-scan.json` 再跑 `--ui-self-test <目录>`。
 - 本仓公开：本人的评语只放 support 目录 `slim-notes.json`，仓里只有通用的 `Resources/slim-catalog.json`。能直接清空的路径写死在 `SlimFiles.clearable`，其它一律进废纸篓；不自动执行任何一项。全局快捷键 ⌃⌥L 开关面板，用共享 `MenuBarHotKey`（设置里可重录），下文“不添加全局快捷键”以此为准。
 
-2026-12-13 本人：菜单栏加供电电压一块。`Sources/PowerInput.swift` 经 AppleSMC 读主板直流输入 `VD0R`/`ID0R`（不要 root），随 MetricsSampler 原 2 秒采样，不另起定时器；12 V 轨低于 12.0 V 黄、低于 11.5 V 红，9–14 V 以外（笔记本适配器）不分级，低于 1 V 整块不显示。开关 `CarePolicy.menuBarPowerEnabled` 默认开，菜单勾选、设置「菜单栏」组、`litegauge menubar power on|off` 同源；弹出面板没加这个开关。
+供电电压：`Sources/PowerInput.swift` 经 AppleSMC 读主板直流输入 `VD0R`/`ID0R`（不要 root），随 MetricsSampler 原 2 秒采样，不另起定时器；12 V 轨低于 12.0 V 黄、低于 11.5 V 红，9–14 V 以外（笔记本适配器）不分级，低于 1 V 不显示。只在面板、首页和 `litegauge status --json`，菜单栏和它的开关 2027-01-02 去掉。
 
 2026-12-08 本人：菜单栏 Air、Mini 两组各自开关。新增 `CarePolicy.menuBarMiniEnabled`（默认开），菜单勾选、面板开关、设置窗口「菜单栏」组与 `litegauge menubar mini on|off` 同源；绘制按显示的组从左排（Air、Mini、时钟），三项都关时保留 Mini 一组。下一段「只留 Mini 一组」里 Mini 不可关的部分以本段为准。
 
