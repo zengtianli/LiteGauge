@@ -5,6 +5,10 @@ let app = NSApplication.shared
 app.setActivationPolicy(.prohibited)
 NSApp.appearance = NSAppearance(named: .aqua)
 let out = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+// English website shots: scripts/capture-media.sh --english runs this from a bundle that carries en.lproj.
+// Labels come from the app's own String Catalog; only the example values written here need both languages.
+let english = CommandLine.arguments.contains("--english")
+func example(_ zh: String, _ en: String) -> String { english ? en : zh }
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 let frames = out.appendingPathComponent("frames", isDirectory: true)
 try FileManager.default.createDirectory(at: frames, withIntermediateDirectories: true)
@@ -18,9 +22,9 @@ let captureDelegate = AppDelegate(benchmark: nil)
 let productionPanel = captureDelegate.preparePanelForSnapshot()
 productionPanel.subviews.compactMap { $0 as? NSImageView }.first?.image = NSImage(contentsOfFile: "icon/AppIcon.icns")
 // Stable public sample values; neither local session paths nor the user's policy appear in media.
-productionPanel.setCare(text: "超预算自动处理已关闭", enabled: false)
+productionPanel.setCare(text: example("超预算自动处理已关闭", "Auto-handling over budget is off"), enabled: false)
 productionPanel.subviews.compactMap { $0 as? NSTextField }
-    .first(where: { $0.stringValue == "Air ↔ Mini" })?.stringValue = "Air ↔ Mini · 示例数据"
+    .first(where: { $0.stringValue == "Air ↔ Mini" })?.stringValue = example("Air ↔ Mini · 示例数据", "Air ↔ Mini · example data")
 // Sample outage history: this Mac's own does not appear in media.
 productionPanel.setPower(diagnosis: PowerDiagnosis(generatedAt: Date(timeIntervalSince1970: 0), since: nil, events: [], orderlyCount: 0,
     last24h: 0, last7d: 0, last30d: 0, currentReason: nil, dominant: nil, knownCount: 0, dominantCount: 0, quickRepeatCount: 0,
@@ -60,7 +64,7 @@ func panel(_ snapshot: MetricsSnapshot) -> NSImage {
 
 let fixture = MetricsSnapshot(sampledAt: Date(timeIntervalSince1970: 0), cpuPercent: 22,
     memory: MemoryReading(totalBytes: 16 * 1_073_741_824, usedBytes: 10 * 1_073_741_824,
-        compressedBytes: 1_073_741_824, swapUsedBytes: 0, pressure: "正常"),
+        compressedBytes: 1_073_741_824, swapUsedBytes: 0, pressureLevel: .normal),
     disk: DiskReading(volume: "/System/Volumes/Data", totalBytes: 500_000_000_000,
         availableBytes: 180_000_000_000, sampledAt: Date(timeIntervalSince1970: 0)), errors: [],
     power: PowerInputReading(volts: 12.49, amps: 2.48))
@@ -93,13 +97,13 @@ let careReport = CarePlanner.report(diagnosis, policy: screenshotPolicy, journal
     context: CareContext(userID: UInt32.max, idleSeconds: 180, foregroundBundle: nil), batch: true)
 diagnosticView.apply(diagnosis, careReport: careReport, carePolicy: screenshotPolicy)
 // The decision list loads when the window opens; offscreen it gets the same public examples through the stub engine.
-// No app bundle here, so the shared list kit is told the screenshot language (Chinese) instead of reading Bundle.main.
-BatchText.chinese = { true }
+// No app bundle here, so the shared list kit is told the screenshot language instead of reading Bundle.main.
+BatchText.chinese = { !english }
 let listExamples = StubDiagnosisEngine()
 func exampleDecision(_ id: String, _ name: String, _ mib: UInt64, _ reason: String) -> AppDecision {
     AppDecision(pid: Int32(24100 + name.count), name: name, bundleID: id, footprintBytes: mib << 20,
                 role: reason == "all" ? "target" : "protected", reason: reason,
-                detail: reason == "all" ? "未受保护" : reason == "user" ? "用户添加" : "内置：终端", result: reason == "all" ? "candidate" : nil)
+                detail: reason == "all" ? example("未受保护", "Not protected") : reason == "user" ? example("用户添加", "Added by you") : example("内置：终端", "Built in: terminal"), result: reason == "all" ? "candidate" : nil)
 }
 listExamples.running = [exampleDecision("com.google.Chrome", "Google Chrome", 2480, "all"),
                         exampleDecision("dev.kdrag0n.MacVirt", "OrbStack", 1290, "all"),

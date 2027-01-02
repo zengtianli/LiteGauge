@@ -1,13 +1,47 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != '--diagnosis-only' ] && [ "$1" != '--panel-only' ]; }; then
-  echo 'Usage: bash scripts/capture-media.sh [--diagnosis-only|--panel-only]' >&2
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != '--diagnosis-only' ] && [ "$1" != '--panel-only' ] && [ "$1" != '--english' ]; }; then
+  echo 'Usage: bash scripts/capture-media.sh [--diagnosis-only|--panel-only|--english]' >&2
   exit 2
 fi
 mkdir -p build/media docs/media
 JOBS="${SOP_BUILD_JOBS:-$(sysctl -n hw.ncpu)}"
 xcrun swiftc -j "$JOBS" -num-threads "$JOBS" -whole-module-optimization -swift-version 5 -O -sdk "$(xcrun --sdk macosx --show-sdk-path)" Sources/Metrics.swift Sources/PowerInput.swift Sources/PowerEvents.swift Sources/HotData.swift Sources/PairLink.swift Sources/Diagnostics.swift Sources/ResourceCare.swift Sources/BrowserRecovery.swift Sources/MemoryReclaim.swift Sources/AppClosure.swift Sources/Slim.swift Sources/SessionSummary.swift Sources/MiniResources.swift Sources/SessionSummaryUI.swift Sources/PanelUI.swift Sources/ResourceCareRuntime.swift Sources/CLI.swift Sources/ResourceActions.swift Sources/DiagnosticsUI.swift Sources/PowerEventsUI.swift Sources/App.swift Sources/AppLifecycle.swift Sources/AppConfiguration.swift Sources/AppLifecycleUI.swift Sources/AppLifecycleCLI.swift Sources/SettingsUI.swift Sources/ProductLifecycle.swift Sources/AppShell.swift Sources/ProductBasics.swift Sources/ProductBasicsSelfTest.swift Sources/AppShortcuts.swift Sources/SettingsImport.swift Sources/LaneSignal.swift Sources/DiagnosisList.swift Sources/SlimUI.swift Sources/BatchList.swift Sources/QuickPreview.swift Sources/PageFind.swift Sources/AppGuide.swift Sources/FirstRun.swift scripts/capture/main.swift -o build/media/capture
+if [ "${1:-}" = '--english' ]; then
+  # Same renderer and example values with the app's English strings; the Chinese media stay untouched.
+  # A bare executable has no String Catalog, so it runs from a small bundle carrying the compiled one.
+  BUNDLE=build/media-en/Capture.app/Contents
+  rm -rf build/media-en
+  mkdir -p "$BUNDLE/MacOS" "$BUNDLE/Resources"
+  cp build/media/capture "$BUNDLE/MacOS/capture"
+  for CATALOG in Resources/*.xcstrings; do xcrun xcstringstool compile "$CATALOG" --output-directory "$BUNDLE/Resources"; done
+  plutil -create xml1 "$BUNDLE/Info.plist"
+  plutil -insert CFBundleIdentifier -string cyou.tianli.litegauge.media-capture "$BUNDLE/Info.plist"
+  plutil -insert CFBundleExecutable -string capture "$BUNDLE/Info.plist"
+  plutil -insert CFBundleDevelopmentRegion -string en "$BUNDLE/Info.plist"
+  plutil -insert LSUIElement -bool true "$BUNDLE/Info.plist"
+  "$BUNDLE/MacOS/capture" build/media-en/shots --diagnosis-only --english -AppleLanguages '(en)' -AppleLocale en_US
+  cp build/media-en/shots/panel.png docs/media/panel-en.png
+  cp build/media-en/shots/diagnosis.png docs/media/diagnosis-en.png
+  python3 - <<'PY'
+import datetime, hashlib, json, pathlib, plistlib
+root = pathlib.Path('.')
+path = root/'docs/media/manifest.json'
+manifest = json.loads(path.read_text())
+sha = lambda p: hashlib.sha256((root/p).read_bytes()).hexdigest()
+manifest['english_screenshots'] = {
+    'version': plistlib.loads((root/'Info.plist').read_bytes())['CFBundleShortVersionString'],
+    'recorded_at': datetime.datetime.now().astimezone().isoformat(),
+    'method': 'The same production AppKit views and example values as the Chinese screenshots, rendered offscreen with the English String Catalog. The video is not re-recorded in English: it shows the Chinese interface with demo.en.vtt captions.',
+    'images_sha256': {name: sha('docs/media/' + name) for name in ('panel-en.png', 'diagnosis-en.png')},
+    'sources_sha256': {name: sha(name) for name in ('Sources/PanelUI.swift', 'Sources/DiagnosticsUI.swift', 'Sources/DiagnosisList.swift', 'Resources/Localizable.xcstrings', 'scripts/capture/main.swift')},
+}
+path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')
+PY
+  echo 'English screenshots: docs/media/panel-en.png, docs/media/diagnosis-en.png; Chinese media unchanged.'
+  exit 0
+fi
 if [ "${1:-}" = '--panel-only' ]; then
   build/media/capture build/media --panel-only
   cp build/media/panel.png docs/media/panel.png

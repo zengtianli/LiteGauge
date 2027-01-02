@@ -8,6 +8,14 @@
 python3 scripts/build-site.py
 ```
 
+一份源码出两页：`/`（中文）和 `/en/`（英文）。英文只写在 `site/locales/en.json`，键是 `index.html` 里的中文；改了中文没补英文，构建会列出缺的句子并失败。补的时候用共享工具：
+
+```sh
+python3 ~/Apps/apps-portal/site/english_page.py strings site/index.html --table site/locales/en.json
+```
+
+英文页的两张截图由 `bash scripts/capture-media.sh --english` 出（同一渲染、同一组示例值，界面文字取自 String Catalog）；视频仍是中文界面，配 `demo.en.vtt`，图注已写明。
+
 输出 `dist/site/`，每次整目录重建，末尾写 `site-manifest.json`（目录内全部公开文件的路径、SHA-256、字节数）。需要 Python 3 与 PyYAML，不联网；资源数字和 `facts.json` 由 `~/Apps/apps-portal/site/` 的共享 `perf_block.py`、`product_facts.py` 渲染，缺少时构建失败，不在本仓另写一套格式化。
 
 发布前自查（只读）：
